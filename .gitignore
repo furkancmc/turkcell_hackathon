@@ -52,3 +52,16 @@ Thumbs.db
 dl_*.log
 data/raw/
 data/splits/
+pip_*.log
+tts/out/
+tts/_ir/
+
+# ElevenLabs / pipeline ciktilari
+data/audio/
+data/processed/
+data/errors.log
+voices.json
+voices_candidates.json
+data/test_real/
+data/mock/
+outputs/
