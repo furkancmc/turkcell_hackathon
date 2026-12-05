@@ -8,9 +8,12 @@ import time
 from pathlib import Path
 from typing import Callable, Iterable, Iterator
 
+
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+from scripts.elevenlabs_client import BudgetExceeded  # noqa: E402
 
 RAW_DIR = Path("data/raw")
 AUDIO_RAW = Path("data/audio/raw")
@@ -145,6 +148,9 @@ def run_stage(girdi: Path, cikti: Path, fn: Callable[[dict], list[dict] | dict],
                 s.setdefault("kaynak_id", rec["id"])
             tampon += sonuc
             ok += 1
+        except BudgetExceeded:  # kredi siniri: bozuk kayit DEGIL, surec durur (yazilanlar korunur)
+            append_jsonl(cikti, tampon)
+            raise
         except Exception as e:  # bozuk kayit tum sureci durdurmaz
             hata += 1
             log_error(rec["id"], asama, f"{type(e).__name__}: {e}")

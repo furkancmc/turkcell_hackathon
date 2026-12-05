@@ -44,3 +44,31 @@ python scripts/asr_transcribe.py --in data/work/x.phone.jsonl --out data/process
 - Olmazsa **seda-v0.1** (Apache-2.0). `zipformer-asr-turkish-v1` Hub'da aranır ama dosya yapısı doğrulanmadan otomatik kullanılmaz; hiçbiri olmazsa betik durur (uydurma model yok).
 - edge-tts, Microsoft'un çevrimiçi servisini kullanır (internet gerekir); çıktılarının model eğitiminde kullanımı için hizmet şartları kontrol edilmeli. Chatterbox MIT lisanslıdır, çıktıya Perth filigranı ekler.
 - **Sentetik ses ≠ gerçek ses.** Burada ölçülen WER, temiz sentetik sesin telefon kanalına düşürülmüş halidir; gerçek yaşlı konuşmasını yansıtmaz.
+
+---
+# 3. TTS kaynağı: ElevenLabs (isteğe bağlı, KREDİ HARCAR)
+
+`.env` içinde `ELEVENLABS_API_KEY=...` olmalıdır (anahtar yalnızca orada; koda/loga/commit'e girmez, hata mesajlarında maskelenir; `.env`, `data/audio/`, `voices.json`, `voices_candidates.json` `.gitignore`'dadır). **Repo public ise anahtarı asla paylaşmayın.**
+İstemci yalnızca şu uç noktaları çağırır ve kod düzeyinde başkasını reddeder: `GET /v1/voices`, `GET /v1/models`, `POST /v1/text-to-speech/{voice_id}`. Ses ekleme/silme, abonelik/kullanıcı sorgusu yoktur.
+
+## Adımlar
+```
+python scripts/list_voices.py     # hesaptaki sesler (TR* = Türkçe doğrulanmış) -> voices_candidates.json
+python scripts/list_models.py     # Türkçe destekleyen modeller + kredi/karakter çarpanı
+# SEÇİMİ SİZ YAPARSINIZ -> voices.json:
+#   {"model_id": "eleven_...", "voices": [{"voice_id": "...", "name": "..."}]}
+python scripts/run_pipeline.py --limit 5 --elevenlabs-ratio 1.0     # 5 kayıt, hepsi ElevenLabs; dosya yolları + harcanan karakter yazılır
+# dinleyip onayladıktan sonra:
+python scripts/run_pipeline.py --confirm-full                       # kayıtların %20'si ElevenLabs, kalanı edge-tts/Chatterbox
+```
+- `--elevenlabs-ratio` (varsayılan **0.20**): seçim `(senaryo, etiket)` tabakalıdır; her senaryo ve hem `dolandirici` hem `normal` orantılı pay alır; toplam `round(N × oran)`. Seçim `--seed` ile deterministiktir, `--resume`'dan etkilenmez. Sesler seçilen kayıtlara dengeli dağıtılır.
+- `tts_kaynak` = `elevenlabs:<voice_id>:<model>`.
+- **Önbellek:** `data/audio/cache/` — aynı `metin + ses + model` için API tekrar çağrılmaz (kredi harcanmaz).
+- **Kredi koruması:** başlamadan önce *önbellekte olmayan* karakter sayısı ve tahmini kredi (`karakter × model çarpanı`) yazılır. `--max-chars` (varsayılan **80000**) aşılınca durur, raporlar, `--resume` ile devam edilir. Gerçek maliyet için yanıttaki `character-cost` başlığı, yoksa kendi sayacı kullanılır (kullanıcı/abonelik uç noktasına yetki yok). Çağrılar arası 0.4 sn bekleme; 429/5xx için üstel geri çekilme.
+- voices.json'daki `voice_id`'ler ve `model_id` hesapla doğrulanır; hesapta olmayan ses/model varsa durur (uydurma ID kullanılmaz). Kütüphaneden hesaba **eklenmemiş** sesler API ile kullanılamayabilir: Voice Library → "Add to My Voices".
+
+## Kredi tahmini (örnek)
+Bir metin ≈ 100–150 karakter varsayarsak, **1000 kayıt × %20 = 200 kayıt ≈ 25.000 karakter**. Kredi = karakter × model çarpanı (`list_models.py` çıktısındaki değer; ör. 0.5 → ~12.500 kredi, 1.0 → ~25.000 kredi). Gerçek rakam için `--limit 5` çalıştırmasındaki ortalamayı kullanın.
+
+## ⚠ Lisans / Şartlar
+**ElevenLabs çıktılarının model eğitiminde kullanımı için Hizmet Şartları kontrol edilmeli.** (Ücretsiz plan çıktıları ticari kullanım ve atıf kısıtlamaları taşıyabilir; eğitim verisi olarak kullanım ayrıca ele alınmalıdır.)

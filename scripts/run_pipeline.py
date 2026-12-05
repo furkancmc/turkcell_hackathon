@@ -18,7 +18,8 @@ from scripts.common import (ERROR_LOG, PROCESSED_DIR, RAW_DIR, append_jsonl, don
                             read_jsonl, read_raw, yol_guvenli)
 from scripts.asr_transcribe import Transcriber  # noqa: E402
 from scripts.phone_channel import SNR, PhoneChannel  # noqa: E402
-from scripts.synthesize import Synthesizer  # noqa: E402
+from scripts.elevenlabs_client import BudgetExceeded  # noqa: E402
+from scripts.synthesize import Synthesizer, add_eleven_args, kur_elevenlabs  # noqa: E402
 
 
 def tablo(satirlar: list[dict]) -> None:
@@ -43,6 +44,7 @@ def main() -> int:
     ap.add_argument("--no-chatterbox", action="store_true")
     ap.add_argument("--lm", action="store_true")
     ap.add_argument("--models-dir", type=Path, default=Path("models"))
+    add_eleven_args(ap)
     a = ap.parse_args()
 
     yol_guvenli(a.raw_dir)
@@ -52,11 +54,15 @@ def main() -> int:
     if not dosyalar:
         sys.exit(f"HATA: {a.raw_dir}/ altinda .jsonl yok. ChatGPT cikti dosyalarinizi oraya koyun.")
 
-    synth = Synthesizer(a.seed, chatterbox=not a.no_chatterbox)
+    # ElevenLabs plani (tabakali) --limit sonrasi kayit kumesi uzerinden onceden hesaplanir
+    tum = [r for _, r in read_raw(a.raw_dir, a.limit)]
+    eleven, plan = kur_elevenlabs(a, tum)
+    synth = Synthesizer(a.seed, chatterbox=not a.no_chatterbox, eleven=eleven, plan=plan)
     phone = PhoneChannel(a.seed, a.variants, a.noise_level)
     asr = Transcriber(a.models_dir, a.lm)
 
     toplam_ok = toplam_hata = 0
+    durdu = False
     yazilanlar: list[dict] = []
     kalan = a.limit
     for dosya in dosyalar:
@@ -80,6 +86,14 @@ def main() -> int:
                 sonuc = [asr.run(p) for p in phone.run(synth.run(rec))]
                 tampon += sonuc
                 toplam_ok += 1
+            except BudgetExceeded as e:
+                append_jsonl(out, tampon)
+                yazilanlar += tampon
+                print(f"
+DURDU (kredi siniri): {e}
+Devam icin: --resume (sinir artirilabilir: --max-chars)")
+                durdu = True
+                break
             except Exception as e:
                 toplam_hata += 1
                 log_error(rec["id"], "pipeline", f"{type(e).__name__}: {e}")
@@ -88,6 +102,8 @@ def main() -> int:
                 yazilanlar += tampon
                 tampon = []
                 print(f"[pipeline] {toplam_ok + toplam_hata} kayit islendi (diske yazildi)")
+        if durdu:
+            break
         append_jsonl(out, tampon)
         yazilanlar += tampon
         if kalan is not None:
@@ -102,6 +118,13 @@ def main() -> int:
     print(f"uretilen cikti kaydi: {len(yazilanlar)} | ortalama WER: {sum(wers) / len(wers) * 100:.2f}%" if wers else "WER yok")
     print(f"ASR modeli: {asr.model_adi} ({asr.neden})")
     print("TTS kaynaklari:", synth.kullanilan, "| hatalar:", ERROR_LOG if toplam_hata else "yok")
+    if eleven:
+        print(f"ElevenLabs: {eleven.harcanan_karakter} karakter ~ {eleven.harcanan_kredi:.0f} kredi harcandi, "
+              f"{eleven.api_cagri} API cagrisi, {eleven.onbellek_isabet} onbellek isabeti")
+        print("  sesler:", dict(eleven.ses_kullanim), "| model:", eleven.model_id)
+        for r in yazilanlar:
+            if str(r.get("tts_kaynak", "")).startswith("elevenlabs"):
+                print("  dosya:", r["ses_phone"], "<-", r["ses_raw"], "|", r["tts_kaynak"])
     return 0
 
 
