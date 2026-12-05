@@ -53,6 +53,10 @@ def main():
         fark = float(np.abs(lg - ref).max())
         print(f"{ad}: maks |logit farki| vs torch = {fark:.4f} | {ms:.1f} ms/batch(3)")
     tok.save_pretrained(out / "tokenizer")
+    # transformers 5.x yalnizca tokenizer.json yazar; Android WordPiece icin vocab.txt gerekir
+    from huggingface_hub import hf_hub_download
+    from classifier.common import MODEL_ADI
+    shutil.copy(hf_hub_download(MODEL_ADI, "vocab.txt"), out / "tokenizer" / "vocab.txt")
     for f in ("esikler.json",):
         if (Path(a.model) / f).exists():
             shutil.copy(Path(a.model) / f, out / f)

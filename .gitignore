@@ -66,3 +66,10 @@ data/test_real/
 data/mock/
 outputs/
 .venv-tts/
+
+# Android buyuk dosyalar
+android/app/libs/*.aar
+android/app/src/main/assets/seda/*
+android/app/src/main/assets/classifier/*
+.gradle/
+local.properties
