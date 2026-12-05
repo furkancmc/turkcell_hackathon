@@ -25,3 +25,8 @@ peft>=0.12
 trl>=0.10
 # Test
 pytest>=8.0
+
+# scripts/ pipeline
+edge-tts>=6.1
+imageio-ffmpeg>=0.5   # sistemde ffmpeg yoksa tasinabilir ffmpeg (libopus dahil)
+scipy>=1.11

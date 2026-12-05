@@ -73,3 +73,4 @@ android/app/src/main/assets/seda/*
 android/app/src/main/assets/classifier/*
 .gradle/
 local.properties
+data/work/
