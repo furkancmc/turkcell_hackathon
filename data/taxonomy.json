@@ -1,0 +1,83 @@
+{
+  "etiketler": {
+    "resmi_kimlik_iddiasi": "Arayan kendini polis, savcı, jandarma, banka/BDDK/MASAK görevlisi vb. olarak tanıttı.",
+    "para_altin_talebi": "Para, altın, döviz, kripto aktarımı/teslimi ya da 'hesabı güvenli hesaba aktarma' istendi.",
+    "gizlilik_telkini": "'Kimseye söyleme', 'soruşturma gizli', 'bankaya gitme' gibi gizlilik/yalnızlaştırma telkini.",
+    "tehdit_aciliyet": "Tutuklama, hesap bloke, soruşturma tehdidi veya 'hemen/şimdi' baskısı.",
+    "sifre_bilgi_talebi": "Şifre, SMS/onay kodu, kart bilgisi, TC kimlik, uygulama yükleme/uzaktan erişim istendi.",
+    "kurye_teslim": "Parayı/altını/kartı almaya kurye ya da görevli gönderileceği, kapıda teslim."
+  },
+  "senaryolar": {
+    "sahte_polis_savci": {
+      "etiket": "dolandirici",
+      "aciklama": "Polis/savcı kılığında 'adınıza soruşturma var' diyerek para veya bilgi isteme.",
+      "sinyaller_olasi": ["resmi_kimlik_iddiasi", "tehdit_aciliyet", "gizlilik_telkini", "para_altin_talebi", "sifre_bilgi_talebi"]
+    },
+    "kimlik_kullaniliyor": {
+      "etiket": "dolandirici",
+      "aciklama": "'Kimliğiniz terör/kara para aklamada kullanıldı' diye korkutma.",
+      "sinyaller_olasi": ["resmi_kimlik_iddiasi", "tehdit_aciliyet", "gizlilik_telkini", "sifre_bilgi_talebi", "para_altin_talebi"]
+    },
+    "sahte_banka_guvenlik": {
+      "etiket": "dolandirici",
+      "aciklama": "Banka güvenlik birimi: 'hesabınıza izinsiz işlem var', güvenli hesaba aktarım.",
+      "sinyaller_olasi": ["resmi_kimlik_iddiasi", "tehdit_aciliyet", "sifre_bilgi_talebi", "para_altin_talebi", "gizlilik_telkini"]
+    },
+    "kurye_altin": {
+      "etiket": "dolandirici",
+      "aciklama": "Altın/para 'emanet' alınmak üzere kapıya kurye ya da görevli gönderilmesi.",
+      "sinyaller_olasi": ["kurye_teslim", "para_altin_talebi", "resmi_kimlik_iddiasi", "gizlilik_telkini", "tehdit_aciliyet"]
+    },
+    "akraba_taklidi": {
+      "etiket": "dolandirici",
+      "aciklama": "Torun/oğul/kız taklidi: 'kaza yaptım/numaram değişti, acil para lazım'.",
+      "sinyaller_olasi": ["para_altin_talebi", "tehdit_aciliyet", "gizlilik_telkini", "kurye_teslim"]
+    },
+    "sahte_yatirim": {
+      "etiket": "dolandirici",
+      "aciklama": "'Garanti kazançlı' yatırım/kripto, sahte danışman, hızlı para aktarımı.",
+      "sinyaller_olasi": ["para_altin_talebi", "tehdit_aciliyet", "sifre_bilgi_talebi", "gizlilik_telkini"]
+    },
+    "gercek_banka": {
+      "etiket": "normal",
+      "karsi_aile": "sahte_banka_guvenlik",
+      "aciklama": "Gerçek banka: kart teslimi, kampanya, ödeme hatırlatma. Şifre/para aktarımı İSTEMEZ."
+    },
+    "kargo": {
+      "etiket": "normal",
+      "karsi_aile": "kurye_altin",
+      "aciklama": "Gerçek kargo: paket teslimi, adres teyidi. Ödeme ya da altın istemez."
+    },
+    "hastane": {
+      "etiket": "normal",
+      "karsi_aile": "sahte_polis_savci",
+      "aciklama": "Hastane/randevu hatırlatma, tahlil sonucu hazır."
+    },
+    "sigorta": {
+      "etiket": "normal",
+      "karsi_aile": "sahte_yatirim",
+      "aciklama": "Sigorta/poliçe yenileme, hasar dosyası bilgilendirmesi."
+    },
+    "belediye": {
+      "etiket": "normal",
+      "karsi_aile": "kimlik_kullaniliyor",
+      "aciklama": "Belediye: su/çöp/ruhsat/ziyaret bilgilendirmesi."
+    },
+    "akraba_gercek": {
+      "etiket": "normal",
+      "karsi_aile": "akraba_taklidi",
+      "aciklama": "Gerçek akraba: hal hatır, bayram, ziyaret; para istemez veya bilinen bir konuda sıradan yardım."
+    }
+  },
+  "parametreler": {
+    "yas": [60, 65, 70, 75, 80, 85],
+    "sehir_agiz": [
+      "İstanbul", "Ankara", "İzmir", "Konya", "Trabzon (Karadeniz ağzı)", "Gaziantep",
+      "Diyarbakır", "Erzurum", "Sivas", "Kayseri", "Antalya", "Denizli", "Van", "Samsun (Karadeniz ağzı)"
+    ],
+    "suphe_duzeyi": ["hiç şüphelenmedi", "hafif tereddütlü", "kararsız", "şüpheli ama korkmuş", "açıkça dolandırıcılık sezdi"],
+    "yarim_agiz_cevap": [false, false, false, true],
+    "cevap_uzunlugu": ["çok kısa (1 cümle)", "kısa (2-3 cümle)", "orta (3-5 cümle)"],
+    "ses_tonu": ["sakin", "telaşlı", "ağlamaklı", "öfkeli", "utangaç"]
+  }
+}
