@@ -1,0 +1,11 @@
+# TTS icin AYRI sanal ortam kullanin (chatterbox-tts torch==2.6.0, numpy 1.26 ve transformers 5.2'yi sabitler;
+# ana ortamdaki CUDA torch'u / siniflandirici ortamini bozar):
+#   python -m venv .venv-tts && .venv-tts\Scripts\activate
+#   pip install -r requirements-tts.txt
+# Chatterbox: MIT lisansli (ticari kullanima uygun). Cikti ses Perth filigrani tasir.
+chatterbox-tts>=0.1.7
+audiomentations>=0.36
+sherpa-onnx>=1.10
+soundfile
+scipy
+huggingface_hub

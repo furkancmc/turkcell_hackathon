@@ -65,3 +65,4 @@ voices_candidates.json
 data/test_real/
 data/mock/
 outputs/
+.venv-tts/
