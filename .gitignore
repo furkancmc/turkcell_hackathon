@@ -1,0 +1,51 @@
+# Gizli anahtarlar
+.env
+.env.*
+!.env.example
+
+# Model agirliklari
+*.onnx
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.gguf
+models/
+checkpoints/
+outputs/
+runs/
+tts/voices/*
+!tts/voices/.gitkeep
+
+# Ses dosyalari
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+audio/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/*.onnx
+android/app/src/main/assets/**/*.onnx
+android/app/src/main/assets/**/*.bin
+*.keystore
+google-services.json
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
