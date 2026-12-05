@@ -89,9 +89,7 @@ def main() -> int:
             except BudgetExceeded as e:
                 append_jsonl(out, tampon)
                 yazilanlar += tampon
-                print(f"
-DURDU (kredi siniri): {e}
-Devam icin: --resume (sinir artirilabilir: --max-chars)")
+                print(f"\nDURDU (kredi siniri): {e}\nDevam icin: --resume (sinir artirilabilir: --max-chars)")
                 durdu = True
                 break
             except Exception as e:
