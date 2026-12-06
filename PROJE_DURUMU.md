@@ -67,7 +67,11 @@ Cevap yerelde işlenir, ses kaydedilmez, internete gitmez.
 8. Ses kontrolü: voxcpm2 seviyesi tutarsızdı → çıktı tepesi 0,7'ye normalize edildi.
 9. Eğitim çöküşü (F1=0) analiz edilip düzeltildi (bkz. 8).
 10. Tüm ses pipeline'ı 1039 kayıt için başlatıldı; sınıflandırıcı yeniden eğitime başlatıldı.
-11. Çevrimdışı canlı masaüstü demo (`demo/`, `python -m demo.app`, 20 pytest geçti) ve 65+ yaş dostu Android Compose arayüzü (`UyanikTheme.kt`, `TrustedContactStore.kt`, yenilenen `MainActivity`/`QuestionActivity`/`AlertScreens`) kodlandı.
+11. Çevrimdışı canlı masaüstü demo (`demo/`, `python -m demo.app`) ve 65+ yaş dostu Android Compose arayüzü (`UyanikTheme.kt`, `TrustedContactStore.kt`, yenilenen `MainActivity`/`QuestionActivity`/`AlertScreens`) kodlandı.
+12. Ses pipeline'ı **1099/1099 (0 hata, 4,58 saat, ort. WER %9,71)** tamamlandı (`eval/sonuc/ses_ozet.json`).
+13. `clf2` temiz vs. ASR ve `keywords.py` kıyası tamamlandı (`eval/sonuc/clf2_kiyas.json`): `keywords.py` normal aramalarda %67–80 yanlış alarm üretirken BERT %0–1,6'da kaldı.
+14. `clf3` ASR-destekli 3-tohumlu (`42, 123, 2026`) eğitim tamamlandı (`eval/sonuc/clf3_multiseed.json`): `test` ASR DolRec **0,923 ± 0,024**, KirmRec **0,853 ± 0,025**; `test_model` ASR DolRec **0,948 ± 0,033**, KirmRec **0,829 ± 0,023**, FA **0,011**.
+15. `clf3` (`seed=42`) ONNX export (`MAX_LEN=192`) ve gerçek veride `fp32` vs `int8` ölçümü yapıldı: `int8` test F1'ini 7,2 puan düşürüp kırmızı FA'yı 4 katına çıkardığı için varsayılan **`fp32` (`model.onnx`, 118,2 MB, 5,7 ms, logit farkı 0,0000)** seçildi; Android `assets/` ve `demo/` güncellendi; `README.md` vitrin haline getirildi.
 
 ## 6. Veri
 
@@ -135,33 +139,29 @@ Modeller: sohbet `deepseek-v4.1-flash`, `gemma-4-31b`, `glm-5.3`, `qwen3.8-flash
 - Heredoc içinde Python ile dosya yazarken `\n` kaçışları bozulabilir; kod dosyalarını doğrudan düzenle.
 - Testler: `python -m pytest -q demo/test_demo.py scripts/test_scripts.py data classifier/test_classifier.py`.
 
-## 11. Şu anki durum (2026-12-06 akşam)
+## 11. Şu anki durum (2026-12-06 gece)
 
-**İlk gerçek model sonuçları** (`outputs/clf2/final`, 718 kayıtla eğitildi, 15 epoch; ham çıktılar `eval/sonuc/clf2_*.json`; eşikler val'de ayarlı):
+**Güncel en iyi model (`outputs/clf3/final` ve `outputs/clf3/onnx/model.onnx` fp32):** 3 tohumlu (`42, 123, 2026`) ASR-destekli eğitim (`--asr-aug --val-asr --beta 1.25 --pos-power 0.65`, `MAX_LEN=192`); ham çıktılar `eval/sonuc/clf3_multiseed.json`, `eval/sonuc/clf3_onnx_fp32_kiyas.json`, `eval/sonuc/clf3_onnx_int8_kiyas.json`, `eval/sonuc/ses_ozet.json`:
 
-| Küme | n | Dolandırıcı recall | Yanlış alarm | Kırmızı recall | Sinyal makro F1 |
+| Küme | Girdi | Dolandırıcı recall (3-seed) | Kırmızı recall (3-seed) | Yanlış alarm | Makro F1 |
 |---|---|---|---|---|---|
-| val | 132 | 0,91 | 0,00 | 0,90 | 0,77 |
-| **test** (görülmemiş aileler: sahte_yatirim, sigorta) | 167 | **0,81** | **0,016** (1/63) | 0,73 | 0,74 |
-| **test_model** (gemma üslubu, eğitimde yok) | 82 | **0,88** | 0,00 | 0,71 | 0,70 |
+| val (n=132) | temiz / asr | 0,974 / 0,962 | 0,974 / 0,962 | 0,000 / 0,000 | 0,768 / 0,773 |
+| **test** (görülmemiş aileler: sahte_yatirim, sigorta, n=167) | temiz / **asr** | **0,923 / 0,923** | **0,845 / 0,853** | 0,053 / **0,042** | 0,747 / **0,759** |
+| **test_model** (`gemma-4-31b`, n=82) | temiz / **asr** | **0,954 / 0,948** | **0,829 / 0,829** | 0,054 / **0,011** | 0,704 / **0,697** |
 
-- Zayıf noktalar: `sifre_bilgi_talebi` recall ~0,50–0,56, `kurye_teslim` recall 0,55 (test_model), kırmızı recall ~0,71–0,73.
-- Uyarı: tamamen **sentetik** veri, küçük test kümeleri (güven aralığı geniş), eşikler val'de seçildi. Gerçek sese genelleme **ölçülmedi**. Anahtar kelime tabanıyla (`classifier/keywords.py`) karşılaştırma henüz yapılmadı.
-- Eğitim çöküşü hipotezi (ölçüm hatası + az adım) **doğrulandı**: aynı veriyle ayarlı eşikle F1 0,76; sabit 0,5 ile 0,72.
-- **ASR gürültüsü sınıflandırıcıyı neredeyse hiç bozmuyor** (aynı kayıtlar, temiz metin vs ASR metni): val recall 0,91→0,91; test 0,81→0,83; test_model 0,88→0,84 (sinyal F1 0,70→0,66). ⚠ Bu **sentetik TTS + simüle telefon kanalı** üzerinde; gerçek yaşlı sesi ASR'ı daha çok bozar, bu sayı iyimserdir.
-- Android **hiç derlenmedi**. Gerçek ses testi yok. Danışman bulunmadı. Başvuru dokümanı okunmadı.
+- **Anahtar kelime (`keywords.py`) kıyası tamamlandı:** regex normal aramaların %67–80'inde yanlış alarm (%37–43 Kırmızı FA) üretirken BERT %1–5'te kalıyor.
+- **Ses pipeline'ı 1099/1099 (0 hata) bitti:** toplam 4,58 saat, ort. WER **%9,71** (medyan %7,14), 30sn+ kayıtlarda %6,66. ⚠ Bu **sentetik TTS + simüle telefon kanalı** üzerinde; gerçek yaşlı sesi ASR'ı daha çok bozar, bu sayı iyimserdir.
+- **ONNX `fp32` vs dinamik `int8` ölçüldü (`seed=42`):** dinamik `int8` (79,8 MB) `test` F1'ini 0,738→0,666 (-7,2p) düşürdü ve Kırmızı FA'yı 4× artırdı → üretimde ve demoda sıfır kayıplı **`fp32` (`model.onnx`, 118,2 MB, 5,7 ms/batch3)** seçildi; Android `assets/classifier/` güncellendi.
+- **Canlı masaüstü demo (`demo/`)** ve **65+ yaş dostu Android Compose UI** kodlandı; `README.md` vitrine çevrildi (`20 passed`).
+- Kalan eksikler: Android henüz derlenmedi, gerçek gönüllü ses testi yok, danışman bulunmadı, `basvuru-dokumani.docx` okunmadı.
 
-## 12. Yapılacaklar (öncelik sırası)
+## 12. Yapılacaklar (kalan öncelik sırası)
 
-1. Sınıflandırıcıyı iyileştir: `sifre_bilgi_talebi` ve `kurye_teslim` recall'u, kırmızı recall. Anahtar kelime tabanıyla karşılaştır. Çok tohumlu çalıştırıp güven aralığı ver. ASR (gürültülü) metniyle de test et.
-2. Ses pipeline'ı bitince: toplam süre, uzun kayıtlarda WER, ses seviyesi kontrolü. ASR metniyle sınıflandırıcıyı da test et (gürültüye dayanıklılık).
-3. **Masaüstü demo** (konuş → ASR → sınıflandırıcı → yeşil/sarı/kırmızı).
-4. `export_onnx` (MAX_LEN=192) + int8 doğruluk kaybını ölç; Android derle ve telefonda dene.
-5. **Gerçek ses testi:** gönüllülerle (rıza al), `eval/asr_test.csv` + `eval/audio/`, `python -m asr.asr_eval --lm`.
-6. Turkcell hikâyesi ve iş modeli (operatör entegrasyonu, ölçek).
-7. README'yi vitrine çevir (problem, mimari, demo, ölçümler, sınırlar, lisans/atıf); `eval/` altına sonuç tabloları.
-8. `basvuru-dokumani.docx` oku, rapor iskeletini ona göre kur. Danışman bul (kullanıcı).
-9. Demo videosu: Gemini/Veo için sahne sahne prompt hazırlandı (konsept animasyon olarak etiketlenmeli, gerçek demo ekran kaydı ayrıca).
+1. **Gerçek ses testi:** gönüllülerle (rıza al), `eval/asr_test.csv` + `eval/audio/`, `python -m asr.asr_eval --lm` (sentetik veri itirazını kapatan en kritik adım).
+2. **Android Studio + JDK 17 ile derle ve fiziksel telefonda dene** (ilk derleme hatalarını temizle, TTS/mikrofon/tam ekran bildirimi doğrula).
+3. **`basvuru-dokumani.docx` oku**, rapor iskeletini + Turkcell operatör/iş modelini (BiP/Ailem/ağ risk sinyali) ona göre kur. Akademik danışman bul (kullanıcı).
+4. **Demo videosu:** canlı `demo.app` + telefon ekran kaydı (+ konsept animasyon sahneleri açıkça etiketlenerek).
+5. (Opsiyonel) `sifre_bilgi_talebi` için hedefli ek örnek veya statik kalibrasyonlu int8 denemesi.
 
 ## 13. Riskler ve açık konular
 
