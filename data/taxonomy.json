@@ -77,7 +77,9 @@
     ],
     "suphe_duzeyi": ["hiç şüphelenmedi", "hafif tereddütlü", "kararsız", "şüpheli ama korkmuş", "açıkça dolandırıcılık sezdi"],
     "yarim_agiz_cevap": [false, false, false, true],
-    "cevap_uzunlugu": ["çok kısa (1 cümle)", "kısa (2-3 cümle)", "orta (3-5 cümle)"],
+    "cevap_uzunlugu": ["çok kısa (1 cümle)", "kısa (2-3 cümle)", "orta (3-5 cümle)", "orta (3-5 cümle)",
+                       "uzun (5-8 cümle)", "uzun (5-8 cümle)", "uzun (5-8 cümle)",
+                       "çok uzun (8-12 cümle)", "çok uzun (8-12 cümle)"],
     "ses_tonu": ["sakin", "telaşlı", "ağlamaklı", "öfkeli", "utangaç"]
   }
 }

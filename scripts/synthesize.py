@@ -2,6 +2,7 @@
 
 Kaynaklar (kayit basina seed ile rastgele):
   chatterbox : Chatterbox cok dilli, language_id="tr", audio_prompt_path VERILMEZ. Yalnizca GPU varsa.
+  evren      : voxcpm2 (Evren API, bulut, GPU yok) deniz/ece/emre/kaan
   edge-tts   : tr-TR-EmelNeural / tr-TR-AhmetNeural, hiz rastgele ["-15%","-5%","+0%","+10%"] (internet gerekir)
 GPU yoksa Chatterbox atlanir ve logda belirtilir.
 Cikti: data/audio/raw/{id}.wav (mono, 16 bit, 16 kHz); kayda "tts_kaynak" ve "ses_raw" eklenir.
@@ -75,6 +76,58 @@ class EdgeTTS:
                 raise RuntimeError(f"edge-tts basarisiz: {son}")
             ffmpeg("-i", str(mp3), "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(hedef_wav))
         return f"edge-tts:{ses}:{hiz}"
+
+
+EVREN_SESLER = ["deniz", "ece", "emre", "kaan"]  # ece/deniz kadin, emre/kaan erkek (API dokumani)
+EVREN_HIZ = [0.85, 0.95, 1.0, 1.1]
+# instructions verilirse ayni sesin tekrari garanti degil -> cesitlilik icin kayitlarin ~%30'unda kullanilir
+EVREN_TARIF = ["An elderly Turkish woman speaking slowly on the phone, a little worried.",
+               "An old Turkish man with a hoarse, tired voice, speaking hesitantly.",
+               "A frightened elderly person speaking quietly and with pauses."]
+
+
+class EvrenTTS:
+    """Evren API, voxcpm2 (OpenAI uyumlu /v1/audio/speech). GPU gerekmez, bulut. .env: LLM_API_KEY, LLM_BASE_URL."""
+    ad = "evren-voxcpm2"
+
+    def __init__(self):
+        import os
+        from dotenv import load_dotenv
+        from openai import OpenAI
+        load_dotenv()
+        key, base = os.getenv("LLM_API_KEY"), os.getenv("LLM_BASE_URL")
+        if not (key and base):
+            raise RuntimeError(".env icinde LLM_API_KEY/LLM_BASE_URL yok")
+        self.client = OpenAI(api_key=key, base_url=base, timeout=180)
+
+    def sentezle(self, metin: str, rng, hedef_wav: Path) -> str:
+        ses, hiz = rng.choice(EVREN_SESLER), rng.choice(EVREN_HIZ)
+        tarif = rng.choice(EVREN_TARIF) if rng.random() < 0.3 else None
+        kw = {"extra_body": {"instructions": tarif}} if tarif else {}
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "x.wav"
+            son = None
+            for deneme in range(3):
+                try:
+                    with self.client.audio.speech.with_streaming_response.create(
+                            model="voxcpm2", voice=ses, input=metin, response_format="wav", speed=hiz, **kw) as r:
+                        r.stream_to_file(str(src))
+                    break
+                except Exception as e:  # ag/oran siniri
+                    son = e
+                    import time
+                    time.sleep(2 ** deneme)
+            else:
+                raise RuntimeError(f"evren tts basarisiz: {son}")
+            ffmpeg("-i", str(src), "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(hedef_wav))
+        # voxcpm2 seviyesi tutarsiz (tepe 0.06..1.00 olculdu; 10/27 cok kisik ya da kirpilmis) -> tepeyi 0.7'ye esitle
+        import numpy as np
+        import soundfile as sf
+        x, sr = sf.read(str(hedef_wav))
+        tepe = float(np.max(np.abs(x))) if len(x) else 0.0
+        if tepe > 1e-4:
+            sf.write(str(hedef_wav), x * (0.7 / tepe), sr, subtype="PCM_16")
+        return f"evren-voxcpm2:{ses}:{hiz}" + (":tarif" if tarif else "")
 
 
 AUDIO_CACHE = Path("data/audio/cache")
@@ -157,7 +210,7 @@ def plan_elevenlabs(kayitlar: list[dict], oran: float, voices: list[dict], seed:
 
 
 class Synthesizer:
-    def __init__(self, seed: int = 0, chatterbox: bool = True, eleven: "ElevenLabsSource | None" = None,
+    def __init__(self, seed: int = 0, chatterbox: bool = True, evren: bool = True, eleven: "ElevenLabsSource | None" = None,
                  plan: dict[str, str] | None = None):
         self.seed = seed
         self.eleven, self.plan = eleven, plan or {}
@@ -170,6 +223,12 @@ class Synthesizer:
                 print(f"[synthesize] Chatterbox ATLANDI ({type(e).__name__}: {e}); yalnizca edge-tts kullanilacak.")
         else:
             print("[synthesize] Chatterbox kapali (--no-chatterbox); yalnizca edge-tts.")
+        if evren:
+            try:
+                self.kaynaklar.append(EvrenTTS())
+                print("[synthesize] Evren voxcpm2 AKTIF")
+            except Exception as e:
+                print(f"[synthesize] Evren voxcpm2 ATLANDI ({type(e).__name__}: {e})")
         try:
             self.kaynaklar.append(EdgeTTS())
         except ImportError:
@@ -247,12 +306,13 @@ def main() -> int:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--no-resume", action="store_true")
     ap.add_argument("--no-chatterbox", action="store_true")
+    ap.add_argument("--no-evren", action="store_true")
     add_eleven_args(ap)
     a = ap.parse_args()
     a.girdi = with_ids(a.girdi)
     kayitlar = list(read_jsonl(a.girdi))[: a.limit]
     eleven, plan = kur_elevenlabs(a, kayitlar)
-    s = Synthesizer(a.seed, chatterbox=not a.no_chatterbox, eleven=eleven, plan=plan)
+    s = Synthesizer(a.seed, chatterbox=not a.no_chatterbox, evren=not a.no_evren, eleven=eleven, plan=plan)
     try:
         run_stage(a.girdi, a.out, s.run, "synthesize", a.limit, resume=not a.no_resume)
     except BudgetExceeded as e:
