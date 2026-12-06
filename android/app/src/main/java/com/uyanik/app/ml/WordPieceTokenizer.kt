@@ -6,7 +6,7 @@ import java.util.Locale
  * classifier/wordpiece_ref.py'nin Kotlin karsiligi (HF BertTokenizer ile birebir dogrulanmis algoritma).
  * Model "uncased" ve tokenizer do_lower_case=false: kucultmeyi BIZ yapariz (Turkce kural: I->ı, İ->i).
  */
-class WordPieceTokenizer(private val vocab: Map<String, Int>, private val maxLen: Int = 128) {
+class WordPieceTokenizer(private val vocab: Map<String, Int>, private val maxLen: Int = 192) {
     private val cls = vocab.getValue("[CLS]")
     private val sep = vocab.getValue("[SEP]")
     private val unk = vocab.getValue("[UNK]")

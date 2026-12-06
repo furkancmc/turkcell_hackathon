@@ -8,7 +8,7 @@ ETIKETLER = ["resmi_kimlik_iddiasi", "para_altin_talebi", "gizlilik_telkini",
              "tehdit_aciliyet", "sifre_bilgi_talebi", "kurye_teslim"]
 L2I = {e: i for i, e in enumerate(ETIKETLER)}
 MODEL_ADI = "ytu-ce-cosmos/turkish-small-bert-uncased"
-MAX_LEN = 128
+MAX_LEN = 192  # egitim verisinde en uzun 182 token; WordPieceTokenizer.kt ile ayni olmali
 
 # "Guclu" sinyaller: tek basina bile ciddi sayilir. gizlilik_telkini ve kurye_teslim destekleyicidir.
 GUCLU = {"resmi_kimlik_iddiasi", "para_altin_talebi", "tehdit_aciliyet", "sifre_bilgi_talebi"}

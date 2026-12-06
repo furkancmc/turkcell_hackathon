@@ -47,9 +47,32 @@ def esik_sec(y, p) -> list[float]:
 
 
 def metrics(ep):
+    """f1_makro: sinyal basina AYARLI esikle (model secimi bununla). f1_makro_050: sabit 0.5 (karsilastirma icin).
+    Eski surumde yalniz 0.5 vardi; seyrek etiketlerde model olasiliklari 0.5'in altinda kalinca F1=0 gorunuyordu."""
     logits, y = ep
-    pred = sigmoid(logits) >= 0.5
-    return {"f1_makro": f1_score(y, pred, average="macro", zero_division=0)}
+    p = sigmoid(logits)
+    esik = np.array(esik_sec(y, p))
+    return {"f1_makro": f1_score(y, p >= esik, average="macro", zero_division=0),
+            "f1_makro_050": f1_score(y, p >= 0.5, average="macro", zero_division=0)}
+
+
+def poz_agirlik(y: np.ndarray) -> torch.Tensor:
+    """Seyrek sinyallere daha cok agirlik: sqrt(negatif/pozitif), [1, 10] araliginda."""
+    poz = y.sum(0)
+    return torch.tensor(np.clip(np.sqrt((len(y) - poz) / np.maximum(poz, 1)), 1.0, 10.0), dtype=torch.float32)
+
+
+class AgirlikliTrainer(Trainer):
+    def __init__(self, *a, pos_weight=None, **k):
+        super().__init__(*a, **k)
+        self.pos_weight = pos_weight
+
+    def compute_loss(self, model, inputs, return_outputs=False, **kw):
+        labels = inputs.pop("labels")
+        out = model(**inputs)
+        loss = torch.nn.functional.binary_cross_entropy_with_logits(
+            out.logits, labels, pos_weight=self.pos_weight.to(out.logits.device))
+        return (loss, out) if return_outputs else loss
 
 
 def main():
@@ -57,7 +80,7 @@ def main():
     ap.add_argument("--train", default="data/splits/train.jsonl")
     ap.add_argument("--val", default="data/splits/val.jsonl")
     ap.add_argument("--out", default="outputs/clf")
-    ap.add_argument("--epochs", type=float, default=5)
+    ap.add_argument("--epochs", type=float, default=15)
     ap.add_argument("--lr", type=float, default=5e-5)
     ap.add_argument("--bs", type=int, default=32)
     ap.add_argument("--seed", type=int, default=42)
@@ -72,11 +95,11 @@ def main():
     args = TrainingArguments(
         output_dir=a.out, num_train_epochs=a.epochs, learning_rate=a.lr,
         per_device_train_batch_size=a.bs, per_device_eval_batch_size=64, weight_decay=0.01,
-        warmup_steps=0.1, eval_strategy="epoch", save_strategy="epoch", save_total_limit=1,
+        warmup_ratio=0.1, eval_strategy="epoch", save_strategy="epoch", save_total_limit=1,
         load_best_model_at_end=True, metric_for_best_model="f1_makro", logging_steps=20,
         report_to="none", seed=a.seed, fp16=torch.cuda.is_available())
-    tr_er = Trainer(model=model, args=args, train_dataset=tr, eval_dataset=va, compute_metrics=metrics,
-                     data_collator=DataCollatorWithPadding(tok))
+    tr_er = AgirlikliTrainer(model=model, args=args, train_dataset=tr, eval_dataset=va, compute_metrics=metrics,
+                             data_collator=DataCollatorWithPadding(tok), pos_weight=poz_agirlik(tr.y))
     tr_er.train()
     final = Path(a.out) / "final"
     tr_er.save_model(final)
