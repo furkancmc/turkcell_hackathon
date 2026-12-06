@@ -461,8 +461,10 @@
               <div style="background:#E8F5E9; border:2px solid #81C784; border-radius:22px; padding:18px; text-align:center;">
                 <div style="width:56px; height:56px; border-radius:99px; background:#1B5E20; color:#fff; margin:0 auto 10px; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:900;">✓</div>
                 <div style="font-size:22px; font-weight:900; color:#1B5E20;">Koruma Açık</div>
-                <p style="font-size:13.5px; color:#14532D; margin-top:6px; font-weight:600;">
-                  Tanımadığınız uzun aramalardan sonra size sesli sorarım. Sesiniz kaydedilmez, internete gitmez.
+                <p style="font-size:12.5px; color:#14532D; margin-top:6px; font-weight:600; text-align:left; line-height:1.45;">
+                  1) 4+ dk yabancı görüşmede hatırlatma<br/>
+                  2) Tek tuşla sesli danışman<br/>
+                  3) Yalnız 45+ sn bilinmeyen aramada kontrol
                 </p>
               </div>
               <div class="p-card" style="display:flex; align-items:center; gap:12px;">
@@ -475,8 +477,8 @@
               </div>
             </div>
             <div style="display:flex; flex-direction:column; gap:8px;">
-              <button class="p-btn" style="background:#0F4C81; color:#FFFFFF;" onclick="toggleMic()">🎙 Sesli Deneme Yap</button>
-              <button class="p-btn-sm" style="background:#FFFFFF; color:#334155; border:1px solid #CBD5E1;" onclick="setPhoneScreen('incoming')">Arama Sonrası Ekranı Gör</button>
+              <button class="p-btn" style="background:#0F4C81; color:#FFFFFF;" onclick="toggleMic()">🎙 Biri Aradı / Şüphelendim</button>
+              <button class="p-btn-sm" style="background:#FFFFFF; color:#334155; border:1px solid #CBD5E1;" onclick="setPhoneScreen('incoming')">Çağrı Sonrası Ekranı Gör</button>
             </div>
           </div>
         `;
@@ -500,7 +502,7 @@
             </div>
             <div style="display:flex; flex-direction:column; gap:8px;">
               <button class="p-btn" style="background:#FFFFFF; color:#0F4C81;" onclick="toggleMic()">Soruyu Dinle &amp; Cevapla</button>
-              <button class="p-btn-sm" style="background:rgba(255,255,255,0.15); color:#FFFFFF;" onclick="setPhoneScreen('home')">Tanıdığımdı, Kapat</button>
+              <button class="p-btn-sm" style="background:rgba(255,255,255,0.15); color:#FFFFFF;" onclick="setPhoneScreen('home')">✓ Tanıdığımdı, Bir Daha Sorma</button>
             </div>
           </div>
         `;

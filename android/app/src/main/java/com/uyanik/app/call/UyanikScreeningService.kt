@@ -1,15 +1,15 @@
 package com.uyanik.app.call
 
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.ContactsContract
 import android.telecom.Call
 import android.telecom.CallScreeningService
-import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 
 /**
- * Gelen aramayi ENGELLEMEZ; yalnizca rehberde olup olmadigina bakip yerelde isaretler.
- * READ_CALL_LOG kullanilmaz: numara sadece bu servise verilen Call.Details'ten gelir ve hash'lenir.
+ * Gelen aramayi ENGELLEMEZ; yalnizca rehberde ve yerel guvenli listede olup olmadigina bakip isaretler.
+ * READ_CALL_LOG kullanilmaz: numara sadece bu servise verilen Call.Details'ten gelir ve tuzlu hash'lenir.
  */
 class UyanikScreeningService : CallScreeningService() {
 
@@ -17,8 +17,14 @@ class UyanikScreeningService : CallScreeningService() {
         try {
             if (callDetails.callDirection == Call.Details.DIRECTION_INCOMING) {
                 val number = callDetails.handle?.schemeSpecificPart
-                if (number.isNullOrBlank() || !isInContacts(number)) {
-                    CallTracker(this).markUnknownIncoming(number?.let { CallTracker.hashNumber(this, it) })
+                val tracker = CallTracker(this)
+                if (number.isNullOrBlank()) {
+                    tracker.markUnknownIncoming(null)
+                } else if (!isInContacts(number)) {
+                    val hash = CallTracker.hashNumber(this, number)
+                    if (!tracker.isSafeHash(hash)) {
+                        tracker.markUnknownIncoming(hash)
+                    }
                 }
             }
         } finally {

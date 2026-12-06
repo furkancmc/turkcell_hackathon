@@ -174,15 +174,17 @@ class MainActivity : ComponentActivity() {
                             )
                             Text(
                                 text = if (fullyReady) {
-                                    "Tanımadığınız uzun aramalardan sonra size sesli sorarım. Sesiniz kaydedilmez, internete gitmez."
+                                    "1) Bilinmeyen görüşme 4 dk'yı geçerse hatırlatma\n" +
+                                        "2) İstediğiniz an tek tuşla sesli danışma\n" +
+                                        "3) Yalnız ${tracker.minSeconds}+ sn yabancı aramada kontrol"
                                 } else {
                                     "Uyanık'ın çalışması için aşağıdaki 2 izni bir kez vermeniz yeterlidir."
                                 },
                                 color = if (fullyReady) UyanikColors.SafeGreenInk else UyanikColors.DeepInk,
-                                fontSize = 18.sp,
-                                lineHeight = 25.sp,
+                                fontSize = 16.sp,
+                                lineHeight = 24.sp,
                                 fontWeight = FontWeight.Medium,
-                                textAlign = TextAlign.Center,
+                                textAlign = if (fullyReady) TextAlign.Start else TextAlign.Center,
                             )
                         }
                     }
@@ -231,19 +233,27 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    // Ana eylem: sesli deneme
+                    // Katman 2 — Ana eylem: tek tus sesli danisman
                     Button(
-                        onClick = { startActivity(Intent(this@MainActivity, QuestionActivity::class.java)) },
+                        onClick = {
+                            startActivity(
+                                Intent(this@MainActivity, QuestionActivity::class.java)
+                                    .putExtra(QuestionActivity.EXTRA_POST_CALL, false)
+                            )
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(72.dp),
+                            .height(78.dp),
                         shape = RoundedCornerShape(20.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = UyanikColors.TrustNavy,
                             contentColor = Color.White,
                         ),
                     ) {
-                        Text("🎤 Sesli Deneme Yap", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("🎤 Biri Aradı / Şüphelendim", fontSize = 21.sp, fontWeight = FontWeight.Black)
+                            Text("Anlatın, 2 saniyede inceleyeyim", fontSize = 14.sp, color = Color.White.copy(alpha = 0.9f))
+                        }
                     }
 
                     // Aile / kurulum bolumu (kurulum tamsa katlanabilir)
@@ -277,10 +287,52 @@ class MainActivity : ComponentActivity() {
 
                             if (showSetup) {
                                 Text(
-                                    text = "Rehber dışı arama: ${tracker.unknownCount} • Toplam ${tracker.unknownTotalSeconds} sn • Soru eşiği: ${tracker.minSeconds} sn",
+                                    text = "Rehber dışı arama: ${tracker.unknownCount} • Toplam ${tracker.unknownTotalSeconds} sn • Güvenli işaretli: ${tracker.safeHashCount}",
                                     color = UyanikColors.MutedSlate,
                                     fontSize = 15.sp,
                                 )
+                                Text(
+                                    text = "Çağrı sonrası soru eşiği (kısa aramaları elemek için):",
+                                    color = UyanikColors.DeepInk,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    listOf(30, 45, 60).forEach { sec ->
+                                        val selected = tracker.minSeconds == sec
+                                        OutlinedButton(
+                                            onClick = {
+                                                tracker.minSeconds = sec
+                                                refresh++
+                                            },
+                                            modifier = Modifier.weight(1f).height(46.dp),
+                                            shape = RoundedCornerShape(14.dp),
+                                            colors = ButtonDefaults.outlinedButtonColors(
+                                                containerColor = if (selected) UyanikColors.TrustNavy else UyanikColors.CardWhite,
+                                                contentColor = if (selected) Color.White else UyanikColors.TrustNavy,
+                                            ),
+                                        ) {
+                                            Text("$sec sn", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                                        }
+                                    }
+                                }
+                                if (tracker.safeHashCount > 0) {
+                                    TextButton(
+                                        onClick = {
+                                            tracker.clearSafeHashes()
+                                            refresh++
+                                        },
+                                    ) {
+                                        Text(
+                                            text = "Güvenli numara listesini sıfırla (${tracker.safeHashCount})",
+                                            color = UyanikColors.MutedSlate,
+                                            fontSize = 14.sp,
+                                        )
+                                    }
+                                }
                                 OutlinedButton(
                                     onClick = { perms.launch(requiredPermissions()) },
                                     modifier = Modifier

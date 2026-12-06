@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.uyanik.app.call.CallTracker
 import com.uyanik.app.ml.Alert
 import com.uyanik.app.ml.Decision
 import com.uyanik.app.ml.SignalClassifier
@@ -26,7 +27,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Soru ekrani: TTS sorar -> mikrofon -> seda ASR -> BERT siniflandirici -> yesil/sari/kirmizi. Hepsi cihazda. */
+/**
+ * Sesli kontrol ekrani (iki mod):
+ * - Cagri sonrasi (EXTRA_POST_CALL=true): uzun rehber disi aramadan sonra acilir, "Tanidigimdi, bir daha sorma" sunar.
+ * - Elle danisma (EXTRA_POST_CALL=false): kullanici "Biri Aradi / Suphelendim" butonuna basinca acilir.
+ */
 class QuestionActivity : ComponentActivity() {
     private sealed interface Phase {
         data object Asking : Phase
@@ -41,6 +46,8 @@ class QuestionActivity : ComponentActivity() {
     private val stopListening = AtomicBoolean(false)
     private lateinit var tts: SpeechTts
     private var job: Job? = null
+    private var isPostCall: Boolean = false
+    private var activeQuestion: String = QUESTION
 
     private val micPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (ok) start() else phase = Phase.Failed("Mikrofon izni verilmedi. Ayarlardan izin verebilirsiniz.")
@@ -49,11 +56,24 @@ class QuestionActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         tts = SpeechTts(this)
+        isPostCall = intent.getBooleanExtra(EXTRA_POST_CALL, false)
+        activeQuestion = if (isPostCall) QUESTION else MANUAL_QUESTION
+        val tracker = CallTracker(this)
         val trusted = TrustedContactStore(this).load()
         val callAction: (() -> Unit)? = if (trusted.isConfigured) {
             {
                 val uri = Uri.parse("tel:" + Uri.encode(trusted.phone))
                 startActivity(Intent(Intent.ACTION_DIAL, uri))
+            }
+        } else {
+            null
+        }
+        val markSafeAction: (() -> Unit)? = if (isPostCall && tracker.lastNumberHash != null) {
+            {
+                job?.cancel()
+                tts.shutdown()
+                tracker.markLastCallerSafe()
+                finish()
             }
         } else {
             null
@@ -64,19 +84,21 @@ class QuestionActivity : ComponentActivity() {
                 when (val p = phase) {
                     Phase.Asking -> QuestionFlowScreen(
                         stepIndex = 0,
-                        question = QUESTION,
+                        question = activeQuestion,
                         heard = "",
+                        onMarkSafeCaller = markSafeAction,
                     )
                     Phase.Listening -> QuestionFlowScreen(
                         stepIndex = 1,
-                        question = QUESTION,
+                        question = activeQuestion,
                         heard = heard,
                         onFinishListening = { stopListening.set(true) },
-                        onRepeatQuestion = { lifecycleScope.launch { tts.say(QUESTION) } },
+                        onRepeatQuestion = { lifecycleScope.launch { tts.say(activeQuestion) } },
+                        onMarkSafeCaller = markSafeAction,
                     )
                     Phase.Analyzing -> QuestionFlowScreen(
                         stepIndex = 2,
-                        question = QUESTION,
+                        question = activeQuestion,
                         heard = heard,
                     )
                     is Phase.Done -> AlertScreen(
@@ -108,7 +130,7 @@ class QuestionActivity : ComponentActivity() {
         job = lifecycleScope.launch {
             try {
                 phase = Phase.Asking
-                tts.say(QUESTION) // soruyu oku, bitince mikrofonu ac (kendi sesini duymasin)
+                tts.say(activeQuestion) // soruyu oku, bitince mikrofonu ac (kendi sesini duymasin)
                 phase = Phase.Listening
                 MicRecognizer(this@QuestionActivity).use { mic ->
                     heard = mic.listen(shouldStop = { stopListening.get() }) { heard = it }
@@ -134,7 +156,10 @@ class QuestionActivity : ComponentActivity() {
     }
 
     companion object {
+        const val EXTRA_POST_CALL = "extra_post_call"
         const val QUESTION = "Arayan kendini polis, savcı ya da banka görevlisi olarak tanıttı mı? " +
             "Sizden para, altın ya da bilgi istedi mi?"
+        const val MANUAL_QUESTION = "Size ne söylediler? Polis, savcı ya da banka gibi mi konuştular, " +
+            "para veya şifre istediler mi? Rahatça anlatın, dinliyorum."
     }
 }

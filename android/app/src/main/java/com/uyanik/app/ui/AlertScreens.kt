@@ -61,6 +61,7 @@ fun QuestionFlowScreen(
     heard: String,
     onFinishListening: (() -> Unit)? = null,
     onRepeatQuestion: (() -> Unit)? = null,
+    onMarkSafeCaller: (() -> Unit)? = null,
 ) {
     val pulse = rememberInfiniteTransition(label = "micPulse")
     val ringScale by pulse.animateFloat(
@@ -222,6 +223,22 @@ fun QuestionFlowScreen(
                     ),
                 ) {
                     Text("🔊 Soruyu Tekrar Oku", fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            if (onMarkSafeCaller != null && stepIndex != 2) {
+                OutlinedButton(
+                    onClick = onMarkSafeCaller,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.5.dp, UyanikColors.SafeGreenBorder),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = UyanikColors.SafeGreenSoft,
+                        contentColor = UyanikColors.SafeGreen,
+                    ),
+                ) {
+                    Text("✓ Tanıdığımdı, Bir Daha Sorma", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

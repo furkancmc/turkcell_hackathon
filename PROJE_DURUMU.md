@@ -72,6 +72,7 @@ Cevap yerelde işlenir, ses kaydedilmez, internete gitmez.
 13. `clf2` temiz vs. ASR ve `keywords.py` kıyası tamamlandı (`eval/sonuc/clf2_kiyas.json`): `keywords.py` normal aramalarda %67–80 yanlış alarm üretirken BERT %0–1,6'da kaldı.
 14. `clf3` ASR-destekli 3-tohumlu (`42, 123, 2026`) eğitim tamamlandı (`eval/sonuc/clf3_multiseed.json`): `test` ASR DolRec **0,923 ± 0,024**, KirmRec **0,853 ± 0,025**; `test_model` ASR DolRec **0,948 ± 0,033**, KirmRec **0,829 ± 0,023**, FA **0,011**.
 15. `clf3` (`seed=42`) ONNX export (`MAX_LEN=192`) ve gerçek veride `fp32` vs `int8` ölçümü yapıldı: `int8` test F1'ini 7,2 puan düşürüp kırmızı FA'yı 4 katına çıkardığı için varsayılan **`fp32` (`model.onnx`, 118,2 MB, 5,7 ms, logit farkı 0,0000)** seçildi; Android `assets/` ve `demo/` güncellendi; `README.md` vitrin haline getirildi.
+16. **3 Katmanlı Koruma mimarisi** Android'e ve belgelere eklendi: (1) görüşme içi 4 dk hatırlatma / 6 dk yakına sessiz bilgi (`OngoingCallGuardReceiver`), (2) ana ekranda tek tuş *"Biri Aradı / Şüphelendim"* sesli danışmanı, (3) çağrı sonrası 45 sn (30/45/60 seçilebilir) eşik + *"Tanıdığımdı, Bir Daha Sorma"* yerel güvenli hash beyaz listesi.
 
 ## 6. Veri
 

@@ -44,5 +44,8 @@
                 <action android:name="android.intent.action.PHONE_STATE" />
             </intent-filter>
         </receiver>
+
+        <!-- Katman 1: Gorusme ici "hatta tutma" zamanlayici alicisi (sesi dinlemez, yalniz ic kullanim) -->
+        <receiver android:name=".call.OngoingCallGuardReceiver" android:exported="false" />
     </application>
 </manifest>

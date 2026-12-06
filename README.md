@@ -9,27 +9,31 @@
 
 Türkiye'de polis, savcı, banka güvenlik birimi veya akraba kılığında yapılan telefon dolandırıcılıkları özellikle 65+ yaş grubunu hedef alıyor. Android 10+ işletim sistemi gizlilik ve güvenlik gerekçesiyle canlı telefon görüşmesi sesine erişimi engellediğinden, çağrı dinlemeye çalışan yaklaşımlar hem teknik hem yasal/KVKK açısından sürdürülebilir değildir.
 
-**Uyanık'ın çözümü — çağrı dinlemeden, çağrı sonrası tek soru:**
-1. `CallScreeningService` yalnızca rehber dışı gelen aramaları yerelde işaretler (numara yalnız tuzlu hash olarak tutulur; arama geçmişi veya erişilebilirlik servisi kullanılmaz).
-2. Rehber dışı görüşme belirli bir süreyi (varsayılan 30 sn) geçip kapandığında uygulama yaşlı kullanıcıya büyük yazılı tam ekran kartla sesli sorar:
-   > *"Arayan kendini polis, savcı ya da banka görevlisi olarak tanıttı mı? Sizden para, altın ya da bilgi istedi mi?"*
-3. Kullanıcının sesli cevabı **yalnızca RAM'de, internetsiz** işlenir; ses diske kaydedilmez ve hiçbir sunucuya gönderilmez.
+**Uyanık'ın 3 katmanlı koruma yaklaşımı (çağrı dinlemeden, %100 yasal ve internetsiz):**
+1. **Katman 1 — Görüşme içi "hatta tutma" koruması:** Rehber dışı bir görüşme **4 dakikayı** geçerse (dolandırıcının telefonu kapatmadan kullanıcıyı ATM/bankaya yönlendirdiği senaryo) sesi dinlemeden sakin bir hatırlatma bildirimi çıkar; **6 dakikayı** geçerse güvenilir yakına sessiz bilgi tetiklenir.
+2. **Katman 2 — Tek tuş "Biri Aradı / Şüphelendim" sesli danışmanı:** Ana ekrandaki tek büyük tuşla kullanıcı şüphelendiği herhangi bir aramayı 10 saniyede anlatır; cihaz içi yapay zekâ 2 saniyede dolandırıcılık sinyallerini çıkarır.
+3. **Katman 3 — Akıllı çağrı sonrası kontrol (yalnız nadir ve uzun bilinmeyen aramalarda):** Her aramada değil — yalnızca gelen, rehberde olmayan, daha önce *"Tanıdığımdı, bir daha sorma"* diye işaretlenmemiş ve **≥45 saniye** (30/45/60 sn ayarlanabilir) süren görüşmeler bittiğinde açılır.
+
+Kullanıcının sesli cevabı **yalnızca RAM'de, internetsiz** işlenir; ses diske kaydedilmez ve hiçbir sunucuya gönderilmez.
 
 ---
 
 ## 2. Sistem Mimarisi
 
 ```text
-Rehber dışı çağrı bitti (≥30 sn)
-  └─▶ Android TTS soruyu sesli okur
-        └─▶ Mikrofon (yalnızca RAM, kayıt yok)
-              └─▶ Akışlı Türkçe ASR: seda-v0.2 (sherpa-onnx, int8 CPU)
-                    └─▶ Çok etiketli sinyal sınıflandırıcı: turkish-small-bert-uncased (ONNX fp32, MAX_LEN=192)
-                          └─▶ İki kademeli karar motoru (Decision.kt ≡ classifier/common.py)
-                                ├─ YEŞİL   : Sinyal yok → sakin onay
-                                ├─ SARI    : ≥1 sinyal  → yalnız kullanıcıya hatırlatma
-                                └─ KIRMIZI : ≥2 güçlü sinyal VEYA (1 güçlü + gizlilik_telkini)
-                                              → tam ekran acil uyarı + "Yakınımı Hemen Ara" + yakın bildirimi
+3 Katmanlı Tetik:
+  (1) 4+ dk yabancı görüşme içi hatırlatma (6 dk yakına bilgi)
+  (2) Tek tuş "Biri Aradı / Şüphelendim" sesli danışman
+  (3) 45+ sn rehber dışı + güvenli listede olmayan çağrı sonrası soru
+        └─▶ Android TTS soruyu sesli okur ("Tanıdığımdı, bir daha sorma" seçeneğiyle)
+              └─▶ Mikrofon (yalnızca RAM, kayıt yok)
+                    └─▶ Akışlı Türkçe ASR: seda-v0.2 (sherpa-onnx, int8 CPU)
+                          └─▶ Çok etiketli sinyal sınıflandırıcı: turkish-small-bert-uncased (ONNX fp32, MAX_LEN=192)
+                                └─▶ İki kademeli karar motoru (Decision.kt ≡ classifier/common.py)
+                                      ├─ YEŞİL   : Sinyal yok → sakin onay
+                                      ├─ SARI    : ≥1 sinyal  → yalnız kullanıcıya hatırlatma
+                                      └─ KIRMIZI : ≥2 güçlü sinyal VEYA (1 güçlü + gizlilik_telkini)
+                                                    → tam ekran acil uyarı + "Yakınımı Hemen Ara" + yakın bildirimi
 ```
 
 ### 6 Sinyal Etiketi
