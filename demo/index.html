@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uyanık — Canlı Masaüstü Demo (Çevrimdışı)</title>
+  <style>
+    :root {
+      --bg: #0B1120;
+      --surface: #111827;
+      --surface-2: #1E293B;
+      --border: #273549;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --accent: #0F4C81;
+      --accent-bright: #38BDF8;
+      --green: #16A34A;
+      --amber: #D97706;
+      --red: #DC2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px; }
+
+    /* Header */
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #0F4C81, #1D6FA5); box-shadow: 0 6px 18px rgba(15, 76, 129, 0.4);
+    }
+    .brand h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; border: 1px solid var(--border); background: var(--surface);
+    }
+    .pill.ok { border-color: rgba(22,163,74,0.4); background: rgba(22,163,74,0.12); color: #4ADE80; }
+    .pill.info { border-color: rgba(56,189,248,0.35); background: rgba(56,189,248,0.1); color: #7DD3FC; }
+
+    /* Top Metrics */
+    .metrics {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px;
+    }
+    @media (max-width: 820px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .metric-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; display: flex; align-items: center; gap: 11px;
+    }
+    .metric-icon {
+      width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 16px;
+    }
+    .metric-val { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .metric-sub { font-size: 11px; color: var(--muted); }
+
+    /* Main Grid */
+    .main-grid { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+    @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+
+    /* Phone Column */
+    .phone-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .phone-nav {
+      width: 100%; max-width: 360px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px;
+    }
+    .phone-nav button {
+      border: 0; background: transparent; color: var(--muted); padding: 7px 6px; border-radius: 8px;
+      font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.15s;
+    }
+    .phone-nav button.active { background: #0F4C81; color: #FFFFFF; }
+    .phone-frame {
+      width: 100%; max-width: 360px; background: #0F172A; border: 4px solid #273549;
+      border-radius: 40px; padding: 11px; box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55);
+    }
+    .phone-inner {
+      border-radius: 30px; overflow: hidden; height: 660px; display: flex; flex-direction: column;
+      background: #FAF8F5; color: #111827;
+    }
+    .phone-status {
+      padding: 10px 18px 8px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; font-weight: 700; transition: background 0.2s, color 0.2s;
+    }
+    .notch { width: 78px; height: 15px; border-radius: 999px; background: rgba(0,0,0,0.85); }
+    .phone-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+    .phone-body::-webkit-scrollbar { width: 4px; }
+    .phone-body::-webkit-scrollbar-thumb { background: rgba(15,23,42,0.22); border-radius: 99px; }
+    .phone-homebar { padding: 8px 0; display: flex; justify-content: center; transition: background 0.2s; }
+    .phone-homebar span { width: 110px; height: 4px; border-radius: 99px; background: rgba(0,0,0,0.24); }
+    .tts-box {
+      width: 100%; max-width: 360px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--muted);
+    }
+    .tts-box label { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text); font-weight: 600; }
+
+    /* Right Panel Cards */
+    .panel-col { display: flex; flex-direction: column; gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+    }
+    .card-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;
+    }
+    .card-title { font-size: 15px; font-weight: 800; }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Live Mic Controls */
+    .mic-panel {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      padding: 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border);
+    }
+    .btn {
+      border: 0; border-radius: 12px; padding: 10px 16px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.15s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: #0F4C81; color: #FFFFFF; }
+    .btn-primary:hover:not(:disabled) { background: #155E9C; }
+    .btn-record { background: #DC2626; color: #FFFFFF; }
+    .btn-record.recording { background: #B91C1C; box-shadow: 0 0 0 4px rgba(220,38,38,0.3); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: #29384F; }
+    .vu-wrap {
+      flex: 1; min-width: 140px; height: 10px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 99px; overflow: hidden;
+    }
+    .vu-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #22C55E, #F59E0B, #EF4444); transition: width 0.06s; }
+    .mic-status { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    /* Scenarios & Text Input */
+    .scenario-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 640px) { .scenario-grid { grid-template-columns: 1fr; } }
+    .scenario-btn {
+      text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); cursor: pointer; display: flex; align-items: flex-start;
+      justify-content: space-between; gap: 8px; transition: 0.15s;
+    }
+    .scenario-btn:hover { border-color: #38BDF8; }
+    .scenario-btn.active { border-color: #38BDF8; background: rgba(56,189,248,0.08); }
+    .scenario-title { font-size: 12.5px; font-weight: 700; }
+    .scenario-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .tag { padding: 2px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; flex-shrink: 0; }
+    .tag.kirmizi { background: rgba(220,38,38,0.18); color: #F87171; }
+    .tag.sari { background: rgba(217,119,6,0.2); color: #FBBF24; }
+    .tag.yesil { background: rgba(22,163,74,0.18); color: #4ADE80; }
+
+    .text-row { display: flex; gap: 8px; }
+    .text-input {
+      flex: 1; padding: 10px 13px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 13px; outline: none;
+    }
+    .text-input:focus { border-color: #38BDF8; }
+
+    /* Transcript Box */
+    .transcript-box {
+      padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+    }
+    .transcript-head { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
+    .transcript-text { font-size: 14px; font-weight: 500; min-height: 24px; }
+
+    /* Signal Bars */
+    .signal-list { display: flex; flex-direction: column; gap: 11px; }
+    .sig-row-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .sig-name { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+    .sig-kind {
+      font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 6px;
+      border: 1px solid var(--border); color: var(--muted);
+    }
+    .sig-score { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .bar-track {
+      height: 10px; border-radius: 99px; background: var(--bg); border: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+    .bar-thresh {
+      position: absolute; top: 0; bottom: 0; width: 2px; background: #F8FAFC; opacity: 0.85;
+    }
+    .decision-box {
+      margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--bg);
+      border: 1px solid var(--border); font-size: 12.5px;
+    }
+    .decision-pill {
+      padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; letter-spacing: 0.03em;
+    }
+
+    /* Comparison Grid */
+    .cmp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 640px) { .cmp-grid { grid-template-columns: 1fr; } }
+    .cmp-card { padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); }
+    .cmp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 12.5px; font-weight: 700; }
+    .cmp-body { font-size: 12px; color: var(--muted); }
+
+    /* Phone internal UI helpers */
+    .p-pad { padding: 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .p-btn {
+      width: 100%; border: 0; border-radius: 16px; padding: 14px; font-size: 16px; font-weight: 800; cursor: pointer;
+    }
+    .p-btn-sm {
+      width: 100%; border: 0; border-radius: 14px; padding: 11px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .p-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .p-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 13px; }
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.75; }
+      75% { transform: scale(1.28); opacity: 0; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+    .pulse-ring { animation: pulseRing 1.4s ease-out infinite; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="#FFFFFF" stroke-width="2.3">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 5-3.2 8.7-7 10-3.8-1.3-7-5-7-10V6l7-3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.2l1.8 1.8 3.6-4" />
+          </svg>
+        </div>
+        <div>
+          <h1>Uyanık — Canlı Masaüstü Demo</h1>
+          <p>Gerçek seda-v0.2 ASR + Türkçe Small-BERT sınıflandırıcı • %100 yerelde ve çevrimdışı</p>
+        </div>
+      </div>
+      <div class="badge-row">
+        <span class="pill ok">● Çevrimdışı (0 KB ağ)</span>
+        <span id="badge-model" class="pill info">Model yükleniyor…</span>
+        <span id="badge-asr" class="pill info">ASR kontrol ediliyor…</span>
+      </div>
+    </header>
+
+    <section class="metrics">
+      <div class="metric-card">
+        <div class="metric-icon" style="background: rgba(22,163,74,0.16); color: #4ADE80;">🔒</div>
+        <div>
+          <div class="metric-val">Ses Kaydedilmez</div>
+          <div class="metric-sub">Yalnızca RAM'de işlenir</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background: rgba(56,189,248,0.14); color: #38BDF8;">🎙</div>
+        <div>
+          <div id="m-asr" class="metric-val">—</div>
+          <div class="metric-sub">Son ASR süresi</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background: rgba(245,158,11,0.16); color: #FBBF24;">⚡</div>
+        <div>
+          <div id="m-bert" class="metric-val">—</div>
+          <div class="metric-sub">Son BERT çıkarımı</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background: rgba(167,139,250,0.16); color: #C4B5FD;">🧠</div>
+        <div>
+          <div id="m-size" class="metric-val">—</div>
+          <div class="metric-sub">Sınıflandırıcı boyutu</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <!-- SOL: ANDROID TELEFON ÖNİZLEMESİ -->
+      <aside class="phone-col">
+        <div class="phone-nav">
+          <button id="pnav-home" onclick="setPhoneScreen('home')">Ana</button>
+          <button id="pnav-incoming" onclick="setPhoneScreen('incoming')">Tetik</button>
+          <button id="pnav-listening" onclick="setPhoneScreen('listening')">Dinle</button>
+          <button id="pnav-result" onclick="setPhoneScreen('result')">Sonuç</button>
+        </div>
+        <div class="phone-frame">
+          <div class="phone-inner">
+            <div id="phone-status" class="phone-status" style="background:#FAF8F5; color:#334155;">
+              <span>14:22</span>
+              <div class="notch"></div>
+              <span style="color:#15803D;">ÇEVRİMDIŞI</span>
+            </div>
+            <div id="phone-body" class="phone-body"></div>
+            <div id="phone-homebar" class="phone-homebar" style="background:#FAF8F5;"><span></span></div>
+          </div>
+        </div>
+        <div class="tts-box">
+          <label><input id="tts-toggle" type="checkbox" /> Türkçe sesli oku (TTS)</label>
+          <span>65+ Yaş UI</span>
+        </div>
+      </aside>
+
+      <!-- SAĞ: CANLI MİKROFON, SENARYOLAR VE TELEMETRİ -->
+      <main class="panel-col">
+        <!-- 1. Canlı Ses / Mikrofon -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">1. Canlı Ses Girişi (Mikrofon → seda-v0.2 → BERT)</div>
+              <div class="card-sub">Mikrofonla Türkçe konuş veya bir WAV dosyası seç; ses diske yazılmadan bellekte işlenir.</div>
+            </div>
+          </div>
+          <div class="mic-panel">
+            <button id="btn-mic" class="btn btn-record" onclick="toggleMic()">🎙 Konuşmaya Başla</button>
+            <label class="btn btn-secondary" for="wav-upload" style="margin:0;">
+              📂 WAV Yükle
+              <input id="wav-upload" type="file" accept=".wav,audio/wav" style="display:none;" onchange="uploadWav(this)" />
+            </label>
+            <div class="vu-wrap"><div id="vu-bar" class="vu-bar"></div></div>
+            <span id="mic-status" class="mic-status">Hazır</span>
+          </div>
+        </div>
+
+        <!-- 2. Hazır Senaryolar + Serbest Metin -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">2. Hazır Demo Senaryoları veya Serbest Metin</div>
+              <div class="card-sub">Tüm sonuçlar sunucudaki gerçek BERT + keywords.py modelinden canlı hesaplanır.</div>
+            </div>
+          </div>
+          <div id="scenario-grid" class="scenario-grid"></div>
+          <div class="text-row">
+            <input id="text-input" class="text-input" type="text"
+              placeholder="Yaşlının sesli cevabını buraya yazıp Enter'a bas…" />
+            <button id="btn-analyze" class="btn btn-primary" onclick="analyzeCustom()">Analiz Et</button>
+          </div>
+        </div>
+
+        <!-- 3. Transkript + 6 Sinyal Çubuğu -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">3. Cihaz İçi Çıkarım &amp; 6 Sinyal Olasılıkları</div>
+              <div class="card-sub">Dikey beyaz çizgi = doğrulama kümesinde ayarlı eşik (<code style="font-family:monospace;">esikler.json</code>)</div>
+            </div>
+            <span id="decision-pill" class="decision-pill" style="background:#16A34A; color:#fff;">YEŞİL</span>
+          </div>
+
+          <div class="transcript-box" style="margin-bottom: 14px;">
+            <div class="transcript-head">
+              <strong>İncelenen Metin / ASR Çıktısı</strong>
+              <span id="meta-timing">—</span>
+            </div>
+            <div id="transcript-text" class="transcript-text">Bir senaryo seçin veya mikrofona konuşun…</div>
+          </div>
+
+          <div id="signal-list" class="signal-list"></div>
+          <div id="decision-box" class="decision-box">Henüz analiz yapılmadı.</div>
+        </div>
+
+        <!-- 4. BERT vs Anahtar Kelime Kıyası -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">4. Canlı Kıyas: Uyanık BERT vs. Anahtar Kelime (keywords.py)</div>
+              <div class="card-sub">Aynı metinde yapay zekâ ile kural tabanlı regex eşleştirme farkı</div>
+            </div>
+          </div>
+          <div class="cmp-grid">
+            <div class="cmp-card">
+              <div class="cmp-head">
+                <span>Uyanık BERT</span>
+                <span id="cmp-bert-tag" class="tag yesil">YEŞİL</span>
+              </div>
+              <div id="cmp-bert-list" class="cmp-body">Sinyal yok</div>
+            </div>
+            <div class="cmp-card">
+              <div class="cmp-head">
+                <span>Anahtar Kelime (Regex)</span>
+                <span id="cmp-kw-tag" class="tag yesil">YEŞİL</span>
+              </div>
+              <div id="cmp-kw-list" class="cmp-body">Sinyal yok</div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let APP_INFO = null;
+    let LAST_RESULT = null;
+    let ACTIVE_SCENARIO = 0;
+    let PHONE_SCREEN = "home";
+
+    // Mikrofon kayıt durumu (saf Web Audio -> 16 kHz mono PCM16 WAV)
+    let isRecording = false;
+    let audioCtx = null;
+    let mediaStream = null;
+    let processorNode = null;
+    let sourceNode = null;
+    let pcmChunks = [];
+    let recSampleRate = 48000;
+    let recStartTime = 0;
+    let recTimer = null;
+
+    function kararMeta(karar) {
+      if (karar === "kirmizi") return { bg: "#DC2626", fg: "#FFFFFF", label: "KIRMIZI • TEHLİKE", short: "KIRMIZI", cls: "kirmizi" };
+      if (karar === "sari") return { bg: "#D97706", fg: "#FFFFFF", label: "SARI • DİKKAT", short: "SARI", cls: "sari" };
+      return { bg: "#16A34A", fg: "#FFFFFF", label: "YEŞİL • GÜVENDE", short: "YEŞİL", cls: "yesil" };
+    }
+
+    function spokenText(karar) {
+      if (karar === "kirmizi") {
+        return "Dikkat! Bu bir dolandırıcılık olabilir. Para, altın ya da şifre vermeyin. Telefonu kapatın ve yakınınızla konuşun. Yakınınıza haber verildi.";
+      }
+      if (karar === "sari") {
+        return "Dikkatli olun. Bu görüşmede şüpheli bir işaret var. Para, altın ya da şifre vermeyin. Emin değilseniz yakınınıza danışın.";
+      }
+      return "Şüpheli bir işaret görmedim. Yine de para, altın ya da şifre isteyenlere dikkat edin.";
+    }
+
+    function speakTr(text) {
+      if (!document.getElementById("tts-toggle").checked || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "tr-TR";
+        u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function setPhoneChrome(bg, fg) {
+      const st = document.getElementById("phone-status");
+      const hb = document.getElementById("phone-homebar");
+      st.style.background = bg;
+      st.style.color = fg;
+      hb.style.background = bg;
+    }
+
+    function setPhoneScreen(screen) {
+      PHONE_SCREEN = screen;
+      ["home", "incoming", "listening", "result"].forEach(id => {
+        document.getElementById("pnav-" + id).classList.toggle("active", id === screen);
+      });
+      const body = document.getElementById("phone-body");
+      const soru = APP_INFO ? APP_INFO.soru : "Arayan kendini polis, savcı ya da banka görevlisi olarak tanıttı mı?";
+
+      if (screen === "home") {
+        setPhoneChrome("#FAF8F5", "#334155");
+        body.innerHTML = `
+          <div class="p-pad" style="background:#FAF8F5; color:#111827;">
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <div style="font-size:26px; font-weight:900; color:#0F4C81; line-height:1.1;">Uyanık</div>
+                  <div style="font-size:12px; color:#475569; font-weight:600;">Telefon Koruma Asistanı</div>
+                </div>
+                <span style="padding:4px 10px; border-radius:99px; font-size:11px; font-weight:800; background:#E0F2FE; color:#0369A1;">65+ Dostu</span>
+              </div>
+              <div style="background:#E8F5E9; border:2px solid #81C784; border-radius:22px; padding:18px; text-align:center;">
+                <div style="width:56px; height:56px; border-radius:99px; background:#1B5E20; color:#fff; margin:0 auto 10px; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:900;">✓</div>
+                <div style="font-size:22px; font-weight:900; color:#1B5E20;">Koruma Açık</div>
+                <p style="font-size:13.5px; color:#14532D; margin-top:6px; font-weight:600;">
+                  Tanımadığınız uzun aramalardan sonra size sesli sorarım. Sesiniz kaydedilmez, internete gitmez.
+                </p>
+              </div>
+              <div class="p-card" style="display:flex; align-items:center; gap:12px;">
+                <div style="width:44px; height:44px; border-radius:99px; background:#E0F2FE; color:#0F4C81; display:flex; align-items:center; justify-content:center; font-weight:900;">AY</div>
+                <div>
+                  <div style="font-size:10.5px; font-weight:800; color:#64748B;">GÜVENİLİR YAKIN</div>
+                  <div style="font-size:16px; font-weight:900;">Oğlum Ahmet</div>
+                  <div style="font-size:12px; color:#475569;">Tehlikede haber verilir</div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button class="p-btn" style="background:#0F4C81; color:#FFFFFF;" onclick="toggleMic()">🎙 Sesli Deneme Yap</button>
+              <button class="p-btn-sm" style="background:#FFFFFF; color:#334155; border:1px solid #CBD5E1;" onclick="setPhoneScreen('incoming')">Arama Sonrası Ekranı Gör</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (screen === "incoming") {
+        setPhoneChrome("#0F4C81", "#FFFFFF");
+        body.innerHTML = `
+          <div class="p-pad" style="background:linear-gradient(180deg,#0F4C81,#163A5F); color:#FFFFFF; text-align:center;">
+            <div style="padding-top:16px;">
+              <span style="display:inline-block; padding:5px 12px; border-radius:99px; background:rgba(255,255,255,0.16); font-size:12px; font-weight:800;">📞 Rehber Dışı Arama Bitti</span>
+              <div style="font-size:13px; opacity:0.85; margin-top:8px; font-family:monospace;">0542 ••• 81 09 • 3 dk 15 sn</div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+              <div style="width:82px; height:82px; border-radius:99px; background:rgba(255,255,255,0.14); border:2px solid rgba(255,255,255,0.35); display:flex; align-items:center; justify-content:center; font-size:36px;">🛡</div>
+              <div style="font-size:26px; font-weight:900;">Güvende misiniz?</div>
+              <p style="font-size:16px; opacity:0.95; line-height:1.45;">
+                Rehberinizde olmayan biriyle konuştunuz. Size kısa bir soru soracağım.
+              </p>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button class="p-btn" style="background:#FFFFFF; color:#0F4C81;" onclick="toggleMic()">Soruyu Dinle &amp; Cevapla</button>
+              <button class="p-btn-sm" style="background:rgba(255,255,255,0.15); color:#FFFFFF;" onclick="setPhoneScreen('home')">Tanıdığımdı, Kapat</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (screen === "listening") {
+        setPhoneChrome("#FAF8F5", "#334155");
+        const liveTxt = isRecording
+          ? "Sizi dinliyorum… Konuşmayı bitirince alttaki butona basın."
+          : (LAST_RESULT?.text || "Analiz ediliyor…");
+        body.innerHTML = `
+          <div class="p-pad" style="background:#FAF8F5; color:#111827;">
+            <div style="display:flex; justify-content:center; gap:6px; font-size:11px; font-weight:800;">
+              <span style="padding:4px 9px; border-radius:99px; background:#E2E8F0; color:#475569;">1. Sordu</span>
+              <span style="padding:4px 9px; border-radius:99px; background:#DBEAFE; color:#1E40AF;">2. Dinliyor</span>
+              <span style="padding:4px 9px; border-radius:99px; background:#E2E8F0; color:#475569;">3. Sonuç</span>
+            </div>
+            <div class="p-card">
+              <div style="font-size:11px; font-weight:800; color:#0F4C81; margin-bottom:4px;">UYANIK SORUYOR</div>
+              <div style="font-size:15.5px; font-weight:800; line-height:1.35;">“${soru}”</div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:12px; padding:12px 0;">
+              <div style="position:relative; display:flex; align-items:center; justify-content:center;">
+                <div class="pulse-ring" style="position:absolute; width:92px; height:92px; border-radius:99px; background:rgba(15,76,129,0.28);"></div>
+                <div style="width:74px; height:74px; border-radius:99px; background:${isRecording ? '#DC2626' : '#0F4C81'}; color:#fff; display:flex; align-items:center; justify-content:center; font-size:30px; position:relative; z-index:2;">🎙</div>
+              </div>
+              <div style="font-size:15px; font-weight:900; color:${isRecording ? '#DC2626' : '#0F4C81'};">
+                ${isRecording ? "Kayıt açık — rahatça anlatın…" : "Cihaz içinde inceleniyor…"}
+              </div>
+            </div>
+            <div class="p-card" style="min-height:80px;">
+              <div style="font-size:10.5px; font-weight:800; color:#64748B; margin-bottom:4px;">DUYDUKLARIM:</div>
+              <div style="font-size:14px; font-weight:600; color:#1E293B;">${liveTxt}</div>
+            </div>
+            <button class="p-btn" style="background:#1E293B; color:#FFFFFF;" onclick="${isRecording ? 'toggleMic()' : "setPhoneScreen('result')"}">
+              ${isRecording ? "Cevabımı Bitirdim" : "Sonucu Göster"}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Sonuç ekranı
+      const res = LAST_RESULT || { karar: "yesil", sinyaller: [] };
+      const sigMap = APP_INFO ? APP_INFO.sinyal_bilgi : {};
+      const items = (res.sinyaller || []).map(s => `<li style="margin-bottom:5px;">• ${(sigMap[s]?.aciklama) || s}</li>`).join("");
+
+      if (res.karar === "kirmizi") {
+        setPhoneChrome("#991B1B", "#FFFFFF");
+        body.innerHTML = `
+          <div class="p-pad" style="background:#991B1B; color:#FFFFFF; text-align:center;">
+            <div style="display:flex; flex-direction:column; gap:11px; align-items:center;">
+              <span style="padding:5px 12px; border-radius:99px; background:#FDE047; color:#111827; font-size:11px; font-weight:900;">✓ YAKININIZ AHMET'E HABER VERİLDİ</span>
+              <div style="width:60px; height:60px; border-radius:99px; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:900;">!</div>
+              <div style="font-size:32px; font-weight:900; letter-spacing:-0.02em; line-height:1;">TEHLİKE!</div>
+              <p style="font-size:17px; font-weight:800; line-height:1.35;">Bu bir dolandırıcılık olabilir.<br/>Para, altın ya da şifre VERMEYİN.</p>
+              <div style="width:100%; background:rgba(0,0,0,0.28); border-radius:16px; padding:12px; text-align:left;">
+                <div style="font-size:11px; font-weight:900; opacity:0.9; margin-bottom:6px;">FARK ETTİKLERİM:</div>
+                <ul style="list-style:none; font-size:13.5px; font-weight:700;">${items}</ul>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button class="p-btn" style="background:#FFFFFF; color:#991B1B;" onclick="alert('Demo: Güvenilir yakın Oğlum Ahmet aranıyor…')">📞 AHMET'İ HEMEN ARA</button>
+              <div class="p-grid2">
+                <button class="p-btn-sm" style="background:rgba(255,255,255,0.18); color:#FFFFFF;" onclick="speakTr(spokenText('kirmizi'))">🔊 Tekrar Dinle</button>
+                <button class="p-btn-sm" style="background:rgba(0,0,0,0.28); color:#FFFFFF;" onclick="setPhoneScreen('home')">Anladım, Kapat</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (res.karar === "sari") {
+        setPhoneChrome("#FEF3C7", "#78350F");
+        body.innerHTML = `
+          <div class="p-pad" style="background:#FEF3C7; color:#111827; text-align:center;">
+            <div style="display:flex; flex-direction:column; gap:12px; align-items:center; padding-top:8px;">
+              <div style="width:60px; height:60px; border-radius:99px; background:#D97706; color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:900;">!</div>
+              <div style="font-size:28px; font-weight:900; color:#92400E;">DİKKATLİ OLUN</div>
+              <p style="font-size:16.5px; font-weight:800; color:#1F2937; line-height:1.35;">Bu görüşmede şüpheli bir işaret var. Para, altın ya da şifre vermeyin.</p>
+              <div style="width:100%; background:#FFFFFF; border:2px solid #F59E0B; border-radius:16px; padding:12px; text-align:left;">
+                <div style="font-size:11px; font-weight:900; color:#B45309; margin-bottom:6px;">FARK ETTİKLERİM:</div>
+                <ul style="list-style:none; font-size:13.5px; font-weight:800; color:#111827;">${items}</ul>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button class="p-btn" style="background:#B45309; color:#FFFFFF;" onclick="alert('Demo: Yakınım Ahmet aranıyor…')">📞 Yakınım Ahmet'e Danış</button>
+              <div class="p-grid2">
+                <button class="p-btn-sm" style="background:#FFFFFF; color:#92400E; border:1px solid #F59E0B;" onclick="speakTr(spokenText('sari'))">🔊 Tekrar Dinle</button>
+                <button class="p-btn-sm" style="background:#FFFFFF; color:#111827; border:1px solid #CBD5E1;" onclick="setPhoneScreen('home')">Tamam</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        setPhoneChrome("#1B5E20", "#FFFFFF");
+        body.innerHTML = `
+          <div class="p-pad" style="background:#1B5E20; color:#FFFFFF; text-align:center;">
+            <div style="display:flex; flex-direction:column; gap:14px; align-items:center; padding-top:26px;">
+              <div style="width:74px; height:74px; border-radius:99px; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-size:38px; font-weight:900;">✓</div>
+              <div style="font-size:28px; font-weight:900; line-height:1.15;">SORUN GÖRÜNMÜYOR</div>
+              <p style="font-size:16.5px; font-weight:600; opacity:0.95; line-height:1.45;">
+                Şüpheli bir işaret görmedim. Yine de telefonla para, altın ya da şifre isteyenlere dikkat edin.
+              </p>
+              <span style="padding:5px 12px; border-radius:99px; background:rgba(255,255,255,0.16); font-size:11.5px; font-weight:700;">Sesiniz kaydedilmedi • İnternet kullanılmadı</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button class="p-btn-sm" style="background:rgba(255,255,255,0.18); color:#FFFFFF;" onclick="speakTr(spokenText('yesil'))">🔊 Tekrar Dinle</button>
+              <button class="p-btn" style="background:#FFFFFF; color:#1B5E20;" onclick="setPhoneScreen('home')">Tamam, Kapat</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderResult(res) {
+      LAST_RESULT = res;
+      const km = kararMeta(res.karar);
+      const pill = document.getElementById("decision-pill");
+      pill.textContent = km.label;
+      pill.style.background = km.bg;
+      pill.style.color = km.fg;
+
+      document.getElementById("transcript-text").textContent = res.text || "(boş metin)";
+      const asrTxt = res.asr_ms != null ? `ASR ${res.asr_ms} ms (${res.audio_sec} sn ses) • ` : "";
+      document.getElementById("meta-timing").textContent = `${asrTxt}BERT ${res.bert_ms} ms`;
+      document.getElementById("m-bert").textContent = `${res.bert_ms} ms`;
+      if (res.asr_ms != null) document.getElementById("m-asr").textContent = `${res.asr_ms} ms`;
+
+      const sigMap = APP_INFO.sinyal_bilgi;
+      const listEl = document.getElementById("signal-list");
+      listEl.innerHTML = APP_INFO.etiketler.map(key => {
+        const meta = sigMap[key];
+        const p = res.probs[key] ?? 0;
+        const th = res.esikler[key] ?? 0.5;
+        const hit = p >= th;
+        const pct = Math.min(100, Math.round(p * 100));
+        const thPct = Math.min(100, Math.round(th * 100));
+        const color = hit ? (meta.guclu ? "#DC2626" : "#D97706") : "#64748B";
+        return `
+          <div>
+            <div class="sig-row-head">
+              <div class="sig-name">
+                <span>${meta.kisa}</span>
+                <span class="sig-kind">${meta.guclu ? "GÜÇLÜ" : "DESTEK"}</span>
+              </div>
+              <div class="sig-score">
+                <strong style="color:${hit ? color : 'var(--muted)'};">${p.toFixed(2)}</strong>
+                <span style="color:var(--muted);"> / eşik ${th.toFixed(2)}</span>
+              </div>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct}%; background:${color};"></div>
+              <div class="bar-thresh" style="left:${thPct}%;" title="Eşik: ${th.toFixed(2)}"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const strongHits = (res.sinyaller || []).filter(s => sigMap[s]?.guclu);
+      const box = document.getElementById("decision-box");
+      if (res.karar === "kirmizi") {
+        const reason = strongHits.length >= 2
+          ? `${strongHits.length} güçlü sinyal tespit edildi (kural: ≥2 güçlü sinyal).`
+          : `1 güçlü sinyal (${sigMap[strongHits[0]]?.kisa}) + Gizlilik Telkini tespit edildi.`;
+        box.innerHTML = `<strong style="color:#F87171;">Karar: KIRMIZI</strong> — ${reason} Yakına acil bildirim tetiklenir.`;
+      } else if (res.karar === "sari") {
+        box.innerHTML = `<strong style="color:#FBBF24;">Karar: SARI</strong> — ${res.sinyaller.length} sinyal eşiği geçti, kırmızı eşiği dolmadı. Yalnız kullanıcıya hatırlatma yapılır.`;
+      } else {
+        box.innerHTML = `<strong style="color:#4ADE80;">Karar: YEŞİL</strong> — Hiçbir sinyal eşiği geçmedi.`;
+      }
+
+      // BERT vs Keywords kıyası
+      const kw = res.keywords || { sinyaller: [], karar: "yesil" };
+      const kwMeta = kararMeta(kw.karar);
+      const bTag = document.getElementById("cmp-bert-tag");
+      bTag.textContent = km.short; bTag.className = "tag " + km.cls;
+      const kTag = document.getElementById("cmp-kw-tag");
+      kTag.textContent = kwMeta.short; kTag.className = "tag " + kwMeta.cls;
+
+      document.getElementById("cmp-bert-list").textContent =
+        res.sinyaller.length ? res.sinyaller.map(s => sigMap[s].kisa).join(", ") : "Sinyal yok";
+      document.getElementById("cmp-kw-list").textContent =
+        kw.sinyaller.length ? kw.sinyaller.map(s => sigMap[s].kisa).join(", ") : "Sinyal yok";
+
+      setPhoneScreen("result");
+      speakTr(spokenText(res.karar));
+    }
+
+    async function analyzeText(text) {
+      document.getElementById("mic-status").textContent = "BERT analiz ediyor…";
+      const r = await fetch("/api/analyze-text", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        alert(data.error || "Analiz hatası");
+        document.getElementById("mic-status").textContent = "Hata";
+        return;
+      }
+      document.getElementById("mic-status").textContent = `Tamam (${data.bert_ms} ms)`;
+      renderResult(data);
+    }
+
+    function renderScenarios() {
+      const wrap = document.getElementById("scenario-grid");
+      wrap.innerHTML = APP_INFO.senaryolar.map((sc, idx) => `
+        <button class="scenario-btn ${idx === ACTIVE_SCENARIO ? 'active' : ''}" onclick="pickScenario(${idx})">
+          <div>
+            <div class="scenario-title">${sc.baslik}</div>
+            <div class="scenario-meta">${sc.profil}</div>
+          </div>
+          <span class="tag ${sc.etiket_ipucu}">${sc.etiket_ipucu.toUpperCase()}</span>
+        </button>
+      `).join("");
+    }
+
+    function pickScenario(idx) {
+      ACTIVE_SCENARIO = idx;
+      renderScenarios();
+      const sc = APP_INFO.senaryolar[idx];
+      document.getElementById("text-input").value = sc.metin;
+      analyzeText(sc.metin);
+    }
+
+    function analyzeCustom() {
+      const val = document.getElementById("text-input").value.trim();
+      if (!val) return;
+      ACTIVE_SCENARIO = -1;
+      renderScenarios();
+      analyzeText(val);
+    }
+
+    // ---- Tarayıcı Mikrofon Kaydı -> 16 kHz Mono PCM16 WAV (Harici kütüphanesiz) ----
+    function encodeWav16k(floatChunks, inputRate) {
+      let totalLen = 0;
+      for (const c of floatChunks) totalLen += c.length;
+      const merged = new Float32Array(totalLen);
+      let off = 0;
+      for (const c of floatChunks) { merged.set(c, off); off += c.length; }
+
+      const targetRate = 16000;
+      let samples;
+      if (inputRate === targetRate) {
+        samples = merged;
+      } else {
+        const ratio = inputRate / targetRate;
+        const newLen = Math.max(1, Math.round(merged.length / ratio));
+        samples = new Float32Array(newLen);
+        for (let i = 0; i < newLen; i++) {
+          const idx = i * ratio;
+          const i0 = Math.floor(idx);
+          const i1 = Math.min(i0 + 1, merged.length - 1);
+          const frac = idx - i0;
+          samples[i] = merged[i0] * (1 - frac) + merged[i1] * frac;
+        }
+      }
+
+      const buf = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buf);
+      const writeStr = (pos, s) => { for (let i = 0; i < s.length; i++) view.setUint8(pos + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // mono
+      view.setUint32(24, targetRate, true);
+      view.setUint32(28, targetRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, samples.length * 2, true);
+      let p = 44;
+      for (let i = 0; i < samples.length; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(p, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        p += 2;
+      }
+      return new Blob([buf], { type: "audio/wav" });
+    }
+
+    async function sendAudioBlob(blob) {
+      document.getElementById("mic-status").textContent = "seda-v0.2 + BERT çalışıyor…";
+      setPhoneScreen("listening");
+      const r = await fetch("/api/analyze-audio", {
+        method: "POST",
+        headers: { "Content-Type": "audio/wav" },
+        body: blob
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        alert(data.error || "ASR/Ses hatası");
+        document.getElementById("mic-status").textContent = "Hata";
+        return;
+      }
+      document.getElementById("text-input").value = data.text || "";
+      document.getElementById("mic-status").textContent = `Tamam (ASR ${data.asr_ms} ms + BERT ${data.bert_ms} ms)`;
+      ACTIVE_SCENARIO = -1;
+      renderScenarios();
+      renderResult(data);
+    }
+
+    async function toggleMic() {
+      const btn = document.getElementById("btn-mic");
+      if (!isRecording) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          alert("Tarayıcı mikrofon API'sini desteklemiyor. WAV Yükle seçeneğini kullanabilirsin.");
+          return;
+        }
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          recSampleRate = audioCtx.sampleRate;
+          pcmChunks = [];
+          sourceNode = audioCtx.createMediaStreamSource(mediaStream);
+          processorNode = audioCtx.createScriptProcessor(4096, 1, 1);
+          processorNode.onaudioprocess = (e) => {
+            if (!isRecording) return;
+            const ch = e.inputBuffer.getChannelData(0);
+            pcmChunks.push(new Float32Array(ch));
+            let peak = 0;
+            for (let i = 0; i < ch.length; i++) peak = Math.max(peak, Math.abs(ch[i]));
+            document.getElementById("vu-bar").style.width = Math.min(100, Math.round(peak * 180)) + "%";
+          };
+          sourceNode.connect(processorNode);
+          processorNode.connect(audioCtx.destination);
+          isRecording = true;
+          recStartTime = Date.now();
+          btn.textContent = "⏹ Durdur & Analiz Et";
+          btn.classList.add("recording");
+          setPhoneScreen("listening");
+          recTimer = setInterval(() => {
+            const sn = ((Date.now() - recStartTime) / 1000).toFixed(1);
+            document.getElementById("mic-status").textContent = `Dinliyor… ${sn} sn`;
+          }, 150);
+        } catch (err) {
+          alert("Mikrofon izni alınamadı: " + err.message);
+        }
+      } else {
+        isRecording = false;
+        clearInterval(recTimer);
+        document.getElementById("vu-bar").style.width = "0%";
+        btn.textContent = "🎙 Konuşmaya Başla";
+        btn.classList.remove("recording");
+        try { processorNode.disconnect(); sourceNode.disconnect(); } catch (_) {}
+        if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+        if (audioCtx) { try { await audioCtx.close(); } catch (_) {} }
+        if (pcmChunks.length > 0) {
+          const wav = encodeWav16k(pcmChunks, recSampleRate);
+          await sendAudioBlob(wav);
+        }
+      }
+    }
+
+    async function uploadWav(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      input.value = "";
+      await sendAudioBlob(file);
+    }
+
+    document.getElementById("text-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") analyzeCustom();
+    });
+
+    async function boot() {
+      const r = await fetch("/api/info");
+      APP_INFO = await r.json();
+      document.getElementById("badge-model").textContent = APP_INFO.model_label;
+      document.getElementById("badge-asr").textContent = "ASR: " + APP_INFO.asr_label;
+      document.getElementById("m-size").textContent = APP_INFO.model_size_mb ? `${APP_INFO.model_size_mb} MB` : APP_INFO.model_backend;
+      if (!APP_INFO.asr_available) {
+        document.getElementById("btn-mic").disabled = true;
+        document.getElementById("mic-status").textContent = "ASR modeli bulunamadı";
+      }
+      renderScenarios();
+      pickScenario(0);
+    }
+
+    boot();
+  </script>
+</body>
+</html>
