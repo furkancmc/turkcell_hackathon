@@ -1,16 +1,36 @@
 package com.uyanik.app.ui
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -18,54 +38,478 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.uyanik.app.ml.Alert
 import com.uyanik.app.ml.Decision
+import java.util.Locale
 
-/** Alert -> ekranda ve sesli okunacak metin (buyuk yazi). */
-fun spokenText(alert: Alert, signals: Set<String>): String = when (alert) {
-    Alert.RED -> "Dikkat! Bu bir dolandırıcılık olabilir. Para, altın ya da şifre vermeyin. " +
-        "Telefonu kapatın ve yakınınızla konuşun. Yakınınıza haber veriliyor."
+private val TR_LOCALE = Locale("tr", "TR")
+
+/** Alert -> ekranda ve sesli okunacak metin (buyuk yazi, yalin Turkce). */
+fun spokenText(alert: Alert, signals: Set<String>, relativeName: String = ""): String = when (alert) {
+    Alert.RED -> {
+        val who = if (relativeName.isNotBlank()) "Yakınınız ($relativeName) bilgilendiriliyor." else "Yakınınıza haber veriliyor."
+        "Dikkat! Bu bir dolandırıcılık olabilir. Para, altın ya da şifre vermeyin. " +
+            "Telefonu kapatın ve yakınınızla konuşun. $who"
+    }
     Alert.YELLOW -> "Dikkatli olun. Bu görüşmede şüpheli işaretler var. " +
         "Para, altın ya da şifre vermeyin. Emin değilseniz yakınınıza danışın."
-    Alert.GREEN -> "Şüpheli bir işaret görmedim. Yine de para ya da şifre isteyenlere dikkat edin."
+    Alert.GREEN -> "Şüpheli bir işaret görmedim. Yine de para, altın ya da şifre isteyenlere dikkat edin."
 }
 
 @Composable
-fun AlertScreen(alert: Alert, signals: Set<String>, onClose: () -> Unit, onReplay: () -> Unit) {
-    val (bg, title) = when (alert) {
-        Alert.RED -> Color(0xFFB71C1C) to "TEHLİKE"
-        Alert.YELLOW -> Color(0xFFFFC107) to "DİKKAT"
-        Alert.GREEN -> Color(0xFF2E7D32) to "SORUN GÖRÜNMÜYOR"
-    }
-    val fg = if (alert == Alert.YELLOW) Color.Black else Color.White
+fun QuestionFlowScreen(
+    stepIndex: Int, // 0=Soruyor, 1=Dinliyor, 2=Inceliyor
+    question: String,
+    heard: String,
+    onFinishListening: (() -> Unit)? = null,
+    onRepeatQuestion: (() -> Unit)? = null,
+) {
+    val pulse = rememberInfiniteTransition(label = "micPulse")
+    val ringScale by pulse.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.24f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "ringScale",
+    )
+
     Column(
-        Modifier.fillMaxSize().background(bg).padding(24.dp).verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(UyanikColors.WarmCream)
+            .padding(24.dp)
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(title, color = fg, fontSize = 44.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-        Text(spokenText(alert, signals), color = fg, fontSize = 28.sp, lineHeight = 38.sp, textAlign = TextAlign.Center)
-        if (signals.isNotEmpty()) {
-            Text("Fark ettiklerim:", color = fg, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-            signals.forEach { Text("• " + (Decision.DESCRIPTIONS[it] ?: it), color = fg, fontSize = 24.sp, lineHeight = 32.sp) }
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            // Adim gostergesi
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                StepPill("1. Soruyor", active = stepIndex == 0)
+                StepPill("2. Dinliyor", active = stepIndex == 1)
+                StepPill("3. İnceliyor", active = stepIndex == 2)
+            }
+
+            // Soru karti
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = UyanikColors.CardWhite,
+                border = BorderStroke(1.5.dp, UyanikColors.CardBorder),
+            ) {
+                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "UYANIK SORUYOR",
+                        color = UyanikColors.TrustNavy,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
+                    Text(
+                        text = "“$question”",
+                        color = UyanikColors.DeepInk,
+                        fontSize = 22.sp,
+                        lineHeight = 30.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(4.dp))
+
+            // Canli mikrofon / durum halkasi
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(132.dp)) {
+                if (stepIndex == 1) {
+                    Box(
+                        modifier = Modifier
+                            .size(116.dp)
+                            .scale(ringScale)
+                            .background(UyanikColors.TrustNavy.copy(alpha = 0.22f), CircleShape)
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(92.dp)
+                        .background(
+                            if (stepIndex == 1) UyanikColors.TrustNavy else UyanikColors.SafeGreen,
+                            CircleShape,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = when (stepIndex) {
+                            0 -> "🔊"
+                            1 -> "🎙"
+                            else -> "⏳"
+                        },
+                        fontSize = 36.sp,
+                    )
+                }
+            }
+
+            Text(
+                text = when (stepIndex) {
+                    0 -> "Soruyu okuyorum…"
+                    1 -> "Sizi dinliyorum, rahatça anlatın…"
+                    else -> "Cihaz içinde inceliyorum…"
+                },
+                color = UyanikColors.TrustNavy,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+            )
+
+            // Canli ASR transkript kutusu
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = UyanikColors.CardWhite,
+                border = BorderStroke(1.5.dp, UyanikColors.CardBorder),
+            ) {
+                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "DUYDUKLARIM (CİHAZ İÇİ)",
+                        color = UyanikColors.MutedSlate,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = if (heard.isBlank()) "Konuşmanız bekleniyor…" else heard,
+                        color = if (heard.isBlank()) UyanikColors.MutedSlate else UyanikColors.DeepInk,
+                        fontSize = 20.sp,
+                        lineHeight = 28.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+            }
         }
-        Spacer(Modifier.height(8.dp))
-        Button(onClick = onReplay, modifier = Modifier.fillMaxWidth().height(72.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = fg, contentColor = bg)) {
-            Text("Tekrar dinle", fontSize = 26.sp)
-        }
-        Button(onClick = onClose, modifier = Modifier.fillMaxWidth().height(72.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)) {
-            Text("Tamam", fontSize = 26.sp)
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (stepIndex == 1 && onFinishListening != null) {
+                Button(
+                    onClick = onFinishListening,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(68.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = UyanikColors.DeepInk,
+                        contentColor = Color.White,
+                    ),
+                ) {
+                    Text("Cevabımı Bitirdim", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                }
+            }
+            if (onRepeatQuestion != null && stepIndex != 2) {
+                OutlinedButton(
+                    onClick = onRepeatQuestion,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(58.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.5.dp, UyanikColors.CardBorder),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = UyanikColors.CardWhite,
+                        contentColor = UyanikColors.TrustNavy,
+                    ),
+                ) {
+                    Text("🔊 Soruyu Tekrar Oku", fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }
 
 @Composable
-fun StatusScreen(title: String, subtitle: String) {
-    Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+private fun StepPill(label: String, active: Boolean) {
+    Surface(
+        shape = RoundedCornerShape(99.dp),
+        color = if (active) UyanikColors.TrustNavySoft else UyanikColors.CardBorder,
     ) {
-        Text(title, fontSize = 36.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(
+            text = label,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            color = if (active) UyanikColors.TrustNavy else UyanikColors.MutedSlate,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.ExtraBold,
+        )
+    }
+}
+
+@Composable
+fun AlertScreen(
+    alert: Alert,
+    signals: Set<String>,
+    relativeName: String = "",
+    onCallRelative: (() -> Unit)? = null,
+    onClose: () -> Unit,
+    onReplay: () -> Unit,
+) {
+    val bg = when (alert) {
+        Alert.RED -> UyanikColors.DangerRed
+        Alert.YELLOW -> UyanikColors.CautionAmberSoft
+        Alert.GREEN -> UyanikColors.SafeGreen
+    }
+    val fg = if (alert == Alert.YELLOW) UyanikColors.DeepInk else Color.White
+    val titleColor = if (alert == Alert.YELLOW) UyanikColors.CautionAmberDark else Color.White
+    val title = when (alert) {
+        Alert.RED -> "TEHLİKE!"
+        Alert.YELLOW -> "DİKKATLİ OLUN"
+        Alert.GREEN -> "SORUN GÖRÜNMÜYOR"
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(bg)
+            .padding(24.dp)
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            if (alert == Alert.RED) {
+                Surface(
+                    shape = RoundedCornerShape(99.dp),
+                    color = UyanikColors.AlertYellowBadge,
+                ) {
+                    val badgeText = if (relativeName.isNotBlank()) {
+                        "✓ YAKININIZA HABER VERİLDİ (${relativeName.uppercase(TR_LOCALE)})"
+                    } else {
+                        "✓ YAKININIZA HABER VERİLDİ"
+                    }
+                    Text(
+                        text = badgeText,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        color = UyanikColors.DeepInk,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Black,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .size(84.dp)
+                    .background(
+                        when (alert) {
+                            Alert.RED -> Color.White.copy(alpha = 0.18f)
+                            Alert.YELLOW -> UyanikColors.CautionAmber
+                            Alert.GREEN -> Color.White.copy(alpha = 0.18f)
+                        },
+                        CircleShape,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = if (alert == Alert.GREEN) "✓" else "!",
+                    color = Color.White,
+                    fontSize = 44.sp,
+                    fontWeight = FontWeight.Black,
+                )
+            }
+
+            Text(
+                text = title,
+                color = titleColor,
+                fontSize = 38.sp,
+                fontWeight = FontWeight.Black,
+                textAlign = TextAlign.Center,
+                lineHeight = 44.sp,
+            )
+
+            Text(
+                text = spokenText(alert, signals, relativeName),
+                color = fg,
+                fontSize = 23.sp,
+                lineHeight = 32.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+
+            if (signals.isNotEmpty()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    color = if (alert == Alert.YELLOW) UyanikColors.CardWhite else UyanikColors.DangerRedDarkOverlay,
+                    border = if (alert == Alert.YELLOW) BorderStroke(2.dp, UyanikColors.CautionAmberBorder) else null,
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Text(
+                            text = "FARK ETTİKLERİM:",
+                            color = if (alert == Alert.YELLOW) UyanikColors.CautionAmberDark else Color.White,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                        )
+                        signals.forEach { s ->
+                            Text(
+                                text = "• " + (Decision.DESCRIPTIONS[s] ?: s),
+                                color = fg,
+                                fontSize = 20.sp,
+                                lineHeight = 28.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
+                }
+            } else if (alert == Alert.GREEN) {
+                Surface(
+                    shape = RoundedCornerShape(99.dp),
+                    color = Color.White.copy(alpha = 0.16f),
+                ) {
+                    Text(
+                        text = "Sesiniz kaydedilmedi • İnternet kullanılmadı",
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (onCallRelative != null && (alert == Alert.RED || alert == Alert.YELLOW)) {
+                val callLabel = if (relativeName.isNotBlank()) {
+                    if (alert == Alert.RED) "📞 HEMEN ARA: ${relativeName.uppercase(TR_LOCALE)}" else "📞 Yakınıma Danış ($relativeName)"
+                } else {
+                    if (alert == Alert.RED) "📞 YAKINIMI HEMEN ARA" else "📞 Yakınıma Danış"
+                }
+                Button(
+                    onClick = onCallRelative,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(74.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (alert == Alert.RED) Color.White else UyanikColors.CautionAmberDark,
+                        contentColor = if (alert == Alert.RED) UyanikColors.DangerRed else Color.White,
+                    ),
+                ) {
+                    Text(callLabel, fontSize = 22.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                }
+            }
+
+            Button(
+                onClick = onReplay,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (alert == Alert.YELLOW) UyanikColors.CardWhite else Color.White.copy(alpha = 0.2f),
+                    contentColor = if (alert == Alert.YELLOW) UyanikColors.CautionAmberDark else Color.White,
+                ),
+            ) {
+                Text("🔊 Tekrar Dinle", fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            }
+
+            Button(
+                onClick = onClose,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = when (alert) {
+                        Alert.GREEN -> Color.White
+                        Alert.YELLOW -> UyanikColors.CardWhite
+                        Alert.RED -> UyanikColors.DangerRedDarkOverlay
+                    },
+                    contentColor = when (alert) {
+                        Alert.GREEN -> UyanikColors.SafeGreen
+                        Alert.YELLOW -> UyanikColors.DeepInk
+                        Alert.RED -> Color.White
+                    },
+                ),
+            ) {
+                Text(
+                    text = if (alert == Alert.GREEN) "Tamam, Kapat" else "Anladım, Kapat",
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun StatusScreen(
+    title: String,
+    subtitle: String,
+    onRetry: (() -> Unit)? = null,
+    onClose: (() -> Unit)? = null,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(UyanikColors.WarmCream)
+            .padding(28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = title,
+            color = UyanikColors.DeepInk,
+            fontSize = 32.sp,
+            fontWeight = FontWeight.Black,
+            textAlign = TextAlign.Center,
+        )
         Spacer(Modifier.height(16.dp))
-        Text(subtitle, fontSize = 26.sp, lineHeight = 34.sp, textAlign = TextAlign.Center)
+        Text(
+            text = subtitle,
+            color = UyanikColors.MutedSlate,
+            fontSize = 22.sp,
+            lineHeight = 32.sp,
+            textAlign = TextAlign.Center,
+        )
+        if (onRetry != null || onClose != null) {
+            Spacer(Modifier.height(28.dp))
+            if (onRetry != null) {
+                Button(
+                    onClick = onRetry,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(64.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = UyanikColors.TrustNavy, contentColor = Color.White),
+                ) {
+                    Text("Tekrar Dene", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+            if (onClose != null) {
+                OutlinedButton(
+                    onClick = onClose,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(60.dp),
+                    shape = RoundedCornerShape(18.dp),
+                ) {
+                    Text("Kapat", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = UyanikColors.DeepInk)
+                }
+            }
+        }
     }
 }

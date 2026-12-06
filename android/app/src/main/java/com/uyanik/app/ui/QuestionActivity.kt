@@ -1,7 +1,9 @@
 package com.uyanik.app.ui
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,12 +17,14 @@ import com.uyanik.app.ml.Alert
 import com.uyanik.app.ml.Decision
 import com.uyanik.app.ml.SignalClassifier
 import com.uyanik.app.notify.LocalPlaceholderNotifier
+import com.uyanik.app.notify.TrustedContactStore
 import com.uyanik.app.speech.MicRecognizer
 import com.uyanik.app.speech.SpeechTts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Soru ekrani: TTS sorar -> mikrofon -> seda ASR -> BERT siniflandirici -> yesil/sari/kirmizi. Hepsi cihazda. */
 class QuestionActivity : ComponentActivity() {
@@ -34,6 +38,7 @@ class QuestionActivity : ComponentActivity() {
 
     private var phase: Phase by mutableStateOf(Phase.Asking)
     private var heard by mutableStateOf("")
+    private val stopListening = AtomicBoolean(false)
     private lateinit var tts: SpeechTts
     private var job: Job? = null
 
@@ -44,14 +49,51 @@ class QuestionActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         tts = SpeechTts(this)
+        val trusted = TrustedContactStore(this).load()
+        val callAction: (() -> Unit)? = if (trusted.isConfigured) {
+            {
+                val uri = Uri.parse("tel:" + Uri.encode(trusted.phone))
+                startActivity(Intent(Intent.ACTION_DIAL, uri))
+            }
+        } else {
+            null
+        }
+
         setContent {
-            when (val p = phase) {
-                Phase.Asking -> StatusScreen("Size bir sorum var", QUESTION)
-                Phase.Listening -> StatusScreen("Sizi dinliyorum…", if (heard.isBlank()) "Lütfen cevaplayın." else heard)
-                Phase.Analyzing -> StatusScreen("Düşünüyorum…", "Birkaç saniye sürer.")
-                is Phase.Done -> AlertScreen(p.alert, p.signals, onClose = { finish() },
-                    onReplay = { lifecycleScope.launch { tts.say(spokenText(p.alert, p.signals)) } })
-                is Phase.Failed -> StatusScreen("Bir sorun oldu", p.message)
+            UyanikTheme {
+                when (val p = phase) {
+                    Phase.Asking -> QuestionFlowScreen(
+                        stepIndex = 0,
+                        question = QUESTION,
+                        heard = "",
+                    )
+                    Phase.Listening -> QuestionFlowScreen(
+                        stepIndex = 1,
+                        question = QUESTION,
+                        heard = heard,
+                        onFinishListening = { stopListening.set(true) },
+                        onRepeatQuestion = { lifecycleScope.launch { tts.say(QUESTION) } },
+                    )
+                    Phase.Analyzing -> QuestionFlowScreen(
+                        stepIndex = 2,
+                        question = QUESTION,
+                        heard = heard,
+                    )
+                    is Phase.Done -> AlertScreen(
+                        alert = p.alert,
+                        signals = p.signals,
+                        relativeName = trusted.name,
+                        onCallRelative = callAction,
+                        onClose = { finish() },
+                        onReplay = { lifecycleScope.launch { tts.say(spokenText(p.alert, p.signals, trusted.name)) } },
+                    )
+                    is Phase.Failed -> StatusScreen(
+                        title = "Bir sorun oldu",
+                        subtitle = p.message,
+                        onRetry = { start() },
+                        onClose = { finish() },
+                    )
+                }
             }
         }
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) start()
@@ -60,13 +102,16 @@ class QuestionActivity : ComponentActivity() {
 
     private fun start() {
         if (job?.isActive == true) return
+        val trusted = TrustedContactStore(this).load()
+        stopListening.set(false)
+        heard = ""
         job = lifecycleScope.launch {
             try {
                 phase = Phase.Asking
-                tts.say(QUESTION)                       // soruyu oku, bitince mikrofonu ac (kendi sesini duymasin)
+                tts.say(QUESTION) // soruyu oku, bitince mikrofonu ac (kendi sesini duymasin)
                 phase = Phase.Listening
                 MicRecognizer(this@QuestionActivity).use { mic ->
-                    heard = mic.listen { heard = it }
+                    heard = mic.listen(shouldStop = { stopListening.get() }) { heard = it }
                 }
                 phase = Phase.Analyzing
                 val signals = withContext(Dispatchers.Default) {
@@ -75,7 +120,7 @@ class QuestionActivity : ComponentActivity() {
                 val alert = Decision.decide(signals)
                 if (alert == Alert.RED) LocalPlaceholderNotifier(this@QuestionActivity).notifyRedAlert(signals)
                 phase = Phase.Done(alert, signals)
-                tts.say(spokenText(alert, signals))
+                tts.say(spokenText(alert, signals, trusted.name))
             } catch (e: Exception) {
                 phase = Phase.Failed("Model dosyaları bulunamadı ya da çalışmadı: ${e.message}")
             }
@@ -83,7 +128,9 @@ class QuestionActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        job?.cancel(); tts.shutdown(); super.onDestroy()
+        job?.cancel()
+        tts.shutdown()
+        super.onDestroy()
     }
 
     companion object {

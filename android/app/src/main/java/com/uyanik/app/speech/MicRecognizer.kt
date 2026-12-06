@@ -45,9 +45,13 @@ class MicRecognizer(context: Context) : AutoCloseable {
         ),
     )
 
-    /** Konusma bitene (sessizlik/uc nokta) ya da [maxMs] dolana kadar dinler; son metni dondurur. */
+    /** Konusma bitene (sessizlik/uc nokta), [shouldStop] true olana ya da [maxMs] dolana kadar dinler. */
     @SuppressLint("MissingPermission") // RECORD_AUDIO cagirandan once istenir
-    suspend fun listen(maxMs: Long = 25_000, onPartial: (String) -> Unit = {}): String = withContext(Dispatchers.Default) {
+    suspend fun listen(
+        maxMs: Long = 25_000,
+        shouldStop: () -> Boolean = { false },
+        onPartial: (String) -> Unit = {},
+    ): String = withContext(Dispatchers.Default) {
         val minBuf = AudioRecord.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val rec = AudioRecord(
             MediaRecorder.AudioSource.MIC, sampleRate, AudioFormat.CHANNEL_IN_MONO,
@@ -59,7 +63,7 @@ class MicRecognizer(context: Context) : AutoCloseable {
         val t0 = System.currentTimeMillis()
         try {
             rec.startRecording()
-            while (coroutineContext.isActive && System.currentTimeMillis() - t0 < maxMs) {
+            while (coroutineContext.isActive && !shouldStop() && System.currentTimeMillis() - t0 < maxMs) {
                 val n = rec.read(chunk, 0, chunk.size)
                 if (n <= 0) continue
                 stream.acceptWaveform(FloatArray(n) { chunk[it] / 32768f }, sampleRate)
