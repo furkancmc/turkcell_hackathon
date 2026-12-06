@@ -95,7 +95,8 @@ def main():
     args = TrainingArguments(
         output_dir=a.out, num_train_epochs=a.epochs, learning_rate=a.lr,
         per_device_train_batch_size=a.bs, per_device_eval_batch_size=64, weight_decay=0.01,
-        warmup_ratio=0.1, eval_strategy="epoch", save_strategy="epoch", save_total_limit=1,
+        # transformers>=5: warmup_steps float<1 = toplam adimin orani (warmup_ratio kaldirildi)
+        warmup_steps=0.1, eval_strategy="epoch", save_strategy="epoch", save_total_limit=1,
         load_best_model_at_end=True, metric_for_best_model="f1_makro", logging_steps=20,
         report_to="none", seed=a.seed, fp16=torch.cuda.is_available())
     tr_er = AgirlikliTrainer(model=model, args=args, train_dataset=tr, eval_dataset=va, compute_metrics=metrics,
