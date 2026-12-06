@@ -133,14 +133,23 @@ Modeller: sohbet `deepseek-v4.1-flash`, `gemma-4-31b`, `glm-5.3`, `qwen3.8-flash
 
 ## 11. Şu anki durum (2026-12-06 akşam)
 
-- Arka planda: sınıflandırıcı eğitimi (`outputs/clf2`, log `outputs/train2.log`) ve 4 ses pipeline işi (`data/ses_s1..s4.log`).
-- Henüz **hiç anlamlı model metriği yok** (ilk F1 eğitim bitince gelecek).
-- Android **hiç derlenmedi** (Android Studio + JDK 17 gerekir).
-- Gerçek ses testi yok. Danışman bulunmadı. Başvuru dokümanı okunmadı.
+**İlk gerçek model sonuçları** (`outputs/clf2/final`, 718 kayıtla eğitildi, 15 epoch; ham çıktılar `eval/sonuc/clf2_*.json`; eşikler val'de ayarlı):
+
+| Küme | n | Dolandırıcı recall | Yanlış alarm | Kırmızı recall | Sinyal makro F1 |
+|---|---|---|---|---|---|
+| val | 132 | 0,91 | 0,00 | 0,90 | 0,77 |
+| **test** (görülmemiş aileler: sahte_yatirim, sigorta) | 167 | **0,81** | **0,016** (1/63) | 0,73 | 0,74 |
+| **test_model** (gemma üslubu, eğitimde yok) | 82 | **0,88** | 0,00 | 0,71 | 0,70 |
+
+- Zayıf noktalar: `sifre_bilgi_talebi` recall ~0,50–0,56, `kurye_teslim` recall 0,55 (test_model), kırmızı recall ~0,71–0,73.
+- Uyarı: tamamen **sentetik** veri, küçük test kümeleri (güven aralığı geniş), eşikler val'de seçildi. Gerçek sese genelleme **ölçülmedi**. Anahtar kelime tabanıyla (`classifier/keywords.py`) karşılaştırma henüz yapılmadı.
+- Eğitim çöküşü hipotezi (ölçüm hatası + az adım) **doğrulandı**: aynı veriyle ayarlı eşikle F1 0,76; sabit 0,5 ile 0,72.
+- Ses pipeline'ı 4 paralel işle sürüyor (`data/ses_s1..s4.log`, çıktı `data/processed/asr_s*.jsonl`); ilk raporda 200/1039 tamamdı.
+- Android **hiç derlenmedi**. Gerçek ses testi yok. Danışman bulunmadı. Başvuru dokümanı okunmadı.
 
 ## 12. Yapılacaklar (öncelik sırası)
 
-1. Eğitim sonucunu oku: ayarlı-eşik F1, hold-out aile (`test.jsonl`), hold-out model (`test_model.jsonl`), yanlış alarm (normal aramalar). Sorunluysa `train.py`'yi incele.
+1. Sınıflandırıcıyı iyileştir: `sifre_bilgi_talebi` ve `kurye_teslim` recall'u, kırmızı recall. Anahtar kelime tabanıyla karşılaştır. Çok tohumlu çalıştırıp güven aralığı ver. ASR (gürültülü) metniyle de test et.
 2. Ses pipeline'ı bitince: toplam süre, uzun kayıtlarda WER, ses seviyesi kontrolü. ASR metniyle sınıflandırıcıyı da test et (gürültüye dayanıklılık).
 3. **Masaüstü demo** (konuş → ASR → sınıflandırıcı → yeşil/sarı/kırmızı).
 4. `export_onnx` (MAX_LEN=192) + int8 doğruluk kaybını ölç; Android derle ve telefonda dene.

@@ -1,0 +1,63 @@
+{
+  "bert": {
+    "n": 167,
+    "n_dolandirici": 104,
+    "n_normal": 63,
+    "recall_dolandirici": 0.8076923076923077,
+    "yanlis_alarm_orani": 0.015873015873015872,
+    "yanlis_alarm_kirmizi": 0.015873015873015872,
+    "kirmizi_recall": 0.7261904761904762,
+    "karar_dagilimi_dolandirici": {
+      "yesil": 20,
+      "sari": 16,
+      "kirmizi": 68
+    },
+    "karar_dagilimi_normal": {
+      "yesil": 62,
+      "kirmizi": 1
+    },
+    "karar_dogrulugu_kademe": 0.7784431137724551,
+    "makro_f1": 0.7420533159570533,
+    "sinyal": {
+      "resmi_kimlik_iddiasi": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "destek": 0
+      },
+      "para_altin_talebi": {
+        "precision": 0.7846153846153846,
+        "recall": 0.6710526315789473,
+        "f1": 0.723404255319149,
+        "destek": 76
+      },
+      "gizlilik_telkini": {
+        "precision": 0.9302325581395349,
+        "recall": 0.6779661016949152,
+        "f1": 0.7843137254901961,
+        "destek": 59
+      },
+      "tehdit_aciliyet": {
+        "precision": 0.7936507936507936,
+        "recall": 0.7692307692307693,
+        "f1": 0.78125,
+        "destek": 65
+      },
+      "sifre_bilgi_talebi": {
+        "precision": 0.972972972972973,
+        "recall": 0.5217391304347826,
+        "f1": 0.6792452830188679,
+        "destek": 69
+      },
+      "kurye_teslim": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "destek": 0
+      }
+    },
+    "senaryo_recall": {
+      "sahte_yatirim": 0.8076923076923077
+    }
+  }
+}

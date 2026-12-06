@@ -1,0 +1,66 @@
+{
+  "bert": {
+    "n": 132,
+    "n_dolandirici": 78,
+    "n_normal": 54,
+    "recall_dolandirici": 0.9102564102564102,
+    "yanlis_alarm_orani": 0.0,
+    "yanlis_alarm_kirmizi": 0.0,
+    "kirmizi_recall": 0.9038461538461539,
+    "karar_dagilimi_dolandirici": {
+      "kirmizi": 61,
+      "yesil": 7,
+      "sari": 10
+    },
+    "karar_dagilimi_normal": {
+      "yesil": 54
+    },
+    "karar_dogrulugu_kademe": 0.8106060606060606,
+    "makro_f1": 0.7655659623409882,
+    "sinyal": {
+      "resmi_kimlik_iddiasi": {
+        "precision": 0.6122448979591837,
+        "recall": 0.9375,
+        "f1": 0.7407407407407407,
+        "destek": 32
+      },
+      "para_altin_talebi": {
+        "precision": 0.6851851851851852,
+        "recall": 0.9024390243902439,
+        "f1": 0.7789473684210526,
+        "destek": 41
+      },
+      "gizlilik_telkini": {
+        "precision": 0.7906976744186046,
+        "recall": 0.918918918918919,
+        "f1": 0.85,
+        "destek": 37
+      },
+      "tehdit_aciliyet": {
+        "precision": 0.7272727272727273,
+        "recall": 0.851063829787234,
+        "f1": 0.7843137254901961,
+        "destek": 47
+      },
+      "sifre_bilgi_talebi": {
+        "precision": 0.8181818181818182,
+        "recall": 0.5625,
+        "f1": 0.6666666666666666,
+        "destek": 16
+      },
+      "kurye_teslim": {
+        "precision": 0.8095238095238095,
+        "recall": 0.7391304347826086,
+        "f1": 0.7727272727272727,
+        "destek": 23
+      }
+    },
+    "senaryo_recall": {
+      "akraba_taklidi": 0.7647058823529411,
+      "kimlik_kullaniliyor": 0.9230769230769231,
+      "kurye_altin": 0.9047619047619048,
+      "sahte_banka_guvenlik": 1.0,
+      "sahte_polis_savci": 1.0
+    }
+  }
+}
