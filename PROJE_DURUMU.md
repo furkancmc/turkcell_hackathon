@@ -51,7 +51,8 @@ Cevap yerelde işlenir, ses kaydedilmez, internete gitmez.
 | `asr/` | seda indirme, Türkçe normalizasyon, WER ölçümü |
 | `tts/` | Eski Chatterbox zinciri (GPU, ayrı ortam) |
 | `teacher/` | LLM karşılaştırma ve LoRA betikleri (hazır, çalıştırılmadı) |
-| `android/` | Kotlin + Compose uygulaması (hiç derlenmedi) |
+| `demo/` | Çevrimdışı canlı masaüstü demo (`python -m demo.app`): mikrofon/WAV → `seda-v0.2` → `clf2` + `keywords.py` kıyası + telefon önizleme |
+| `android/` | Kotlin + Compose uygulaması (65+ yaş dostu arayüze yenilendi; henüz derlenmedi) |
 | `README.md`, `README_pipeline.md`, `android/README.md`, `TODO.md` | İlgili belgeler |
 
 ## 5. Neler yapıldı (kronolojik, hepsi 5–6 Aralık 2026)
@@ -66,6 +67,7 @@ Cevap yerelde işlenir, ses kaydedilmez, internete gitmez.
 8. Ses kontrolü: voxcpm2 seviyesi tutarsızdı → çıktı tepesi 0,7'ye normalize edildi.
 9. Eğitim çöküşü (F1=0) analiz edilip düzeltildi (bkz. 8).
 10. Tüm ses pipeline'ı 1039 kayıt için başlatıldı; sınıflandırıcı yeniden eğitime başlatıldı.
+11. Çevrimdışı canlı masaüstü demo (`demo/`, `python -m demo.app`, 20 pytest geçti) ve 65+ yaş dostu Android Compose arayüzü (`UyanikTheme.kt`, `TrustedContactStore.kt`, yenilenen `MainActivity`/`QuestionActivity`/`AlertScreens`) kodlandı.
 
 ## 6. Veri
 
@@ -129,7 +131,7 @@ Modeller: sohbet `deepseek-v4.1-flash`, `gemma-4-31b`, `glm-5.3`, `qwen3.8-flash
 - `pkill` yok; arka plan işleri harness üzerinden (TaskStop) durdurulur. Python işlerini başlatırken `sys.executable` kullan (göreli yol `subprocess`'te bozulur).
 - Python betiği dışarıdan `load_dotenv()` çağrılırsa `.env`'i betiğin klasöründen arar; tam yol ver.
 - Heredoc içinde Python ile dosya yazarken `\n` kaçışları bozulabilir; kod dosyalarını doğrudan düzenle.
-- Testler: `python -m pytest -q scripts/test_scripts.py data classifier/test_classifier.py`.
+- Testler: `python -m pytest -q demo/test_demo.py scripts/test_scripts.py data classifier/test_classifier.py`.
 
 ## 11. Şu anki durum (2026-12-06 akşam)
 
