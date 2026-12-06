@@ -16,7 +16,9 @@ class SignalClassifier(context: Context) : AutoCloseable {
 
     init {
         val am = context.assets
-        session = env.createSession(am.open("classifier/model.int8.onnx").use { it.readBytes() }, OrtSession.SessionOptions())
+        val files = am.list("classifier")?.toSet() ?: emptySet()
+        val modelAsset = if ("model.onnx" in files) "classifier/model.onnx" else "classifier/model.int8.onnx"
+        session = env.createSession(am.open(modelAsset).use { it.readBytes() }, OrtSession.SessionOptions())
         tokenizer = WordPieceTokenizer(
             WordPieceTokenizer.loadVocab(am.open("classifier/vocab.txt").bufferedReader(Charsets.UTF_8).readLines())
         )

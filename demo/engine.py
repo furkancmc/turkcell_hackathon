@@ -129,20 +129,17 @@ def _sigmoid(x: np.ndarray) -> np.ndarray:
 
 
 def _varsayilan_model_bul() -> tuple[Path | None, Path]:
-    """Oncelik: clf2 ONNX -> clf2 HF -> clf ONNX -> clf HF."""
-    for onnx_p, tok_p in (
-        (Path("outputs/clf2/onnx/model.int8.onnx"), Path("outputs/clf2/onnx/tokenizer")),
-        (Path("outputs/clf2/onnx/model.onnx"), Path("outputs/clf2/onnx/tokenizer")),
-    ):
-        if onnx_p.exists() and tok_p.exists():
-            return onnx_p, tok_p
-    clf2_final = Path("outputs/clf2/final")
-    if (clf2_final / "model.safetensors").exists() or (clf2_final / "pytorch_model.bin").exists():
-        return None, clf2_final
-    clf_onnx = Path("outputs/clf/onnx/model.int8.onnx")
-    if clf_onnx.exists() and Path("outputs/clf/onnx/tokenizer").exists():
-        return clf_onnx, Path("outputs/clf/onnx/tokenizer")
-    return None, Path("outputs/clf/final")
+    """Oncelik: clf3 ONNX fp32 (sifir kayip) -> int8 -> HF -> clf2 -> clf."""
+    for kok in ("clf3", "clf2", "clf"):
+        for onnx_ad in ("model.onnx", "model.int8.onnx"):
+            onnx_p = Path("outputs") / kok / "onnx" / onnx_ad
+            tok_p = Path("outputs") / kok / "onnx" / "tokenizer"
+            if onnx_p.exists() and tok_p.exists():
+                return onnx_p, tok_p
+        final_p = Path("outputs") / kok / "final"
+        if (final_p / "model.safetensors").exists() or (final_p / "pytorch_model.bin").exists():
+            return None, final_p
+    return None, Path("outputs/clf3/final")
 
 
 class UyanikEngine:

@@ -17,7 +17,7 @@ AAR = f"sherpa-onnx-static-link-onnxruntime-{SHERPA_VERSION}.aar"  # ORT statik 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--clf-dir", type=Path, default=Path("outputs/clf/onnx"))
+    ap.add_argument("--clf-dir", type=Path, default=Path("outputs/clf3/onnx"))
     ap.add_argument("--models-dir", type=Path, default=Path("models"))
     a = ap.parse_args()
 
@@ -39,14 +39,20 @@ def main():
 
     clf_dst = APP / "src/main/assets/classifier"
     clf_dst.mkdir(parents=True, exist_ok=True)
-    olmayan = [f for f in ("model.int8.onnx", "esikler.json", "tokenizer/vocab.txt") if not (a.clf_dir / f).exists()]
+    # Dinamik int8 gercek veride F1'i dusurdugu icin varsayilan fp32 (model.onnx); yoksa int8'e dus
+    model_dosya = "model.onnx" if (a.clf_dir / "model.onnx").exists() else "model.int8.onnx"
+    olmayan = [f for f in (model_dosya, "esikler.json", "tokenizer/vocab.txt") if not (a.clf_dir / f).exists()]
     if olmayan:
         print(f"[uyari] siniflandirici dosyalari yok ({a.clf_dir}): {olmayan}. Egitip export_onnx calistirin.")
     else:
-        shutil.copy2(a.clf_dir / "model.int8.onnx", clf_dst / "model.int8.onnx")
+        for eski in ("model.onnx", "model.int8.onnx"):
+            p_eski = clf_dst / eski
+            if p_eski.exists() and eski != model_dosya:
+                p_eski.unlink()
+        shutil.copy2(a.clf_dir / model_dosya, clf_dst / model_dosya)
         shutil.copy2(a.clf_dir / "esikler.json", clf_dst / "esikler.json")
         shutil.copy2(a.clf_dir / "tokenizer/vocab.txt", clf_dst / "vocab.txt")
-        print("siniflandirici kopyalandi ->", clf_dst)
+        print(f"siniflandirici ({model_dosya}) kopyalandi ->", clf_dst)
 
 
 if __name__ == "__main__":
