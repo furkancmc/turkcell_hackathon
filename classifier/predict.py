@@ -55,11 +55,12 @@ def main():
     ap.add_argument("--onnx")
     ap.add_argument("--tok")
     ap.add_argument("--data", default="data/splits/test.jsonl")
+    ap.add_argument("--text-field", default="metin")
     ap.add_argument("--esikler")
     ap.add_argument("--json-out")
     a = ap.parse_args()
     kayit = jsonl_oku(a.data)
-    metinler = [k["metin"] for k in kayit]
+    metinler = [k[a.text_field] for k in kayit]
     if a.onnx:
         p, ad, tokd = olasiliklar_onnx(a.onnx, a.tok, metinler), f"onnx:{Path(a.onnx).name}", a.tok
     else:

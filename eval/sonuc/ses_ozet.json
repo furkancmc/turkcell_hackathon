@@ -1,0 +1,112 @@
+{
+  "n_toplam": 1099,
+  "eksik_ses": 0,
+  "sure": {
+    "toplam_saat": 4.58,
+    "toplam_dakika": 274.9,
+    "medyan_sn": 11.7,
+    "p90_sn": 29.9,
+    "maks_sn": 60.4,
+    "uzun_30sn_ustu_adet": 109
+  },
+  "wer_genel": {
+    "n": 1099,
+    "ort": 0.0971,
+    "medyan": 0.0714,
+    "p90": 0.2222
+  },
+  "wer_tts_kaynak": {
+    "edge-tts": {
+      "n": 537,
+      "ort": 0.0941,
+      "medyan": 0.0741,
+      "p90": 0.2
+    },
+    "evren-voxcpm2": {
+      "n": 562,
+      "ort": 0.1,
+      "medyan": 0.0706,
+      "p90": 0.2308
+    }
+  },
+  "wer_uzunluk_dilimi": {
+    "0-10sn": {
+      "n": 441,
+      "ort": 0.1197,
+      "medyan": 0.0909,
+      "p90": 0.2778
+    },
+    "10-20sn": {
+      "n": 419,
+      "ort": 0.0901,
+      "medyan": 0.0682,
+      "p90": 0.1852
+    },
+    "20-30sn": {
+      "n": 130,
+      "ort": 0.0687,
+      "medyan": 0.0607,
+      "p90": 0.1365
+    },
+    "30sn+": {
+      "n": 109,
+      "ort": 0.0666,
+      "medyan": 0.0609,
+      "p90": 0.1154
+    }
+  },
+  "wer_split": {
+    "train": {
+      "n": 718,
+      "ort": 0.0895,
+      "medyan": 0.0671,
+      "p90": 0.2
+    },
+    "val": {
+      "n": 132,
+      "ort": 0.0844,
+      "medyan": 0.0731,
+      "p90": 0.1886
+    },
+    "test": {
+      "n": 167,
+      "ort": 0.091,
+      "medyan": 0.0682,
+      "p90": 0.2175
+    },
+    "test_model": {
+      "n": 82,
+      "ort": 0.1965,
+      "medyan": 0.1455,
+      "p90": 0.3989
+    }
+  },
+  "wer_uretici_model": {
+    "deepseek-v4.1-flash": {
+      "n": 943,
+      "ort": 0.0861,
+      "medyan": 0.0667,
+      "p90": 0.1923
+    },
+    "gemma-4-31b": {
+      "n": 100,
+      "ort": 0.1956,
+      "medyan": 0.151,
+      "p90": 0.4012
+    },
+    "qwen3.8-flash-next": {
+      "n": 56,
+      "ort": 0.1075,
+      "medyan": 0.0863,
+      "p90": 0.2404
+    }
+  },
+  "ses_seviyesi": {
+    "raw_peak_medyan": 0.7,
+    "raw_peak_min": 0.061,
+    "raw_peak_max": 1.0,
+    "raw_sessiz_lt005": 0,
+    "raw_kirpilan_ge099": 1,
+    "phone_peak_medyan": 0.597
+  }
+}

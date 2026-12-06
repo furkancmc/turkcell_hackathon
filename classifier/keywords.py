@@ -34,9 +34,11 @@ def tahmin(metin: str) -> set[str]:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data/splits/test.jsonl")
+    ap.add_argument("--text-field", default="metin")
+    ap.add_argument("--json-out")
     a = ap.parse_args()
     kayit = jsonl_oku(a.data)
-    raporla("anahtar_kelime", tahminlerden_rapor(kayit, [tahmin(k["metin"]) for k in kayit]))
+    raporla("anahtar_kelime", tahminlerden_rapor(kayit, [tahmin(k[a.text_field]) for k in kayit]), a.json_out)
 
 
 if __name__ == "__main__":
