@@ -92,10 +92,12 @@ Komut: `python -m data.split data/raw/hepsi_temiz.jsonl --holdout-family sahte_y
 ## 7. Ses pipeline'ı
 
 `scripts/run_pipeline.py`: `synthesize` (edge-tts + Evren voxcpm2, rastgele) → `phone_channel` (telefon bandı/gürültü) → `asr_transcribe` (seda-v0.2, yerel CPU). Çıktı `data/processed/asr_*.jsonl` (alanlar: `tts_kaynak`, `ses_raw`, `ses_phone`, `telefon`, `asr_text`, `wer`, `asr_model`).
+⚠ Pipeline `id`'yi `dosya_adı_Lsatır` ile ezer; orijinal kimlik `uretici_model` + `tohum`'dur (`{model}-{tohum:06d}` = split dosyalarındaki id).
 
-- İlk 60 kayıt tamamlandı: ortalama **WER ~%13,7** (edge-tts 13,1; voxcpm2 14,5), TTS hızı ~15 karakter/sn.
-- Kalan 1039 kayıt 4 parçaya bölünüp (`data/raw_ses/s1..s4`) 4 paralel işle çalıştırıldı (başlangıç ~20:00).
-- Her iş kendi klasörüne bakar (id = dosya_adı_Lsatır). `--resume` ile kaldığı yerden devam eder.
+**Tamamlandı: 1099 kayıt** (ilk 60 `asr_uretim.jsonl`, kalan 1039 `asr_s1..s4.jsonl`; 4 paralel iş, her biri `data/raw_ses/sN` klasöründen). Hata yok. Rapor: `python -m eval.ses_raporu` → `eval/sonuc/ses_raporu.json`.
+- Toplam **275 dk (4,6 saat)**; süre medyan 11,7 sn, %90 29,9 sn, max 60,4 sn; 109 kayıt >30 sn.
+- Ses seviyesi: tepe medyan 0,70; 6 kayıt çok kısık, 1 kırpılmış (büyük ihtimalle normalizasyondan önceki ilk 60 kayıttan; doğrulanmadı).
+- **ASR WER: ortalama %9,7, medyan %7,1** (edge-tts 9,4; voxcpm2 10,0). Kısa kayıtlarda WER daha yüksek (<10 sn: %12,0; >30 sn: %6,7).
 - `data/test_real/` (gerçek test sesleri) pipeline'a asla girmez.
 
 ## 8. Sınıflandırıcı ve eğitim çöküşü
@@ -146,7 +148,7 @@ Modeller: sohbet `deepseek-v4.1-flash`, `gemma-4-31b`, `glm-5.3`, `qwen3.8-flash
 - Zayıf noktalar: `sifre_bilgi_talebi` recall ~0,50–0,56, `kurye_teslim` recall 0,55 (test_model), kırmızı recall ~0,71–0,73.
 - Uyarı: tamamen **sentetik** veri, küçük test kümeleri (güven aralığı geniş), eşikler val'de seçildi. Gerçek sese genelleme **ölçülmedi**. Anahtar kelime tabanıyla (`classifier/keywords.py`) karşılaştırma henüz yapılmadı.
 - Eğitim çöküşü hipotezi (ölçüm hatası + az adım) **doğrulandı**: aynı veriyle ayarlı eşikle F1 0,76; sabit 0,5 ile 0,72.
-- Ses pipeline'ı 4 paralel işle sürüyor (`data/ses_s1..s4.log`, çıktı `data/processed/asr_s*.jsonl`); ilk raporda 200/1039 tamamdı.
+- **ASR gürültüsü sınıflandırıcıyı neredeyse hiç bozmuyor** (aynı kayıtlar, temiz metin vs ASR metni): val recall 0,91→0,91; test 0,81→0,83; test_model 0,88→0,84 (sinyal F1 0,70→0,66). ⚠ Bu **sentetik TTS + simüle telefon kanalı** üzerinde; gerçek yaşlı sesi ASR'ı daha çok bozar, bu sayı iyimserdir.
 - Android **hiç derlenmedi**. Gerçek ses testi yok. Danışman bulunmadı. Başvuru dokümanı okunmadı.
 
 ## 12. Yapılacaklar (öncelik sırası)

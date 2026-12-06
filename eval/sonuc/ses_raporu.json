@@ -1,0 +1,94 @@
+{
+  "ses": {
+    "n": 1099,
+    "toplam_dk": 274.87628333333333,
+    "sure_medyan": 11.736,
+    "sure_p90": 29.9305,
+    "sure_max": 60.3663125,
+    "sure_30_ustu": 109,
+    "tepe_medyan": 0.699981689453125,
+    "tepe_min": 0.06072998046875,
+    "tepe_max": 0.999969482421875,
+    "cok_kisik_tepe<0.2": 6,
+    "kirpilmis_tepe>=0.999": 1
+  },
+  "wer": {
+    "ortalama": 0.09711747042766151,
+    "medyan": 0.0714,
+    "kaynaga_gore": {
+      "edge-tts": {
+        "n": 537,
+        "ortalama": 0.09413202979515829
+      },
+      "evren-voxcpm2": {
+        "n": 562,
+        "ortalama": 0.09997010676156584
+      }
+    },
+    "sureye_gore": {
+      "<10 sn": {
+        "n": 441,
+        "ortalama": 0.11970340136054422
+      },
+      "10-20 sn": {
+        "n": 419,
+        "ortalama": 0.09011408114558472
+      },
+      "20-30 sn": {
+        "n": 130,
+        "ortalama": 0.06868
+      },
+      ">30 sn": {
+        "n": 109,
+        "ortalama": 0.06657522935779817
+      }
+    }
+  },
+  "siniflandirici": {
+    "val": {
+      "n": 132,
+      "temiz_metin": {
+        "recall_dolandirici": 0.9102564102564102,
+        "yanlis_alarm_orani": 0.0,
+        "kirmizi_recall": 0.9038461538461539,
+        "makro_f1": 0.7655659623409882
+      },
+      "asr_metni": {
+        "recall_dolandirici": 0.9102564102564102,
+        "yanlis_alarm_orani": 0.0,
+        "kirmizi_recall": 0.9230769230769231,
+        "makro_f1": 0.7615997803250955
+      }
+    },
+    "test": {
+      "n": 167,
+      "temiz_metin": {
+        "recall_dolandirici": 0.8076923076923077,
+        "yanlis_alarm_orani": 0.015873015873015872,
+        "kirmizi_recall": 0.7261904761904762,
+        "makro_f1": 0.7420533159570533
+      },
+      "asr_metni": {
+        "recall_dolandirici": 0.8269230769230769,
+        "yanlis_alarm_orani": 0.015873015873015872,
+        "kirmizi_recall": 0.7857142857142857,
+        "makro_f1": 0.739965014238458
+      }
+    },
+    "test_model": {
+      "n": 82,
+      "temiz_metin": {
+        "recall_dolandirici": 0.8823529411764706,
+        "yanlis_alarm_orani": 0.0,
+        "kirmizi_recall": 0.7142857142857143,
+        "makro_f1": 0.6983110485573539
+      },
+      "asr_metni": {
+        "recall_dolandirici": 0.8431372549019608,
+        "yanlis_alarm_orani": 0.0,
+        "kirmizi_recall": 0.7142857142857143,
+        "makro_f1": 0.6639993238674781
+      }
+    }
+  }
+}
