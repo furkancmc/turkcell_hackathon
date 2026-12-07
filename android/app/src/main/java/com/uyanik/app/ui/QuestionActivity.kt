@@ -71,7 +71,6 @@ class QuestionActivity : ComponentActivity() {
         val markSafeAction: (() -> Unit)? = if (isPostCall && tracker.lastNumberHash != null) {
             {
                 job?.cancel()
-                tts.shutdown()
                 tracker.markLastCallerSafe()
                 finish()
             }

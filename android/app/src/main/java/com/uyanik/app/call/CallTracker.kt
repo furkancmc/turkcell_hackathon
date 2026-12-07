@@ -1,7 +1,6 @@
 package com.uyanik.app.call
 
 import android.content.Context
-import java.security.MessageDigest
 
 /**
  * Rehber disi aramalari, surelerini ve kullanicinin "tanidigimdi" dedigi guvenli hash'leri YEREL saklar.
@@ -16,17 +15,17 @@ class CallTracker(context: Context) {
 
     /** Cagri sonrasi soru esigi (varsayilan 45 sn: kargo/yanlis numara gibi kisa gorusmeleri eler). */
     var minSeconds: Int
-        get() = p.getInt("min_saniye", 45)
+        get() = p.getInt("min_saniye", CallPolicy.DEFAULT_MIN_POST_CALL_SECONDS)
         set(v) = p.edit().putInt("min_saniye", v).apply()
 
     /** Gorusme ici "hatta tutma" uyari esigi (varsayilan 4 dk = 240 sn). */
     var ongoingWarnSeconds: Int
-        get() = p.getInt("gorusme_uyari_sn", 240)
+        get() = p.getInt("gorusme_uyari_sn", CallPolicy.DEFAULT_ONGOING_WARN_SECONDS)
         set(v) = p.edit().putInt("gorusme_uyari_sn", v).apply()
 
     /** Gorusme ici sessiz yakin uyarisi esigi (varsayilan 6 dk = 360 sn). */
     var ongoingFamilySeconds: Int
-        get() = p.getInt("gorusme_yakin_sn", 360)
+        get() = p.getInt("gorusme_yakin_sn", CallPolicy.DEFAULT_ONGOING_FAMILY_SECONDS)
         set(v) = p.edit().putInt("gorusme_yakin_sn", v).apply()
 
     val unknownCount: Int get() = p.getInt("bilinmeyen_adet", 0)
@@ -88,7 +87,7 @@ class CallTracker(context: Context) {
         clearPending()
         p.edit().putInt("bilinmeyen_adet", unknownCount + 1)
             .putLong("bilinmeyen_toplam_sn", unknownTotalSeconds + seconds).apply()
-        return seconds >= minSeconds && !isSafeHash(lastNumberHash)
+        return CallPolicy.shouldTriggerPostCall(seconds, minSeconds, lastNumberHash, safeHashes())
     }
 
     private fun now() = System.currentTimeMillis()
@@ -99,8 +98,7 @@ class CallTracker(context: Context) {
             val salt = p.getString("tuz", null) ?: java.util.UUID.randomUUID().toString().also {
                 p.edit().putString("tuz", it).apply()
             }
-            return MessageDigest.getInstance("SHA-256").digest((salt + number).toByteArray())
-                .joinToString("") { "%02x".format(it) }.take(16)
+            return CallPolicy.hashWithSalt(salt, number)
         }
     }
 }
