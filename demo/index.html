@@ -275,8 +275,9 @@
     <div class="main-grid">
       <!-- SOL: ANDROID TELEFON ÖNİZLEMESİ -->
       <aside class="phone-col">
-        <div class="phone-nav">
+        <div class="phone-nav" style="grid-template-columns: repeat(5, 1fr);">
           <button id="pnav-home" onclick="setPhoneScreen('home')">Ana</button>
+          <button id="pnav-ongoing" onclick="setPhoneScreen('ongoing')">4dk</button>
           <button id="pnav-incoming" onclick="setPhoneScreen('incoming')">Tetik</button>
           <button id="pnav-listening" onclick="setPhoneScreen('listening')">Dinle</button>
           <button id="pnav-result" onclick="setPhoneScreen('result')">Sonuç</button>
@@ -440,11 +441,47 @@
 
     function setPhoneScreen(screen) {
       PHONE_SCREEN = screen;
-      ["home", "incoming", "listening", "result"].forEach(id => {
-        document.getElementById("pnav-" + id).classList.toggle("active", id === screen);
+      ["home", "ongoing", "incoming", "listening", "result"].forEach(id => {
+        const el = document.getElementById("pnav-" + id);
+        if (el) el.classList.toggle("active", id === screen);
       });
       const body = document.getElementById("phone-body");
       const soru = APP_INFO ? APP_INFO.soru : "Arayan kendini polis, savcı ya da banka görevlisi olarak tanıttı mı?";
+
+      if (screen === "ongoing") {
+        setPhoneChrome("#0F172A", "#FFFFFF");
+        body.innerHTML = `
+          <div class="p-pad" style="background:linear-gradient(180deg,#0F172A,#1E293B); color:#FFFFFF;">
+            <!-- Katman 1 Bildirim Şeridi -->
+            <div style="background:#FEF3C7; color:#111827; border:2px solid #F59E0B; border-radius:18px; padding:13px; box-shadow:0 10px 26px rgba(0,0,0,0.45);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span style="font-size:11px; font-weight:900; color:#92400E;">🛡 UYANIK — KATMAN 1 HATIRLATMA</span>
+                <span style="font-size:10.5px; font-weight:800; color:#B45309;">şimdi</span>
+              </div>
+              <div style="font-size:13.5px; font-weight:800; line-height:1.35; color:#111827;">
+                Tanımadığınız numarayla 4 dakikadır konuşuyorsunuz. Polis, savcı veya banka sizden asla para, altın ya da şifre istemez.
+              </div>
+              <div style="font-size:11px; color:#78350F; margin-top:5px; font-weight:700;">
+                Ses dinlenmez • 6. dakikada yakınınıza sessiz bilgi gider
+              </div>
+            </div>
+
+            <!-- Aktif Çağrı Ekranı Simülasyonu -->
+            <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px;">
+              <div style="width:70px; height:70px; border-radius:99px; background:rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:center; font-size:30px;">📞</div>
+              <div style="font-size:21px; font-weight:900;">Bilinmeyen Numara</div>
+              <div style="font-size:13px; color:#94A3B8; font-family:monospace;">0542 ••• 81 09</div>
+              <span style="padding:4px 12px; border-radius:99px; background:rgba(245,158,11,0.2); color:#FBBF24; font-size:13px; font-weight:800; font-variant-numeric:tabular-nums;">● 04:12 — Devam ediyor</span>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button class="p-btn" style="background:#DC2626; color:#FFFFFF;" onclick="setPhoneScreen('incoming')">📵 Çağrıyı Kapat → Kontrol Et</button>
+              <button class="p-btn-sm" style="background:rgba(255,255,255,0.12); color:#E2E8F0;" onclick="setPhoneScreen('home')">Ana Ekrana Dön</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
 
       if (screen === "home") {
         setPhoneChrome("#FAF8F5", "#334155");
