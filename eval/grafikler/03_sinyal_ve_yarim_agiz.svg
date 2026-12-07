@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 410" width="860" height="410" role="img" aria-label="Sinyal Bazında Başarım ve Kaçamak (Yarım Ağız) Cevap Analizi">
+  <rect width="860" height="410" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="28" y="38" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="18" font-weight="800" fill="#0F172A">Sinyal Bazında Başarım ve Kaçamak (Yarım Ağız) Cevap Analizi</text>
+  <text x="28" y="58" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" fill="#475569">Yaşlı bilgi saklamaya çalışsa dahi (yarım ağız) cihaz içi BERT dolandırıcılıkların %75–93&#x27;ünü yakalar</text>
+  <rect x="24" y="76" width="440" height="304" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="40" y="102" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#0F172A">6 Sinyal Bazında F1 Skoru (clf3, ASR)</text>
+  <text x="40" y="118" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11" fill="#475569">Lacivert: val (ASR) • Yeşil: test_model / Gemma (ASR)</text>
+  <text x="40" y="154" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Resmi Kimlik</text>
+  <rect x="152" y="141" width="240" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="152" y="141" width="180.8" height="10" rx="5" fill="#0F4C81"/>
+  <text x="400" y="150" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F4C81">75%</text>
+  <rect x="152" y="154" width="240" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="152" y="154" width="176.0" height="10" rx="5" fill="#16A34A"/>
+  <text x="400" y="163" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#16A34A">73%</text>
+  <text x="40" y="192" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Para / Altın</text>
+  <rect x="152" y="179" width="240" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="152" y="179" width="197.1" height="10" rx="5" fill="#0F4C81"/>
+  <text x="400" y="188" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F4C81">82%</text>
+  <rect x="152" y="192" width="240" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="152" y="192" width="165.8" height="10" rx="5" fill="#16A34A"/>
+  <text x="400" y="201" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#16A34A">69%</text>
+  <text x="40" y="230" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Gizlilik Telkini</text>
+  <rect x="152" y="217" width="240" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="152" y="217" width="210.0" height="10" rx="5" fill="#0F4C81"/>
+  <text x="400" y="226" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F4C81">88%</text>
+  <rect x="152" y="230" width="240" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="152" y="230" width="186.1" height="10" rx="5" fill="#16A34A"/>
+  <text x="400" y="239" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#16A34A">78%</text>
+  <text x="40" y="268" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Tehdit / Aciliyet</text>
+  <rect x="152" y="255" width="240" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="152" y="255" width="191.2" height="10" rx="5" fill="#0F4C81"/>
+  <text x="400" y="264" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F4C81">80%</text>
+  <rect x="152" y="268" width="240" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="152" y="268" width="154.8" height="10" rx="5" fill="#16A34A"/>
+  <text x="400" y="277" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#16A34A">65%</text>
+  <text x="40" y="306" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Şifre / Bilgi</text>
+  <rect x="152" y="293" width="240" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="152" y="293" width="166.2" height="10" rx="5" fill="#0F4C81"/>
+  <text x="400" y="302" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F4C81">69%</text>
+  <rect x="152" y="306" width="240" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="152" y="306" width="176.8" height="10" rx="5" fill="#16A34A"/>
+  <text x="400" y="315" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#16A34A">74%</text>
+  <text x="40" y="344" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Kurye Teslim</text>
+  <rect x="152" y="331" width="240" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="152" y="331" width="184.6" height="10" rx="5" fill="#0F4C81"/>
+  <text x="400" y="340" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F4C81">77%</text>
+  <rect x="152" y="344" width="240" height="10" rx="5" fill="#E2E8F0"/>
+  <rect x="152" y="344" width="160.0" height="10" rx="5" fill="#16A34A"/>
+  <text x="400" y="353" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#16A34A">67%</text>
+  <rect x="482" y="76" width="354" height="304" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="498" y="102" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#0F172A">Açık Cevap vs. Yarım Ağız (ASR)</text>
+  <text x="498" y="118" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11" fill="#475569">Dolandırıcı yakalama oranı (Recall)</text>
+  <text x="498" y="148" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">val</text>
+  <text x="498" y="168" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11" fill="#475569">Açık cevap</text>
+  <rect x="592" y="159" width="185" height="12" rx="6" fill="#E2E8F0"/>
+  <rect x="592" y="159" width="185.0" height="12" rx="6" fill="#2563EB"/>
+  <text x="784" y="169" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11" font-weight="800" fill="#2563EB">%100.0</text>
+  <text x="498" y="188" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11" fill="#475569">Yarım ağız</text>
+  <rect x="592" y="179" width="185" height="12" rx="6" fill="#E2E8F0"/>
+  <rect x="592" y="179" width="171.3" height="12" rx="6" fill="#D97706"/>
+  <text x="784" y="189" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11" font-weight="800" fill="#D97706">%92.6</text>
+  <text x="498" y="222" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">test (görülmemiş)</text>
+  <text x="498" y="242" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11" fill="#475569">Açık cevap</text>
+  <rect x="592" y="233" width="185" height="12" rx="6" fill="#E2E8F0"/>
+  <rect x="592" y="233" width="173.4" height="12" rx="6" fill="#2563EB"/>
+  <text x="784" y="243" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11" font-weight="800" fill="#2563EB">%93.8</text>
+  <text x="498" y="262" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11" fill="#475569">Yarım ağız</text>
+  <rect x="592" y="253" width="185" height="12" rx="6" fill="#E2E8F0"/>
+  <rect x="592" y="253" width="138.8" height="12" rx="6" fill="#D97706"/>
+  <text x="784" y="263" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11" font-weight="800" fill="#D97706">%75.0</text>
+  <text x="498" y="296" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">test_model (gemma)</text>
+  <text x="498" y="316" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11" fill="#475569">Açık cevap</text>
+  <rect x="592" y="307" width="185" height="12" rx="6" fill="#E2E8F0"/>
+  <rect x="592" y="307" width="180.4" height="12" rx="6" fill="#2563EB"/>
+  <text x="784" y="317" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11" font-weight="800" fill="#2563EB">%97.5</text>
+  <text x="498" y="336" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11" fill="#475569">Yarım ağız</text>
+  <rect x="592" y="327" width="185" height="12" rx="6" fill="#E2E8F0"/>
+  <rect x="592" y="327" width="168.2" height="12" rx="6" fill="#D97706"/>
+  <text x="784" y="337" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11" font-weight="800" fill="#D97706">%90.9</text>
+</svg>

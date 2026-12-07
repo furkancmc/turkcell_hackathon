@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 340" width="820" height="340" role="img" aria-label="Cihaz İçi ONNX Optimizasyon Kararı (clf3)">
+  <rect width="820" height="340" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="28" y="38" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="18" font-weight="800" fill="#0F172A">Cihaz İçi ONNX Optimizasyon Kararı (clf3)</text>
+  <text x="28" y="58" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" fill="#475569">Gerçek test kümelerinde fp32 ile dinamik int8 nicemleme kıyası</text>
+  <rect x="24" y="80" width="378" height="222" rx="14" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="42" y="108" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#16A34A">ONNX fp32 (model.onnx) — SEÇİLDİ</text>
+  <text x="42" y="138" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">Model Boyutu</text>
+  <text x="384" y="138" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">118,2 MB</text>
+  <text x="42" y="164" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">CPU Hızı (batch=3)</text>
+  <text x="384" y="164" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">5,7 ms (~1,9 ms/örnek)</text>
+  <text x="42" y="190" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">Maks Logit Sapması</text>
+  <text x="384" y="190" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">0,0000 (sıfır kayıp)</text>
+  <text x="42" y="216" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">test Temiz / ASR Makro F1</text>
+  <text x="384" y="216" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">0.738 / 0.763</text>
+  <text x="42" y="242" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">test Temiz Kırmızı FA</text>
+  <text x="384" y="242" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">%1.6</text>
+  <text x="42" y="268" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">test_model Temiz F1</text>
+  <text x="384" y="268" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">0.729</text>
+  <rect x="418" y="80" width="378" height="222" rx="14" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="436" y="108" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#DC2626">ONNX Dinamik int8 (model.int8.onnx) — ELENDİ</text>
+  <text x="436" y="138" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">Model Boyutu</text>
+  <text x="778" y="138" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">79,8 MB (-38 MB)</text>
+  <text x="436" y="164" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">CPU Hızı (batch=3)</text>
+  <text x="778" y="164" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">3,8 ms</text>
+  <text x="436" y="190" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">Maks Logit Sapması</text>
+  <text x="778" y="190" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">1,2831 (yüksek sapma)</text>
+  <text x="436" y="216" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">test Temiz / ASR Makro F1</text>
+  <text x="778" y="216" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">0.666 / 0.742</text>
+  <text x="436" y="242" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">test Temiz Kırmızı FA</text>
+  <text x="778" y="242" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">%6.3 (artış!)</text>
+  <text x="436" y="268" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">test_model Temiz F1</text>
+  <text x="778" y="268" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">0.674</text>
+  <text x="28" y="326" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">Embedding tablosu (65,5 MB) dinamik MatMul nicemlemesinden etkilenmediği için int8 az yer kazandırıp kaliteyi bozar → üretimde fp32 seçildi.</text>
+</svg>

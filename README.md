@@ -54,8 +54,16 @@ Kaynak: [eval/sonuc/ses_ozet.json](eval/sonuc/ses_ozet.json)
 - **Genel WER:** ortalama **%9,71**, medyan **%7,14** (`edge-tts`: %9,41 [n=537], `evren-voxcpm2`: %10,00 [n=562]).
 - **Uzunluk dilimine göre WER:** `0–10sn` %11,97 → `10–20sn` %9,01 → `20–30sn` %6,87 → `30sn+` **%6,66**.
 
+![Sentetik Ses ve ASR WER Analizi](eval/grafikler/04_ses_wer_analizi.svg)
+
 ### 3.2. Sınıflandırıcı: `clf3` (3 Tohum Ortalama ± Std) vs. `clf2` vs. Anahtar Kelime Tabanı
-Kaynaklar: [eval/sonuc/clf3_multiseed.json](eval/sonuc/clf3_multiseed.json), [eval/sonuc/clf3_onnx_fp32_kiyas.json](eval/sonuc/clf3_onnx_fp32_kiyas.json), [eval/sonuc/clf2_kiyas.json](eval/sonuc/clf2_kiyas.json)
+Kaynaklar: [eval/sonuc/clf3_multiseed.json](eval/sonuc/clf3_multiseed.json), [eval/sonuc/clf3_onnx_fp32_kiyas.json](eval/sonuc/clf3_onnx_fp32_kiyas.json), [eval/sonuc/clf2_kiyas.json](eval/sonuc/clf2_kiyas.json), [eval/sonuc/clf3_dilim.json](eval/sonuc/clf3_dilim.json)
+
+![BERT vs Anahtar Kelime Yanlış Alarm Kıyası](eval/grafikler/01_bert_vs_regex.svg)
+
+![Sınıflandırıcı Gelişimi (Temiz ve ASR)](eval/grafikler/02_model_gelisimi.svg)
+
+![6 Sinyal ve Yarım Ağız Dilim Analizi](eval/grafikler/03_sinyal_ve_yarim_agiz.svg)
 
 | Küme | Girdi | Model | Dolandırıcı Recall | Kırmızı Recall | Yanlış Alarm | Kırmızı FA | Makro F1 |
 |---|---|---|---:|---:|---:|---:|---:|
@@ -77,6 +85,8 @@ Kaynaklar: [eval/sonuc/clf3_multiseed.json](eval/sonuc/clf3_multiseed.json), [ev
 
 ### 3.3. ONNX Dışa Aktarım: `fp32` vs. Dinamik `int8` Kararı (`clf3`, `seed=42`)
 Kaynaklar: [eval/sonuc/clf3_onnx_fp32_kiyas.json](eval/sonuc/clf3_onnx_fp32_kiyas.json), [eval/sonuc/clf3_onnx_int8_kiyas.json](eval/sonuc/clf3_onnx_int8_kiyas.json)
+
+![ONNX fp32 vs dinamik int8 kararı](eval/grafikler/05_onnx_fp32_vs_int8.svg)
 
 | Biçim | Boyut | CPU Gecikme (batch=3) | Maks Logit Farkı | `test` Temiz F1 | `test` ASR F1 | `test` Temiz Kırmızı FA |
 |---|---:|---:|---:|---:|---:|---:|
