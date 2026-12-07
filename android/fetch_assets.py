@@ -17,7 +17,7 @@ AAR = f"sherpa-onnx-static-link-onnxruntime-{SHERPA_VERSION}.aar"  # ORT statik 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--clf-dir", type=Path, default=Path("outputs/clf3/onnx"))
+    ap.add_argument("--clf-dir", type=Path, default=Path("outputs/clf4/onnx"))
     ap.add_argument("--models-dir", type=Path, default=Path("models"))
     a = ap.parse_args()
 

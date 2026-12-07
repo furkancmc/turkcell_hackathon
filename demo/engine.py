@@ -129,8 +129,8 @@ def _sigmoid(x: np.ndarray) -> np.ndarray:
 
 
 def _varsayilan_model_bul() -> tuple[Path | None, Path]:
-    """Oncelik: clf3 ONNX fp32 (sifir kayip) -> int8 -> HF -> clf2 -> clf."""
-    for kok in ("clf3", "clf2", "clf"):
+    """Oncelik: clf4 ONNX fp32 (sifir kayip) -> clf3 -> clf2 -> clf."""
+    for kok in ("clf4", "clf3", "clf2", "clf"):
         for onnx_ad in ("model.onnx", "model.int8.onnx"):
             onnx_p = Path("outputs") / kok / "onnx" / onnx_ad
             tok_p = Path("outputs") / kok / "onnx" / "tokenizer"
@@ -139,7 +139,7 @@ def _varsayilan_model_bul() -> tuple[Path | None, Path]:
         final_p = Path("outputs") / kok / "final"
         if (final_p / "model.safetensors").exists() or (final_p / "pytorch_model.bin").exists():
             return None, final_p
-    return None, Path("outputs/clf3/final")
+    return None, Path("outputs/clf4/final")
 
 
 class UyanikEngine:

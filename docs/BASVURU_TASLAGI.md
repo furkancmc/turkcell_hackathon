@@ -59,13 +59,14 @@ Uyanık, kullanıcıyı her aramada rahatsız etmeyen ve gerçek dolandırıcıl
 
 ### 4.2. Sınıflandırıcı Sonuçları (Gürültülü ASR Metinleri Üzerinde)
 - **Anahtar kelime (regex) neden yetmiyor?** Meşru banka/sigorta/kargo görüşmelerinde de *banka, para, kart, şifre sormadı* ifadeleri geçtiği için `keywords.py` normal aramaların **%66,7–79,6'sında yanlış alarm** (%36,5–42,6 Kırmızı panik bildirimi) üretir. Uyanık BERT bağlam ve olumsuzluğu anlayarak yanlış alarmı **%1–5** aralığına indirir.
-- **ASR-destekli çok tohumlu eğitim (`clf3`, 3 seed: `42, 123, 2026`):**
-  - `test` (görülmemiş aile, ASR): Dolandırıcı recall **%92,3 ± 2,4**, Kırmızı recall **%85,3 ± 2,5**, Yanlış alarm **%4,2 ± 0,7**, Makro F1 **0,759**.
-  - `test_model` (`gemma`, ASR): Dolandırıcı recall **%94,8 ± 3,3**, Kırmızı recall **%82,9 ± 2,3**, Yanlış alarm **%1,1 ± 1,5**, Makro F1 **0,697**.
-- **Kaçamak ("yarım ağız") cevap dayanıklılığı:** Yaşlı kullanıcı açık cevap verdiğinde `test` ASR dolandırıcı recall **%93,8** (Kırmızı **%92,1**, FA **%2,2**); dolandırıcının telkiniyle bilgi saklamaya çalıştığında (*yarım ağız*) dahi `test` ASR'de **%75,0**, `test_model`'de **%90,9** yakalama sağlanır.
+- **ASR-destekli + hedefli çok tohumlu eğitim (`clf4`, 3 seed: `42, 123, 2026`):** Sahte telekom/operatör, sahte e-Devlet/SGK, sahte icra/vergi ve hedefli şifre/kurye + zor normal örnekleri (130 ek eğitim kaydı, sabit `val`/`test`/`test_model` dokunulmadan) ile:
+  - `test` (görülmemiş aile, ASR): Dolandırıcı recall **%94,9 ± 0,4**, Kırmızı recall **%85,7 ± 1,0**, Makro F1 **0,778 ± 0,032** (`seed=123` ONNX `fp32`: **F1 0,818**, Kırmızı FA **%1,6**).
+  - `test_model` (`gemma`, ASR): Dolandırıcı recall **%96,1 ± 1,6**, Kırmızı recall **%82,9 ± 2,3**, Yanlış alarm **%1,1 ± 1,5** (`seed=123`: **%0,0**), Makro F1 **0,714**, `kurye_teslim` recall **%82**.
+  - `test_yeni` (telekom / e-Devlet / icra holdout, n=12): **%100 yakalama, %0 yanlış alarm, F1 0,875**.
+- **Kaçamak ("yarım ağız") cevap dayanıklılığı (`clf4` ONNX `fp32`):** Yaşlı kullanıcı açık cevap verdiğinde `test` ASR dolandırıcı recall **%97,5** (Kırmızı **%92,1**, F1 **0,845**); dolandırıcının telkiniyle bilgi saklamaya çalıştığında (*yarım ağız*) dahi `test` ASR'de **%83,3** (F1 **0,714**), `test_model` ASR'de **%90,9** (FA **%0,0**, F1 **0,565** vs regex **0,377**) yakalama sağlanır.
 
 ### 4.3. Cihaz İçi Optimizasyon Kararı (ONNX `fp32` vs. Dinamik `int8`)
-Gerçek test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38 MB yer kazandırırken (embedding tablosu 65,5 MB sabit kaldığı için) logit sapmasını `1,28`'e çıkardı, `test` makro F1'ini **7,2 puan düşürdü** ve Kırmızı yanlış alarmı **4 katına** (`%1,6 → %6,3`) çıkardı. Buna karşılık **`fp32` ONNX (`model.onnx`, 118,2 MB)** CPU'da **5,7 ms / batch(3)** (~1,9 ms/örnek) hızla ve **0,0000 logit sapmasıyla** çalıştığı için üretimde `fp32` tercih edildi.
+Gerçek test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38 MB yer kazandırırken (embedding tablosu 65,5 MB sabit kaldığı için) `clf4`'te `test` temiz makro F1'ini **12,9 puan** (`0,802 → 0,673`), Kırmızı recall'u **15,4 puan** (`%83,3 → %67,9`) düşürdü. Buna karşılık **`fp32` ONNX (`model.onnx`, 118,2 MB)** CPU'da **6,0 ms / batch(3)** (~2,0 ms/örnek) hızla ve **0,0000 logit sapmasıyla** çalıştığı için üretimde `fp32` tercih edildi.
 
 ### 4.4. Gizlilik ve Güvenlik (Privacy-by-Design)
 - Android manifestinde `INTERNET`, `READ_CALL_LOG`, `ACCESSIBILITY_SERVICE` izinleri **bilerek yoktur**.

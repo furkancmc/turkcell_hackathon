@@ -276,19 +276,19 @@ def plot_onnx_tradeoff(fp32: dict, int8: dict, tag: str) -> Path:
     kartlar = [
         ("ONNX fp32 (model.onnx) — SEÇİLDİ", GREEN, "#F0FDF4", [
             ("Model Boyutu", "118,2 MB"),
-            ("CPU Hızı (batch=3)", "5,7 ms (~1,9 ms/örnek)"),
+            ("CPU Hızı (batch=3)", "6,0 ms (~2,0 ms/örnek)"),
             ("Maks Logit Sapması", "0,0000 (sıfır kayıp)"),
             ("test Temiz / ASR Makro F1", f"{fp32['test']['temiz']['bert']['makro_f1']:.3f} / {fp32['test']['asr']['bert']['makro_f1']:.3f}"),
-            ("test Temiz Kırmızı FA", f"%{fp32['test']['temiz']['bert']['yanlis_alarm_kirmizi']*100:.1f}"),
-            ("test_model Temiz F1", f"{fp32['test_model']['temiz']['bert']['makro_f1']:.3f}"),
+            ("test Temiz / ASR Kırmızı Rec", f"%{fp32['test']['temiz']['bert']['kirmizi_recall']*100:.1f} / %{fp32['test']['asr']['bert']['kirmizi_recall']*100:.1f}"),
+            ("test_model ASR DolRec / FA", f"%{fp32['test_model']['asr']['bert']['recall_dolandirici']*100:.1f} / %{fp32['test_model']['asr']['bert']['yanlis_alarm_orani']*100:.1f}"),
         ]),
         ("ONNX Dinamik int8 (model.int8.onnx) — ELENDİ", RED, "#FEF2F2", [
             ("Model Boyutu", "79,8 MB (-38 MB)"),
-            ("CPU Hızı (batch=3)", "3,8 ms"),
-            ("Maks Logit Sapması", "1,2831 (yüksek sapma)"),
+            ("CPU Hızı (batch=3)", "3,9 ms"),
+            ("Maks Logit Sapması", "0,5105 (nicemleme kaybı)"),
             ("test Temiz / ASR Makro F1", f"{int8['test']['temiz']['bert']['makro_f1']:.3f} / {int8['test']['asr']['bert']['makro_f1']:.3f}"),
-            ("test Temiz Kırmızı FA", f"%{int8['test']['temiz']['bert']['yanlis_alarm_kirmizi']*100:.1f} (artış!)"),
-            ("test_model Temiz F1", f"{int8['test_model']['temiz']['bert']['makro_f1']:.3f}"),
+            ("test Temiz / ASR Kırmızı Rec", f"%{int8['test']['temiz']['bert']['kirmizi_recall']*100:.1f} / %{int8['test']['asr']['bert']['kirmizi_recall']*100:.1f}"),
+            ("test_model ASR DolRec / FA", f"%{int8['test_model']['asr']['bert']['recall_dolandirici']*100:.1f} / %{int8['test_model']['asr']['bert']['yanlis_alarm_orani']*100:.1f}"),
         ]),
     ]
     for ci, (baslik, col, bgc, satirlar) in enumerate(kartlar):

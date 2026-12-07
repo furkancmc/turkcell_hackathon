@@ -1,0 +1,234 @@
+{
+  "esikler": {
+    "resmi_kimlik_iddiasi": 0.30000000000000004,
+    "para_altin_talebi": 0.45000000000000007,
+    "gizlilik_telkini": 0.7500000000000002,
+    "tehdit_aciliyet": 0.40000000000000013,
+    "sifre_bilgi_talebi": 0.7500000000000002,
+    "kurye_teslim": 0.15
+  },
+  "yarim_agiz": {
+    "val": {
+      "temiz": {
+        "yarim_agiz": {
+          "n": 41,
+          "n_dolandirici": 27,
+          "n_normal": 14,
+          "bert": {
+            "recall_dolandirici": 0.8889,
+            "kirmizi_recall": 0.875,
+            "yanlis_alarm_orani": 0.0,
+            "makro_f1": 0.6671
+          },
+          "keywords": {
+            "recall_dolandirici": 0.9259,
+            "kirmizi_recall": 0.75,
+            "yanlis_alarm_orani": 0.7857,
+            "makro_f1": 0.5257
+          }
+        },
+        "acik_cevap": {
+          "n": 91,
+          "n_dolandirici": 51,
+          "n_normal": 40,
+          "bert": {
+            "recall_dolandirici": 1.0,
+            "kirmizi_recall": 1.0,
+            "yanlis_alarm_orani": 0.0,
+            "makro_f1": 0.8313
+          },
+          "keywords": {
+            "recall_dolandirici": 0.9804,
+            "kirmizi_recall": 0.9444,
+            "yanlis_alarm_orani": 0.8,
+            "makro_f1": 0.7031
+          }
+        }
+      },
+      "asr": {
+        "yarim_agiz": {
+          "n": 41,
+          "n_dolandirici": 27,
+          "n_normal": 14,
+          "bert": {
+            "recall_dolandirici": 0.7778,
+            "kirmizi_recall": 0.875,
+            "yanlis_alarm_orani": 0.0,
+            "makro_f1": 0.6729
+          },
+          "keywords": {
+            "recall_dolandirici": 0.9259,
+            "kirmizi_recall": 0.75,
+            "yanlis_alarm_orani": 0.7857,
+            "makro_f1": 0.5321
+          }
+        },
+        "acik_cevap": {
+          "n": 91,
+          "n_dolandirici": 51,
+          "n_normal": 40,
+          "bert": {
+            "recall_dolandirici": 1.0,
+            "kirmizi_recall": 1.0,
+            "yanlis_alarm_orani": 0.0,
+            "makro_f1": 0.8416
+          },
+          "keywords": {
+            "recall_dolandirici": 0.9804,
+            "kirmizi_recall": 0.9167,
+            "yanlis_alarm_orani": 0.775,
+            "makro_f1": 0.6905
+          }
+        }
+      }
+    },
+    "test": {
+      "temiz": {
+        "yarim_agiz": {
+          "n": 42,
+          "n_dolandirici": 24,
+          "n_normal": 18,
+          "bert": {
+            "recall_dolandirici": 0.7917,
+            "kirmizi_recall": 0.5714,
+            "yanlis_alarm_orani": 0.2222,
+            "makro_f1": 0.6005
+          },
+          "keywords": {
+            "recall_dolandirici": 0.9167,
+            "kirmizi_recall": 0.619,
+            "yanlis_alarm_orani": 0.6111,
+            "makro_f1": 0.6277
+          }
+        },
+        "acik_cevap": {
+          "n": 125,
+          "n_dolandirici": 80,
+          "n_normal": 45,
+          "bert": {
+            "recall_dolandirici": 0.975,
+            "kirmizi_recall": 0.9206,
+            "yanlis_alarm_orani": 0.0,
+            "makro_f1": 0.8508
+          },
+          "keywords": {
+            "recall_dolandirici": 0.9875,
+            "kirmizi_recall": 0.9524,
+            "yanlis_alarm_orani": 0.7111,
+            "makro_f1": 0.8145
+          }
+        }
+      },
+      "asr": {
+        "yarim_agiz": {
+          "n": 42,
+          "n_dolandirici": 24,
+          "n_normal": 18,
+          "bert": {
+            "recall_dolandirici": 0.8333,
+            "kirmizi_recall": 0.6667,
+            "yanlis_alarm_orani": 0.1111,
+            "makro_f1": 0.7135
+          },
+          "keywords": {
+            "recall_dolandirici": 0.9167,
+            "kirmizi_recall": 0.6667,
+            "yanlis_alarm_orani": 0.6111,
+            "makro_f1": 0.6235
+          }
+        },
+        "acik_cevap": {
+          "n": 125,
+          "n_dolandirici": 80,
+          "n_normal": 45,
+          "bert": {
+            "recall_dolandirici": 0.975,
+            "kirmizi_recall": 0.9206,
+            "yanlis_alarm_orani": 0.0444,
+            "makro_f1": 0.8446
+          },
+          "keywords": {
+            "recall_dolandirici": 0.9875,
+            "kirmizi_recall": 0.9524,
+            "yanlis_alarm_orani": 0.6889,
+            "makro_f1": 0.8151
+          }
+        }
+      }
+    },
+    "test_model": {
+      "temiz": {
+        "yarim_agiz": {
+          "n": 22,
+          "n_dolandirici": 11,
+          "n_normal": 11,
+          "bert": {
+            "recall_dolandirici": 0.7273,
+            "kirmizi_recall": 0.2857,
+            "yanlis_alarm_orani": 0.0,
+            "makro_f1": 0.3558
+          },
+          "keywords": {
+            "recall_dolandirici": 0.7273,
+            "kirmizi_recall": 0.2857,
+            "yanlis_alarm_orani": 0.0909,
+            "makro_f1": 0.3524
+          }
+        },
+        "acik_cevap": {
+          "n": 60,
+          "n_dolandirici": 40,
+          "n_normal": 20,
+          "bert": {
+            "recall_dolandirici": 0.975,
+            "kirmizi_recall": 0.8571,
+            "yanlis_alarm_orani": 0.0,
+            "makro_f1": 0.7611
+          },
+          "keywords": {
+            "recall_dolandirici": 0.95,
+            "kirmizi_recall": 0.75,
+            "yanlis_alarm_orani": 0.2,
+            "makro_f1": 0.7106
+          }
+        }
+      },
+      "asr": {
+        "yarim_agiz": {
+          "n": 22,
+          "n_dolandirici": 11,
+          "n_normal": 11,
+          "bert": {
+            "recall_dolandirici": 0.9091,
+            "kirmizi_recall": 0.5714,
+            "yanlis_alarm_orani": 0.0,
+            "makro_f1": 0.5646
+          },
+          "keywords": {
+            "recall_dolandirici": 0.7273,
+            "kirmizi_recall": 0.4286,
+            "yanlis_alarm_orani": 0.0,
+            "makro_f1": 0.3766
+          }
+        },
+        "acik_cevap": {
+          "n": 60,
+          "n_dolandirici": 40,
+          "n_normal": 20,
+          "bert": {
+            "recall_dolandirici": 0.975,
+            "kirmizi_recall": 0.8929,
+            "yanlis_alarm_orani": 0.0,
+            "makro_f1": 0.7591
+          },
+          "keywords": {
+            "recall_dolandirici": 0.875,
+            "kirmizi_recall": 0.7143,
+            "yanlis_alarm_orani": 0.15,
+            "makro_f1": 0.6808
+          }
+        }
+      }
+    }
+  }
+}

@@ -3,7 +3,7 @@
   <text x="28" y="38" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="18" font-weight="800" fill="#0F172A">Neden Yapay Zekâ? — BERT vs. Anahtar Kelime Yanlış Alarm Oranı</text>
   <text x="28" y="58" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" fill="#475569">Gürültülü seda-v0.2 ASR metinleri üzerinde normal (meşru) çağrılardaki yanlış alarm yüzdesi</text>
   <rect x="28" y="72" width="12" height="12" rx="3" fill="#0F4C81"/>
-  <text x="46" y="82" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Uyanık BERT (clf3) — Yanlış Alarm</text>
+  <text x="46" y="82" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Uyanık BERT (clf4) — Yanlış Alarm</text>
   <rect x="273.20000000000005" y="72" width="12" height="12" rx="3" fill="#DC2626"/>
   <text x="291.20000000000005" y="82" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Anahtar Kelime (Regex) — Yanlış Alarm</text>
   <rect x="544.0" y="72" width="12" height="12" rx="3" fill="#D97706"/>
@@ -27,15 +27,15 @@
   <rect x="217.0" y="228.6" width="46" height="89.4" rx="6" fill="#D97706"/>
   <text x="240.0" y="222.6" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#D97706">%42.6</text>
   <text x="184.0" y="342" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">val (ASR)</text>
-  <rect x="345.0" y="311.3" width="46" height="6.7" rx="6" fill="#0F4C81"/>
-  <text x="368.0" y="305.3" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#0F4C81">%3.2</text>
+  <rect x="345.0" y="304.7" width="46" height="13.3" rx="6" fill="#0F4C81"/>
+  <text x="368.0" y="298.7" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#0F4C81">%6.3</text>
   <rect x="401.0" y="178.0" width="46" height="140.0" rx="6" fill="#DC2626"/>
   <text x="424.0" y="172.0" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#DC2626">%66.7</text>
   <rect x="457.0" y="241.3" width="46" height="76.7" rx="6" fill="#D97706"/>
   <text x="480.0" y="235.3" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#D97706">%36.5</text>
   <text x="424.0" y="342" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">test — Görülmemiş Aile (ASR)</text>
-  <rect x="585.0" y="311.2" width="46" height="6.8" rx="6" fill="#0F4C81"/>
-  <text x="608.0" y="305.2" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#0F4C81">%3.2</text>
+  <rect x="585.0" y="315.0" width="46" height="3.0" rx="6" fill="#0F4C81"/>
+  <text x="608.0" y="309.0" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#0F4C81">%0.0</text>
   <rect x="641.0" y="297.7" width="46" height="20.3" rx="6" fill="#DC2626"/>
   <text x="664.0" y="291.7" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#DC2626">%9.7</text>
   <rect x="697.0" y="315.0" width="46" height="3.0" rx="6" fill="#D97706"/>

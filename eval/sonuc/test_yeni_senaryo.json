@@ -1,0 +1,191 @@
+{
+  "keywords": {
+    "n": 12,
+    "n_dolandirici": 7,
+    "n_normal": 5,
+    "recall_dolandirici": 1.0,
+    "yanlis_alarm_orani": 1.0,
+    "yanlis_alarm_kirmizi": 0.6,
+    "kirmizi_recall": 1.0,
+    "karar_dagilimi_dolandirici": {
+      "kirmizi": 7
+    },
+    "karar_dagilimi_normal": {
+      "kirmizi": 3,
+      "sari": 2
+    },
+    "karar_dogrulugu_kademe": 0.5833333333333334,
+    "makro_f1": 0.7526917526917526,
+    "sinyal": {
+      "resmi_kimlik_iddiasi": {
+        "precision": 0.5,
+        "recall": 0.25,
+        "f1": 0.3333333333333333,
+        "destek": 4
+      },
+      "para_altin_talebi": {
+        "precision": 0.375,
+        "recall": 1.0,
+        "f1": 0.5454545454545454,
+        "destek": 3
+      },
+      "gizlilik_telkini": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "destek": 2
+      },
+      "tehdit_aciliyet": {
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "f1": 0.9230769230769231,
+        "destek": 6
+      },
+      "sifre_bilgi_talebi": {
+        "precision": 0.5555555555555556,
+        "recall": 1.0,
+        "f1": 0.7142857142857143,
+        "destek": 5
+      },
+      "kurye_teslim": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "destek": 1
+      }
+    },
+    "senaryo_recall": {
+      "kurye_altin_hedefli": 1.0,
+      "sahte_banka_sifre": 1.0,
+      "sahte_edevlet_sgk": 1.0,
+      "sahte_icra_vergi": 1.0,
+      "sahte_telekom": 1.0
+    }
+  },
+  "clf3": {
+    "n": 12,
+    "n_dolandirici": 7,
+    "n_normal": 5,
+    "recall_dolandirici": 0.8571428571428571,
+    "yanlis_alarm_orani": 0.0,
+    "yanlis_alarm_kirmizi": 0.0,
+    "kirmizi_recall": 0.7142857142857143,
+    "karar_dagilimi_dolandirici": {
+      "kirmizi": 5,
+      "yesil": 1,
+      "sari": 1
+    },
+    "karar_dagilimi_normal": {
+      "yesil": 5
+    },
+    "karar_dogrulugu_kademe": 0.8333333333333334,
+    "makro_f1": 0.7497354497354497,
+    "sinyal": {
+      "resmi_kimlik_iddiasi": {
+        "precision": 0.3333333333333333,
+        "recall": 0.25,
+        "f1": 0.2857142857142857,
+        "destek": 4
+      },
+      "para_altin_talebi": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571428571428571,
+        "destek": 3
+      },
+      "gizlilik_telkini": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "destek": 2
+      },
+      "tehdit_aciliyet": {
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
+        "destek": 6
+      },
+      "sifre_bilgi_talebi": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8888888888888888,
+        "destek": 5
+      },
+      "kurye_teslim": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "destek": 1
+      }
+    },
+    "senaryo_recall": {
+      "kurye_altin_hedefli": 1.0,
+      "sahte_banka_sifre": 1.0,
+      "sahte_edevlet_sgk": 1.0,
+      "sahte_icra_vergi": 1.0,
+      "sahte_telekom": 0.6666666666666666
+    }
+  },
+  "clf4": {
+    "n": 12,
+    "n_dolandirici": 7,
+    "n_normal": 5,
+    "recall_dolandirici": 1.0,
+    "yanlis_alarm_orani": 0.0,
+    "yanlis_alarm_kirmizi": 0.0,
+    "kirmizi_recall": 1.0,
+    "karar_dagilimi_dolandirici": {
+      "kirmizi": 7
+    },
+    "karar_dagilimi_normal": {
+      "yesil": 5
+    },
+    "karar_dogrulugu_kademe": 1.0,
+    "makro_f1": 0.8751803751803752,
+    "sinyal": {
+      "resmi_kimlik_iddiasi": {
+        "precision": 0.5714285714285714,
+        "recall": 1.0,
+        "f1": 0.7272727272727273,
+        "destek": 4
+      },
+      "para_altin_talebi": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571428571428571,
+        "destek": 3
+      },
+      "gizlilik_telkini": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "destek": 2
+      },
+      "tehdit_aciliyet": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "destek": 6
+      },
+      "sifre_bilgi_talebi": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "destek": 5
+      },
+      "kurye_teslim": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "destek": 1
+      }
+    },
+    "senaryo_recall": {
+      "kurye_altin_hedefli": 1.0,
+      "sahte_banka_sifre": 1.0,
+      "sahte_edevlet_sgk": 1.0,
+      "sahte_icra_vergi": 1.0,
+      "sahte_telekom": 1.0
+    }
+  }
+}

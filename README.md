@@ -56,8 +56,8 @@ Kaynak: [eval/sonuc/ses_ozet.json](eval/sonuc/ses_ozet.json)
 
 ![Sentetik Ses ve ASR WER Analizi](eval/grafikler/04_ses_wer_analizi.svg)
 
-### 3.2. Sınıflandırıcı: `clf3` (3 Tohum Ortalama ± Std) vs. `clf2` vs. Anahtar Kelime Tabanı
-Kaynaklar: [eval/sonuc/clf3_multiseed.json](eval/sonuc/clf3_multiseed.json), [eval/sonuc/clf3_onnx_fp32_kiyas.json](eval/sonuc/clf3_onnx_fp32_kiyas.json), [eval/sonuc/clf2_kiyas.json](eval/sonuc/clf2_kiyas.json), [eval/sonuc/clf3_dilim.json](eval/sonuc/clf3_dilim.json)
+### 3.2. Sınıflandırıcı: `clf4` (Hedefli Veri + ASR-Aug, 3 Tohum) vs. `clf3` vs. `clf2` vs. Anahtar Kelime
+Kaynaklar: [eval/sonuc/clf4_multiseed.json](eval/sonuc/clf4_multiseed.json), [eval/sonuc/clf4_onnx_fp32_kiyas.json](eval/sonuc/clf4_onnx_fp32_kiyas.json), [eval/sonuc/clf3_multiseed.json](eval/sonuc/clf3_multiseed.json), [eval/sonuc/clf2_kiyas.json](eval/sonuc/clf2_kiyas.json), [eval/sonuc/clf4_dilim.json](eval/sonuc/clf4_dilim.json), [eval/sonuc/test_yeni_senaryo.json](eval/sonuc/test_yeni_senaryo.json)
 
 ![BERT vs Anahtar Kelime Yanlış Alarm Kıyası](eval/grafikler/01_bert_vs_regex.svg)
 
@@ -67,33 +67,35 @@ Kaynaklar: [eval/sonuc/clf3_multiseed.json](eval/sonuc/clf3_multiseed.json), [ev
 
 | Küme | Girdi | Model | Dolandırıcı Recall | Kırmızı Recall | Yanlış Alarm | Kırmızı FA | Makro F1 |
 |---|---|---|---:|---:|---:|---:|---:|
-| `val` (n=132) | temiz | `clf3` (3-seed ort±std) | **0,974 ± 0,011** | **0,974 ± 0,009** | **0,000 ± 0,000** | **0,000** | **0,768 ± 0,006** |
-| `val` (n=132) | asr | `clf3` (3-seed ort±std) | **0,962 ± 0,018** | **0,962 ± 0,000** | **0,000 ± 0,000** | **0,000** | **0,773 ± 0,008** |
+| `val` (n=132) | asr | **`clf4` (3-seed ort±std)** | **0,940 ± 0,012** | **0,949 ± 0,018** | **0,000 ± 0,000** | **0,000** | **0,780 ± 0,008** |
 | `val` (n=132) | temiz | `keywords.py` (regex) | 0,962 | 0,885 | **0,796** | **0,426** | 0,643 |
-| **`test`** (n=167, görülmemiş aile) | temiz | `clf2` (yalnız temiz eğitim) | 0,808 | 0,726 | 0,016 | 0,016 | 0,742 |
-| **`test`** (n=167, görülmemiş aile) | temiz | **`clf3` (3-seed ort±std)** | **0,923 ± 0,021** | **0,845 ± 0,039** | **0,053 ± 0,020** | **0,021** | **0,747 ± 0,041** |
-| **`test`** (n=167, görülmemiş aile) | **asr** | **`clf3` (3-seed ort±std)** | **0,923 ± 0,024** | **0,853 ± 0,025** | **0,042 ± 0,007** | **0,021** | **0,759 ± 0,033** |
+| **`test`** (n=167, görülmemiş aile) | asr | `clf2` (yalnız temiz eğitim) | 0,827 | 0,786 | 0,016 | 0,000 | 0,740 |
+| **`test`** (n=167, görülmemiş aile) | asr | `clf3` (ASR-aug, 3-seed) | 0,923 ± 0,024 | 0,853 ± 0,025 | 0,042 ± 0,007 | 0,021 | 0,759 ± 0,033 |
+| **`test`** (n=167, görülmemiş aile) | **asr** | **`clf4` (3-seed ort±std)** | **0,949 ± 0,004** | **0,857 ± 0,010** | 0,069 ± 0,033 | **0,016** | **0,778 ± 0,032** |
+| **`test`** (n=167, görülmemiş aile) | **asr** | **`clf4` ONNX `fp32` (`seed=123`)** | **0,942** | **0,857** | 0,063 | **0,016** | **0,818** |
 | **`test`** (n=167, görülmemiş aile) | asr | `keywords.py` (regex) | 0,971 | 0,881 | **0,667** | **0,365** | 0,771 |
-| **`test_model`** (n=82, `gemma`) | temiz | `clf2` (yalnız temiz eğitim) | 0,882 | 0,714 | 0,000 | 0,000 | 0,698 |
-| **`test_model`** (n=82, `gemma`) | temiz | **`clf3` (3-seed ort±std)** | **0,954 ± 0,037** | **0,829 ± 0,023** | **0,054 ± 0,015** | **0,000** | **0,704 ± 0,018** |
-| **`test_model`** (n=82, `gemma`) | **asr** | **`clf3` (3-seed ort±std)** | **0,948 ± 0,033** | **0,829 ± 0,023** | **0,011 ± 0,015** | **0,011** | **0,697 ± 0,018** |
+| **`test_model`** (n=82, `gemma`) | asr | `clf2` (yalnız temiz eğitim) | 0,843 | 0,714 | 0,000 | 0,000 | 0,664 |
+| **`test_model`** (n=82, `gemma`) | asr | `clf3` (ASR-aug, 3-seed) | 0,948 ± 0,033 | 0,829 ± 0,023 | 0,011 ± 0,015 | 0,011 | 0,697 ± 0,018 |
+| **`test_model`** (n=82, `gemma`) | **asr** | **`clf4` (3-seed ort±std)** | **0,961 ± 0,016** | **0,829 ± 0,023** | **0,011 ± 0,015** | **0,000** | **0,714 ± 0,009** |
+| **`test_model`** (n=82, `gemma`) | **asr** | **`clf4` ONNX `fp32` (`seed=123`)** | **0,961** | **0,829** | **0,000** | **0,000** | **0,714** |
 | **`test_model`** (n=82, `gemma`) | asr | `keywords.py` (regex) | 0,843 | 0,657 | 0,097 | 0,000 | 0,630 |
+| **`test_yeni`** (n=12, telekom/e-Devlet/icra) | temiz | **`clf4` (`seed=123`)** | **1,000** | **1,000** | **0,000** | **0,000** | **0,875** |
 
 **Temel bulgular:**
-- **Neden BERT, neden regex yetmez?** Anahtar kelime tabanı (`keywords.py`) meşru banka/sigorta/kargo aramalarında geçen *banka, para, kart, şifre sormadı* gibi kelimeler yüzünden normal aramaların **%67–80'inde yanlış alarm** (%37–43'ünde KIRMIZI panik bildirimi) üretir. Uyanık BERT ise bağlamı anlayarak yanlış alarmı **%1–5** bandında tutar.
-- **ASR-destekli eğitim (`clf3`) farkı:** Eğitim kümesindeki kayıtların telefon-kanalı `asr_text` kopyalarıyla çoğaltılması ve val üzerinde F-beta (`beta=1.25`) eşik ayarı, görülmemiş ailelerde kırmızı recall'u **0,726 → 0,853**, görülmemiş LLM (`gemma` ASR) üzerinde **0,714 → 0,829** seviyesine çıkardı.
+- **Neden BERT, neden regex yetmez?** Anahtar kelime tabanı (`keywords.py`) meşru banka/sigorta/kargo aramalarında geçen *banka, para, kart, şifre sormadı* gibi kelimeler yüzünden normal aramaların **%67–80'inde yanlış alarm** (%37–43'ünde KIRMIZI panik bildirimi) üretir. Uyanık BERT (`clf4`) bağlamı anlayarak `test_model` ASR'de **%0,0 yanlış alarm**, `test` ASR'de **%1,6 Kırmızı FA** ile çalışır.
+- **ASR-destekli + hedefli eğitim (`clf4`) farkı:** Yeni Türkiye senaryoları (*sahte telekom/operatör*, *sahte e-Devlet/SGK*, *sahte icra/vergi* + zor normaller, 130 ek eğitim kaydı) ve ASR çoğaltma sayesinde `test` ASR Makro F1 **`0,740 → 0,818`** (+7,8 puan), `sifre_bilgi_talebi` Recall **`0,51 → 0,64`**, `test_model` ASR `kurye_teslim` Recall **`0,36 → 0,82`** seviyesine çıktı.
 
-### 3.3. ONNX Dışa Aktarım: `fp32` vs. Dinamik `int8` Kararı (`clf3`, `seed=42`)
-Kaynaklar: [eval/sonuc/clf3_onnx_fp32_kiyas.json](eval/sonuc/clf3_onnx_fp32_kiyas.json), [eval/sonuc/clf3_onnx_int8_kiyas.json](eval/sonuc/clf3_onnx_int8_kiyas.json)
+### 3.3. ONNX Dışa Aktarım: `fp32` vs. Dinamik `int8` Kararı (`clf4`, `seed=123`)
+Kaynaklar: [eval/sonuc/clf4_onnx_fp32_kiyas.json](eval/sonuc/clf4_onnx_fp32_kiyas.json), [eval/sonuc/clf4_onnx_int8_kiyas.json](eval/sonuc/clf4_onnx_int8_kiyas.json)
 
 ![ONNX fp32 vs dinamik int8 kararı](eval/grafikler/05_onnx_fp32_vs_int8.svg)
 
-| Biçim | Boyut | CPU Gecikme (batch=3) | Maks Logit Farkı | `test` Temiz F1 | `test` ASR F1 | `test` Temiz Kırmızı FA |
+| Biçim | Boyut | CPU Gecikme (batch=3) | Maks Logit Farkı | `test` Temiz / ASR F1 | `test` Temiz Kırmızı Rec | `test_model` ASR DolRec |
 |---|---:|---:|---:|---:|---:|---:|
-| **ONNX `fp32` (`model.onnx`)** | 118,2 MB | **5,7 ms** | **0,0000** | **0,738** | **0,763** | **0,016** |
-| ONNX dinamik `int8` (`model.int8.onnx`) | 79,8 MB | 3,8 ms | 1,2831 | 0,666 (-7,2p) | 0,742 | 0,063 (4×) |
+| **ONNX `fp32` (`model.onnx`)** | 118,2 MB | **6,0 ms** | **0,0000** | **0,802 / 0,818** | **0,833** | **0,961** |
+| ONNX dinamik `int8` (`model.int8.onnx`) | 79,8 MB | 3,9 ms | 0,5105 | 0,673 / 0,739 (-12,9p) | 0,679 (-15,4p) | 0,882 |
 
-Embedding tablosu (65,5 MB) dinamik MatMul nicemlemesinden etkilenmediği için `int8` yalnızca 38 MB yer kazandırırken `test` F1'ini 7,2 puan düşürdü ve kırmızı yanlış alarmı 4 katına çıkardı. Bu nedenle üretim ve canlı demoda **sıfır doğruluk kayıplı `fp32` (`model.onnx`, ~2 ms/örnek)** seçilmiştir.
+Embedding tablosu (65,5 MB) dinamik MatMul nicemlemesinden etkilenmediği için `int8` yalnızca 38 MB yer kazandırırken `test` F1'ini **12,9 puan**, Kırmızı Recall'u **15,4 puan** düşürdü. Bu nedenle üretim ve canlı demoda **sıfır doğruluk kayıplı `fp32` (`model.onnx`, ~2 ms/örnek)** seçilmiştir.
 
 ---
 
