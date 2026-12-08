@@ -75,6 +75,7 @@ Cevap yerelde işlenir, ses kaydedilmez, internete gitmez.
 16. **3 Katmanlı Koruma mimarisi** Android'e ve belgelere eklendi: (1) görüşme içi 4 dk hatırlatma / 6 dk yakına sessiz bilgi (`OngoingCallGuardReceiver`), (2) ana ekranda tek tuş *"Biri Aradı / Şüphelendim"* sesli danışmanı, (3) çağrı sonrası 45 sn (30/45/60 seçilebilir) eşik + *"Tanıdığımdı, Bir Daha Sorma"* yerel güvenli hash beyaz listesi (`CallPolicy.kt` + `CallPolicyTest.kt`).
 17. **`clf4` (hedefli telekom/e-Devlet/icra/şifre/kurye verisi + ASR-aug, 3-seed)** eğitildi (`seed=123` val'de seçildi): `test` ASR ONNX `fp32` F1 **0,818** (DolRec **0,942**, KirmRec **0,857**, `sifre` R **0,64**), `test_model` ASR DolRec **0,961**, FA **0,000**, `kurye` R **0,82**; yeni telekom/e-Devlet/icra holdout'ta **1,00 / 1,00 / FA 0,00 / F1 0,875**.
 18. 5 Türkçe SVG yayın grafiği (`eval/grafikler/01..05_*.svg`), [docs/BASVURU_TASLAGI.md](docs/BASVURU_TASLAGI.md) ve [docs/SUNUM_VE_VIDEO_SENARYOSU.md](docs/SUNUM_VE_VIDEO_SENARYOSU.md) üretilip `README.md` vitrinine gömüldü; Android `assets/` ve `demo/` `clf4` ONNX `fp32`'ye geçirildi.
+19. GitHub sunum/kurulum paketi tamamlandı: `demo/engine.py` ONNX modunda PyTorch/transformers olmadan saf `wordpiece_ref.py` ile çalışır hale getirildi (`requirements-demo.txt`), `clf4-onnx-fp32.zip` GitHub Release `v1.0-clf4` olarak yayımlandı, tek komutlu `setup_demo.py` eklendi, `docs/gorseller/` (`canli_demo.png`, `mobil_ekranlar.svg`) ile tam `README.md` güncellendi.
 
 ## 6. Veri
 

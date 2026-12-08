@@ -1,155 +1,237 @@
 # Uyanık — Cihaz Üzerinde Çalışan Türkçe Telefon Dolandırıcılığı Koruma Asistanı
 
-> Yaşlı kullanıcıları telefon dolandırıcılığına karşı koruyan, **internetsiz, ses kaydetmeyen ve tamamen cihaz üzerinde çalışan** Türkçe yapay zekâ sistemi.
-> *Turkcell "Yarının Teknoloji Liderleri" 2026–2027 projesi.*
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-0F4C81.svg)](#hızlı-başlangıç-3-komutta-çalıştır)
+[![Android 10+](https://img.shields.io/badge/Android-10%2B%20Compose-1B5E20.svg)](#android-uygulaması-kurulumu)
+[![On-Device Offline](https://img.shields.io/badge/Çalışma-100%25%20Çevrimdışı%20%7C%200%20KB%20Ağ-16A34A.svg)](#3-katmanlı-koruma-mimarisi)
+[![Model Release](https://img.shields.io/badge/Model-clf4%20ONNX%20fp32%20(v1.0--clf4)-2563EB.svg)](https://github.com/furkancmc/turkcell_hackathon/releases/tag/v1.0-clf4)
+
+> **65+ yaş kullanıcıları telefon dolandırıcılığına karşı koruyan, çağrı dinlemeden, ses kaydetmeden ve internetsiz çalışan 3 katmanlı Türkçe yapay zekâ asistanı.**
+> *Turkcell "Yarının Teknoloji Liderleri" 2026–2027 projesi — Tema: Yapay Zekâ, Veri Bilimi ve Akıllı Sistemler.*
 
 ---
 
-## 1. Problem ve Yaklaşım
+## Hızlı Başlangıç (3 Komutta Çalıştır)
 
-Türkiye'de polis, savcı, banka güvenlik birimi veya akraba kılığında yapılan telefon dolandırıcılıkları özellikle 65+ yaş grubunu hedef alıyor. Android 10+ işletim sistemi gizlilik ve güvenlik gerekçesiyle canlı telefon görüşmesi sesine erişimi engellediğinden, çağrı dinlemeye çalışan yaklaşımlar hem teknik hem yasal/KVKK açısından sürdürülebilir değildir.
+Repoyu indiren herhangi biri **PyTorch, GPU veya API anahtarı gerektirmeden** (~15 sn paket kurulumu + tek komut model indirme) gerçek `seda-v0.2` Türkçe ASR + eğitilmiş `clf4` ONNX `fp32` modelini **%100 çevrimdışı** çalıştırabilir:
 
-**Uyanık'ın 3 katmanlı koruma yaklaşımı (çağrı dinlemeden, %100 yasal ve internetsiz):**
-1. **Katman 1 — Görüşme içi "hatta tutma" koruması:** Rehber dışı bir görüşme **4 dakikayı** geçerse (dolandırıcının telefonu kapatmadan kullanıcıyı ATM/bankaya yönlendirdiği senaryo) sesi dinlemeden sakin bir hatırlatma bildirimi çıkar; **6 dakikayı** geçerse güvenilir yakına sessiz bilgi tetiklenir.
-2. **Katman 2 — Tek tuş "Biri Aradı / Şüphelendim" sesli danışmanı:** Ana ekrandaki tek büyük tuşla kullanıcı şüphelendiği herhangi bir aramayı 10 saniyede anlatır; cihaz içi yapay zekâ 2 saniyede dolandırıcılık sinyallerini çıkarır.
-3. **Katman 3 — Akıllı çağrı sonrası kontrol (yalnız nadir ve uzun bilinmeyen aramalarda):** Her aramada değil — yalnızca gelen, rehberde olmayan, daha önce *"Tanıdığımdı, bir daha sorma"* diye işaretlenmemiş ve **≥45 saniye** (30/45/60 sn ayarlanabilir) süren görüşmeler bittiğinde açılır.
+### Windows (PowerShell)
+```powershell
+git clone https://github.com/furkancmc/turkcell_hackathon.git
+cd turkcell_hackathon
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements-demo.txt
+python setup_demo.py
+python -m demo.app --open
+```
 
-Kullanıcının sesli cevabı **yalnızca RAM'de, internetsiz** işlenir; ses diske kaydedilmez ve hiçbir sunucuya gönderilmez.
+### Linux / macOS
+```bash
+git clone https://github.com/furkancmc/turkcell_hackathon.git
+cd turkcell_hackathon
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-demo.txt
+python setup_demo.py
+python -m demo.app --open
+```
+
+- `python setup_demo.py` iki modeli otomatik indirir:
+  1. `models/seda-v0.2/` (sherpa-onnx Türkçe akışlı ASR)
+  2. `outputs/clf4/onnx/` (GitHub Release [`v1.0-clf4`](https://github.com/furkancmc/turkcell_hackathon/releases/tag/v1.0-clf4) üzerinden `model.onnx`, `esikler.json`, `tokenizer/vocab.txt`)
+- `python -m demo.app --open` tarayıcıda **http://127.0.0.1:8765** adresinde %100 çevrimdışı canlı demoyu açar: mikrofondan Türkçe konuşabilir, `.wav` yükleyebilir veya hazır senaryolarda **BERT vs. Regex** farkını ve sol taraftaki **65+ yaş Android telefon önizlemesini** canlı deneyebilirsiniz.
+
+### Canlı Masaüstü Demo Arayüzü (Gerçek Ekran Görüntüsü)
+
+![Uyanık Canlı Masaüstü Demo Arayüzü](docs/gorseller/canli_demo.png)
 
 ---
 
-## 2. Sistem Mimarisi
+## 1. Problem ve 3 Katmanlı Koruma Mimarisi
+
+Türkiye'de polis, savcı, banka güvenlik birimi, telekom operatörü ve e-Devlet/SGK kılığındaki telefon dolandırıcılıkları özellikle 65+ yaş bireyleri hedef alır. Android 10+ işletim sistemi canlı telefon görüşmesi sesini 3. parti uygulamalara kapatır; erişilebilirlik hileleri ise hem KVKK/gizlilik hem Google Play politikaları açısından sürdürülemezdir.
+
+**Uyanık çağrıyı dinlemeden, kullanıcıyı her aramada rahatsız etmeden 3 katmanlı koruma sağlar:**
+
+| Katman | Ne Zaman Devreye Girer? | Ne Yapar? | Çözdüğü Gerçek Hayat Sorunu |
+|---|---|---|---|
+| **1. Görüşme İçi "Hatta Tutma" Koruması** | Rehber dışı gelen arama **4 dk**'yı geçerse (sesi dinlemeden) | Sakin hatırlatma bildirimi (*"Polis/savcı/banka asla para veya şifre istemez"*); **6 dk**'da yakına sessiz bilgi | Dolandırıcının hattı kapatmadan yaşlıyı ATM/bankaya yürütmesi |
+| **2. Tek Tuş "Biri Aradı / Şüphelendim" Danışmanı** | Kullanıcı ana ekrandaki büyük tuşa istediği an basar | 10 sn sesli anlatım → ~2 ms sınıflandırma → Yeşil/Sarı/Kırmızı + tek tuşla yakını arama | Zorlama olmadan şüphe anında güvenilir sesli yardımcı |
+| **3. Akıllı Çağrı Sonrası Kontrol** | Yalnızca **gelen + rehber dışı + güvenli listeye eklenmemiş + ≥45 sn** (30/45/60 sn ayarlanabilir) çağrı bitince | Sesli soru sorar; *"Tanıdığımdı, Bir Daha Sorma"* butonu numarayı tuzlu hash ile yerel beyaz listeye ekler | Kısa/tanıdık aramalarda hiç çıkmadan nadir uzun yabancı aramaları yakalama |
+
+### 65+ Yaş Dostu Android Ekran Akışı (Jetpack Compose • WCAG AAA)
+
+![Uyanık 65+ Yaş Dostu Android Jetpack Compose Ekran Akışı](docs/gorseller/mobil_ekranlar.svg)
+
+### Cihaz İçi Yapay Zekâ ve Karar Hattı
 
 ```text
 3 Katmanlı Tetik:
-  (1) 4+ dk yabancı görüşme içi hatırlatma (6 dk yakına bilgi)
-  (2) Tek tuş "Biri Aradı / Şüphelendim" sesli danışman
+  (1) 4+ dk yabancı görüşme içi hatırlatma (6 dk yakına sessiz bilgi)
+  (2) Tek tuş "Biri Aradı / Şüphelendim" sesli danışmanı
   (3) 45+ sn rehber dışı + güvenli listede olmayan çağrı sonrası soru
         └─▶ Android TTS soruyu sesli okur ("Tanıdığımdı, bir daha sorma" seçeneğiyle)
-              └─▶ Mikrofon (yalnızca RAM, kayıt yok)
+              └─▶ Mikrofon (yalnızca RAM, diske ses kaydedilmez)
                     └─▶ Akışlı Türkçe ASR: seda-v0.2 (sherpa-onnx, int8 CPU)
-                          └─▶ Çok etiketli sinyal sınıflandırıcı: turkish-small-bert-uncased (ONNX fp32, MAX_LEN=192)
+                          └─▶ Çok etiketli sınıflandırıcı: turkish-small-bert-uncased (clf4 ONNX fp32, MAX_LEN=192)
                                 └─▶ İki kademeli karar motoru (Decision.kt ≡ classifier/common.py)
                                       ├─ YEŞİL   : Sinyal yok → sakin onay
                                       ├─ SARI    : ≥1 sinyal  → yalnız kullanıcıya hatırlatma
                                       └─ KIRMIZI : ≥2 güçlü sinyal VEYA (1 güçlü + gizlilik_telkini)
-                                                    → tam ekran acil uyarı + "Yakınımı Hemen Ara" + yakın bildirimi
+                                                    → tam ekran acil uyarı + "HEMEN ARA: <YAKIN>" + yakın bildirimi
 ```
 
-### 6 Sinyal Etiketi
+**6 Sinyal Etiketi:**
 - **Güçlü sinyaller:** `resmi_kimlik_iddiasi`, `para_altin_talebi`, `tehdit_aciliyet`, `sifre_bilgi_talebi`
 - **Destekleyici sinyaller:** `gizlilik_telkini`, `kurye_teslim`
 
+**Gizlilik (Privacy-by-Design):** Android manifestinde `INTERNET`, `READ_CALL_LOG` ve `ACCESSIBILITY_SERVICE` izinleri **bilerek yoktur**. Ses yalnızca bellekte işlenir; numaralar yalnızca cihaz içi rastgele tuz + SHA-256 (16 hane) özet olarak tutulur.
+
 ---
 
-## 3. Değerlendirme Sonuçları
+## 2. Adım Adım Geliştirme Süreci (Baştan Sona Neler Yaptık?)
 
-Tüm değerlendirmeler **sızıntısız sabit bölmeler** üzerinde yapılmıştır (`data/splits_asr/`):
-- **Veri:** 1099 sentetik kayıt (453 normal, 646 dolandırıcı; `deepseek-v4.1-flash`, `gemma-4-31b`, `qwen3.8-flash-next`; 12 senaryo, 14 şehir ağzı, 60–85 yaş profili, kaçamak/"yarım ağız" cevap parametresi).
-- **Genelleme bölmeleri:** `train` (718) / `val` (132) / **`test` (167 — eğitimde hiç görülmemiş `sahte_yatirim` ve `sigorta` aileleri)** / **`test_model` (82 — eğitimde hiç görülmemiş `gemma-4-31b` üslubu)**.
+| Aşama | Yapılan İş | Çıktı / Kanıt |
+|---|---|---|
+| **Adım 1 — Türkçe ASR & Normalizasyon** | `sherpa-onnx` ile akışlı `seda-v0.2` kurulumu, Türkçe küçük harf/noktalama normalizasyonu ve `jiwer` WER ölçüm hattı | [asr/](asr/) |
+| **Adım 2 — Taksonomi & Çok Modelli Sentetik Veri** | 12 ana senaryo (6 dolandırıcılık + 6 zor normal), 14 şehir ağzı, 60–85 yaş, 5 duygu tonu ve kaçamak (*yarım ağız*) parametresiyle 3 LLM'den (`deepseek`, `gemma`, `qwen`) **1099 temiz kayıt** + sızıntısız aile/model holdout bölmesi | [data/](data/), [data/taxonomy.json](data/taxonomy.json) |
+| **Adım 3 — Telefon Kanalı + ASR Pipeline** | 1099 kaydın tamamı TTS (`edge-tts` + `evren-voxcpm2`, tepe normalize) → telefon bant/gürültü kanalı → `seda-v0.2` ASR'dan **0 hatayla** geçirildi (**4,58 saat**, ort. WER **%9,71**) | [scripts/](scripts/), [eval/sonuc/ses_ozet.json](eval/sonuc/ses_ozet.json) |
+| **Adım 4 — Sınıflandırıcı Evrimi (`clf1 → clf4`)** | İlk denemedeki `F1=0` çöküşü (sabit 0,5 eşik + `MAX_LEN=128` + az adım) çözülerek `clf2` eğitildi (`MAX_LEN=192`, `pos_weight`). Ardından ASR-destekli + F-beta 3-tohumlu `clf3`, son olarak *sahte telekom/operatör, sahte e-Devlet/SGK, sahte icra/vergi* + hedefli şifre/kurye verisiyle **`clf4`** eğitildi | [classifier/](classifier/), [eval/multiseed.py](eval/multiseed.py), [eval/train_clf4.py](eval/train_clf4.py) |
+| **Adım 5 — ONNX `fp32` vs. `int8` Kararı** | `clf4` ONNX'e aktarıldı; gerçek test kümelerinde dinamik `int8`'in F1'i **12,9 puan düşürdüğü** ölçülünce sıfır kayıplı **`fp32` (`model.onnx`, ~2 ms/örnek)** seçildi | [classifier/export_onnx.py](classifier/export_onnx.py), [eval/sonuc/clf4_onnx_fp32_kiyas.json](eval/sonuc/clf4_onnx_fp32_kiyas.json) |
+| **Adım 6 — 65+ Yaş Android Compose UI + 3 Katman** | WCAG AAA renk sistemi (`UyanikTheme`), güvenilir yakın (`TrustedContactStore`), görüşme içi 4 dk/6 dk uyarısı (`OngoingCallGuardReceiver`), güvenli hash beyaz listesi (`CallPolicy` + 6 JUnit testi) ve sesli soru/uyarı ekranları | [android/](android/), [android/README.md](android/README.md) |
+| **Adım 7 — Çevrimdışı Canlı Demo & Yayın Paketi** | PyTorch gerektirmeyen saf WordPiece + ONNX yerel web demosu (`demo/`), tek komutlu `setup_demo.py`, GitHub Release `v1.0-clf4`, 5 SVG grafik ve Turkcell başvuru/sunum dosyaları | [demo/](demo/), [setup_demo.py](setup_demo.py), [docs/](docs/) |
 
-### 3.1. Sentetik Ses & Telefon Kanalı ASR Özeti (`seda-v0.2`, 1099 kayıt)
+---
+
+## 3. Bilimsel Değerlendirme Sonuçları, Grafikler ve Tablolar
+
+Tüm değerlendirmeler **sızıntısız sabit bölmeler** üzerinde yapılmıştır:
+- `train` (718, `clf4`'te +130 hedefli yeni kayıt = 848 + ASR kopyaları = 1464 eğitim satırı) / `val` (132)
+- **`test` (167):** Eğitimde **hiç görülmemiş** senaryo aileleri (`sahte_yatirim` ve karşıt normal `sigorta`)
+- **`test_model` (82):** Eğitimde **hiç görülmemiş** üretici LLM üslubu (`gemma-4-31b`)
+- **`test_yeni` (12):** Yeni eklenen *telekom / e-Devlet-SGK / icra-vergi* aileleri holdout kümesi
+
+### 3.1. Sentetik Ses & Telefon Kanalı ASR Özeti (`seda-v0.2`, 1099 Kayıt)
 Kaynak: [eval/sonuc/ses_ozet.json](eval/sonuc/ses_ozet.json)
-- **Toplam ses:** 1099 / 1099 kayıt, **0 hata**, **4,58 saat** (medyan 11,7 sn, maks 60,4 sn; 109 kayıt ≥ 30 sn).
-- **Genel WER:** ortalama **%9,71**, medyan **%7,14** (`edge-tts`: %9,41 [n=537], `evren-voxcpm2`: %10,00 [n=562]).
-- **Uzunluk dilimine göre WER:** `0–10sn` %11,97 → `10–20sn` %9,01 → `20–30sn` %6,87 → `30sn+` **%6,66**.
 
 ![Sentetik Ses ve ASR WER Analizi](eval/grafikler/04_ses_wer_analizi.svg)
 
-### 3.2. Sınıflandırıcı: `clf4` (Hedefli Veri + ASR-Aug, 3 Tohum) vs. `clf3` vs. `clf2` vs. Anahtar Kelime
-Kaynaklar: [eval/sonuc/clf4_multiseed.json](eval/sonuc/clf4_multiseed.json), [eval/sonuc/clf4_onnx_fp32_kiyas.json](eval/sonuc/clf4_onnx_fp32_kiyas.json), [eval/sonuc/clf3_multiseed.json](eval/sonuc/clf3_multiseed.json), [eval/sonuc/clf2_kiyas.json](eval/sonuc/clf2_kiyas.json), [eval/sonuc/clf4_dilim.json](eval/sonuc/clf4_dilim.json), [eval/sonuc/test_yeni_senaryo.json](eval/sonuc/test_yeni_senaryo.json)
+| Metrik | Değer |
+|---|---:|
+| Toplam Kayıt / Hata Oranı | **1099 / 0 (%0,0 hata)** |
+| Toplam Ses Süresi | **4,58 saat** (medyan 11,7 sn, maks 60,4 sn; ≥30 sn: 109 kayıt) |
+| Genel WER (Ortalama / Medyan) | **%9,71 / %7,14** |
+| TTS Kaynak WER | `edge-tts`: **%9,41** (n=537) · `evren-voxcpm2`: **%10,00** (n=562) |
+| Süreye Göre WER | `0–10sn`: %11,97 → `10–20sn`: %9,01 → `20–30sn`: %6,87 → `30sn+`: **%6,66** |
+
+### 3.2. Neden Yapay Zekâ? — BERT vs. Anahtar Kelime (`keywords.py`) ve Model Evrimi
+Kaynaklar: [eval/sonuc/clf4_multiseed.json](eval/sonuc/clf4_multiseed.json), [eval/sonuc/clf4_onnx_fp32_kiyas.json](eval/sonuc/clf4_onnx_fp32_kiyas.json), [eval/sonuc/clf3_multiseed.json](eval/sonuc/clf3_multiseed.json), [eval/sonuc/clf2_kiyas.json](eval/sonuc/clf2_kiyas.json), [eval/sonuc/test_yeni_senaryo.json](eval/sonuc/test_yeni_senaryo.json)
 
 ![BERT vs Anahtar Kelime Yanlış Alarm Kıyası](eval/grafikler/01_bert_vs_regex.svg)
 
-![Sınıflandırıcı Gelişimi (Temiz ve ASR)](eval/grafikler/02_model_gelisimi.svg)
-
-![6 Sinyal ve Yarım Ağız Dilim Analizi](eval/grafikler/03_sinyal_ve_yarim_agiz.svg)
+![Sınıflandırıcı Gelişimi (Gürültülü ASR Metinlerinde)](eval/grafikler/02_model_gelisimi.svg)
 
 | Küme | Girdi | Model | Dolandırıcı Recall | Kırmızı Recall | Yanlış Alarm | Kırmızı FA | Makro F1 |
 |---|---|---|---:|---:|---:|---:|---:|
 | `val` (n=132) | asr | **`clf4` (3-seed ort±std)** | **0,940 ± 0,012** | **0,949 ± 0,018** | **0,000 ± 0,000** | **0,000** | **0,780 ± 0,008** |
 | `val` (n=132) | temiz | `keywords.py` (regex) | 0,962 | 0,885 | **0,796** | **0,426** | 0,643 |
-| **`test`** (n=167, görülmemiş aile) | asr | `clf2` (yalnız temiz eğitim) | 0,827 | 0,786 | 0,016 | 0,000 | 0,740 |
+| **`test`** (n=167, görülmemiş aile) | asr | `clf2` (yalnız temiz) | 0,827 | 0,786 | 0,016 | 0,000 | 0,740 |
 | **`test`** (n=167, görülmemiş aile) | asr | `clf3` (ASR-aug, 3-seed) | 0,923 ± 0,024 | 0,853 ± 0,025 | 0,042 ± 0,007 | 0,021 | 0,759 ± 0,033 |
 | **`test`** (n=167, görülmemiş aile) | **asr** | **`clf4` (3-seed ort±std)** | **0,949 ± 0,004** | **0,857 ± 0,010** | 0,069 ± 0,033 | **0,016** | **0,778 ± 0,032** |
 | **`test`** (n=167, görülmemiş aile) | **asr** | **`clf4` ONNX `fp32` (`seed=123`)** | **0,942** | **0,857** | 0,063 | **0,016** | **0,818** |
 | **`test`** (n=167, görülmemiş aile) | asr | `keywords.py` (regex) | 0,971 | 0,881 | **0,667** | **0,365** | 0,771 |
-| **`test_model`** (n=82, `gemma`) | asr | `clf2` (yalnız temiz eğitim) | 0,843 | 0,714 | 0,000 | 0,000 | 0,664 |
+| **`test_model`** (n=82, `gemma`) | asr | `clf2` (yalnız temiz) | 0,843 | 0,714 | 0,000 | 0,000 | 0,664 |
 | **`test_model`** (n=82, `gemma`) | asr | `clf3` (ASR-aug, 3-seed) | 0,948 ± 0,033 | 0,829 ± 0,023 | 0,011 ± 0,015 | 0,011 | 0,697 ± 0,018 |
 | **`test_model`** (n=82, `gemma`) | **asr** | **`clf4` (3-seed ort±std)** | **0,961 ± 0,016** | **0,829 ± 0,023** | **0,011 ± 0,015** | **0,000** | **0,714 ± 0,009** |
 | **`test_model`** (n=82, `gemma`) | **asr** | **`clf4` ONNX `fp32` (`seed=123`)** | **0,961** | **0,829** | **0,000** | **0,000** | **0,714** |
 | **`test_model`** (n=82, `gemma`) | asr | `keywords.py` (regex) | 0,843 | 0,657 | 0,097 | 0,000 | 0,630 |
 | **`test_yeni`** (n=12, telekom/e-Devlet/icra) | temiz | **`clf4` (`seed=123`)** | **1,000** | **1,000** | **0,000** | **0,000** | **0,875** |
+| **`test_yeni`** (n=12, telekom/e-Devlet/icra) | temiz | `keywords.py` (regex) | 1,000 | 1,000 | **1,000** | 0,600 | 0,753 |
 
-**Temel bulgular:**
-- **Neden BERT, neden regex yetmez?** Anahtar kelime tabanı (`keywords.py`) meşru banka/sigorta/kargo aramalarında geçen *banka, para, kart, şifre sormadı* gibi kelimeler yüzünden normal aramaların **%67–80'inde yanlış alarm** (%37–43'ünde KIRMIZI panik bildirimi) üretir. Uyanık BERT (`clf4`) bağlamı anlayarak `test_model` ASR'de **%0,0 yanlış alarm**, `test` ASR'de **%1,6 Kırmızı FA** ile çalışır.
-- **ASR-destekli + hedefli eğitim (`clf4`) farkı:** Yeni Türkiye senaryoları (*sahte telekom/operatör*, *sahte e-Devlet/SGK*, *sahte icra/vergi* + zor normaller, 130 ek eğitim kaydı) ve ASR çoğaltma sayesinde `test` ASR Makro F1 **`0,740 → 0,818`** (+7,8 puan), `sifre_bilgi_talebi` Recall **`0,51 → 0,64`**, `test_model` ASR `kurye_teslim` Recall **`0,36 → 0,82`** seviyesine çıktı.
+### 3.3. 6 Sinyal Bazında Başarım ve Kaçamak ("Yarım Ağız") Cevap Analizi
+Kaynak: [eval/sonuc/clf4_dilim.json](eval/sonuc/clf4_dilim.json)
 
-### 3.3. ONNX Dışa Aktarım: `fp32` vs. Dinamik `int8` Kararı (`clf4`, `seed=123`)
+![6 Sinyal ve Yarım Ağız Dilim Analizi](eval/grafikler/03_sinyal_ve_yarim_agiz.svg)
+
+| Küme (ASR) | Alt Dilim | n (Dolandırıcı) | BERT DolRec | BERT KirmRec | BERT Yanlış Alarm | BERT F1 | Regex FA / F1 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `test` | **Açık cevap** | 125 (80) | **0,975** | **0,921** | **0,044** | **0,845** | 0,689 / 0,815 |
+| `test` | **Yarım ağız (kaçamak)** | 42 (24) | **0,833** | **0,667** | **0,111** | **0,714** | 0,611 / 0,624 |
+| `test_model` | **Açık cevap** | 60 (40) | **0,975** | **0,893** | **0,000** | **0,759** | 0,150 / 0,681 |
+| `test_model` | **Yarım ağız (kaçamak)** | 22 (11) | **0,909** | **0,571** | **0,000** | **0,565** | 0,000 / 0,377 |
+
+### 3.4. ONNX Optimizasyon Kararı: `fp32` vs. Dinamik `int8` (`clf4`, `seed=123`)
 Kaynaklar: [eval/sonuc/clf4_onnx_fp32_kiyas.json](eval/sonuc/clf4_onnx_fp32_kiyas.json), [eval/sonuc/clf4_onnx_int8_kiyas.json](eval/sonuc/clf4_onnx_int8_kiyas.json)
 
 ![ONNX fp32 vs dinamik int8 kararı](eval/grafikler/05_onnx_fp32_vs_int8.svg)
 
-| Biçim | Boyut | CPU Gecikme (batch=3) | Maks Logit Farkı | `test` Temiz / ASR F1 | `test` Temiz Kırmızı Rec | `test_model` ASR DolRec |
+| Biçim | Boyut | CPU Hızı (batch=3) | Maks Logit Farkı | `test` Temiz / ASR F1 | `test` Temiz KirmRec | `test_model` ASR DolRec |
 |---|---:|---:|---:|---:|---:|---:|
 | **ONNX `fp32` (`model.onnx`)** | 118,2 MB | **6,0 ms** | **0,0000** | **0,802 / 0,818** | **0,833** | **0,961** |
 | ONNX dinamik `int8` (`model.int8.onnx`) | 79,8 MB | 3,9 ms | 0,5105 | 0,673 / 0,739 (-12,9p) | 0,679 (-15,4p) | 0,882 |
 
-Embedding tablosu (65,5 MB) dinamik MatMul nicemlemesinden etkilenmediği için `int8` yalnızca 38 MB yer kazandırırken `test` F1'ini **12,9 puan**, Kırmızı Recall'u **15,4 puan** düşürdü. Bu nedenle üretim ve canlı demoda **sıfır doğruluk kayıplı `fp32` (`model.onnx`, ~2 ms/örnek)** seçilmiştir.
+Embedding tablosu (65,5 MB) dinamik MatMul nicemlemesinden etkilenmediği için `int8` yalnızca 38 MB yer kazandırırken `test` F1'ini **12,9 puan**, Kırmızı Recall'u **15,4 puan** düşürdü. Bu yüzden üretimde **sıfır doğruluk kayıplı `fp32` (`model.onnx`, ~2 ms/örnek)** seçilmiştir.
 
 ---
 
-## 4. Hızlı Başlangıç ve Canlı Masaüstü Demo
+## 4. Android Uygulaması Kurulumu
 
 ```bash
-python -m venv .venv
-.venv\Scripts\activate            # Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
-copy .env.example .env            # yalnızca veri üretimi için gerekir; demo tamamen çevrimdışıdır
+# 1) Modelleri ve Android assets + sherpa-onnx statik AAR paketini tek komutla hazırla:
+python setup_demo.py --android
+
+# 2) Android Studio (JDK 17) ile android/ klasörünü açın, Sync & Run yapın.
 ```
 
-### Çevrimdışı Canlı Masaüstü Demo (Mikrofon / WAV → `seda-v0.2` → `clf3` ONNX)
-```bash
-python -m demo.app --open
-```
-- Tarayıcıda açılan arayüz **%100 çevrimdışıdır** (harici CDN/ağ yok); mikrofonla konuşabilir, WAV yükleyebilir veya hazır senaryolarda BERT ile `keywords.py` farkını ve 65+ yaş Android telefon önizlemesini canlı görebilirsiniz.
+Ayrıntılı teknik notlar ve izin mimarisi: [android/README.md](android/README.md)
 
-### Testler ve Yeniden Üretim
+---
+
+## 5. Geliştirici ve Yeniden Üretim Komutları
+
+Tam eğitim/veri üretimi ortamı için `pip install -r requirements.txt` kullanılır (`demo` için yalnız `requirements-demo.txt` yeterlidir):
+
 ```bash
+# Birim ve entegrasyon testleri (20 test)
 python -m pytest -q demo/test_demo.py scripts/test_scripts.py data classifier/test_classifier.py
-python -m eval.benchmark --model outputs/clf3/final --tag clf3 --ses-ozeti
-python -m classifier.export_onnx --model outputs/clf3/final --out outputs/clf3/onnx
-python android/fetch_assets.py --clf-dir outputs/clf3/onnx
+
+# Kurulum kontrolü
+python setup_demo.py --check
+
+# Sınıflandırıcı eğitimi (3 tohumlu ASR-destekli) ve ONNX export
+python -m eval.multiseed --train data/splits_asr/train_v4.jsonl --val data/splits_asr/val.jsonl --tag clf4
+python -m classifier.export_onnx --model outputs/clf4/final --out outputs/clf4/onnx
+
+# Kıyas tablosu, yarım ağız dilim analizi ve 5 SVG grafiğin yeniden üretimi
+python -m eval.benchmark --onnx outputs/clf4/onnx/model.onnx --tok outputs/clf4/onnx/tokenizer --tag clf4_onnx_fp32 --ses-ozeti
+python -m eval.error_analysis --onnx outputs/clf4/onnx/model.onnx --tok outputs/clf4/onnx/tokenizer --out eval/sonuc/clf4_dilim.json
+python -m eval.plot_results --tag clf4
 ```
 
 ---
 
-## 5. Dizin Yapısı
+## 6. Depo ve Dokümantasyon Haritası
 
-| Dizin | İçerik |
+| Yol | İçerik |
 |---|---|
-| `demo/` | Çevrimdışı canlı masaüstü demo (`app.py`, `engine.py`, `index.html`, `test_demo.py`) |
-| `android/` | 65+ yaş dostu Kotlin + Jetpack Compose uygulaması (`UyanikTheme`, `TrustedContactStore`, `CallScreeningService`, `seda-v0.2`, ONNX Runtime Mobile) |
-| `classifier/` | `train.py` (ASR-destekli + F-beta), `predict.py`, `evaluate.py`, `export_onnx.py`, `keywords.py`, `common.py`, `wordpiece_ref.py` |
-| `asr/` | `seda-v0.2` indirme, Türkçe normalizasyon ve `jiwer` WER ölçümü |
-| `data/` | `taxonomy.json` (12 senaryo), `generate.py`, `validate.py`, `split.py` |
-| `scripts/` | Sentetik ses pipeline'ı: TTS → telefon kanalı → `seda-v0.2` ASR (`README_pipeline.md`) |
-| `eval/` | `benchmark.py`, `multiseed.py` ve `eval/sonuc/*.json` deney çıktıları |
-| `teacher/` | LLM karşılaştırma ve LoRA eğitim betikleri |
+| [setup_demo.py](setup_demo.py) | Tek komutla `seda-v0.2` + `clf4` ONNX `fp32` (+ `--android`) indirici |
+| [demo/](demo/) | %100 çevrimdışı canlı masaüstü demo (`app.py`, `engine.py`, `index.html`, `test_demo.py`) |
+| [android/](android/) | 65+ yaş dostu Kotlin + Jetpack Compose uygulaması (`UyanikTheme`, `OngoingCallGuardReceiver`, `CallPolicy`, `CallPolicyTest`) |
+| [classifier/](classifier/) | `train.py`, `predict.py`, `evaluate.py`, `export_onnx.py`, `keywords.py`, `common.py`, `wordpiece_ref.py` |
+| [asr/](asr/) | `seda-v0.2` indirme, Türkçe normalizasyon ve `jiwer` WER değerlendirme |
+| [data/](data/) | `taxonomy.json`, `generate.py`, `generate_targeted.py`, `validate.py`, `split.py` |
+| [scripts/](scripts/) | Sentetik ses pipeline'ı: TTS → telefon kanalı → `seda-v0.2` ([README_pipeline.md](README_pipeline.md)) |
+| [eval/](eval/) | `benchmark.py`, `multiseed.py`, `train_clf4.py`, `error_analysis.py`, `plot_results.py`, `eval/sonuc/*.json`, `eval/grafikler/*.svg` |
+| [docs/BASVURU_TASLAGI.md](docs/BASVURU_TASLAGI.md) | Turkcell YTL 5 değerlendirme kriterine göre başvuru raporu, iş modeli ve en sert 10 jüri sorusu |
+| [docs/SUNUM_VE_VIDEO_SENARYOSU.md](docs/SUNUM_VE_VIDEO_SENARYOSU.md) | 8 slaytlık final sunum akışı ve 3 dakikalık demo video çekim senaryosu |
+| [PROJE_DURUMU.md](PROJE_DURUMU.md) | Kronolojik devir belgesi, ortam notları ve açık konular |
 
 ---
 
-## 6. Bilinen Sınırlar (Dürüst Notlar)
+## 7. Bilinen Sınırlar (Dürüst Notlar) ve Lisans
 
-- **Sentetik veri:** Şu ana kadarki tüm metrikler LLM + sentetik TTS + telefon kanalı simülasyonu üzerindendir. Gerçek yaşlı gönüllülerle rızalı ses değerlendirmesi (`eval/asr_test.csv`) bir sonraki zorunlu doğrulama adımıdır.
-- **Android derleme:** Uygulama ekranları ve cihaz içi çıkarım kodu hazırdır ancak JDK 17 / Android Studio ile fiziksel cihaz testi henüz yapılmamıştır. `FamilyNotifier` şu an yerel yer tutucudur (Firebase FCM entegrasyonu sıradadır).
-- **Görüşme içi yönlendirme:** Mevcut tasarım görüşme bittikten sonra devreye girer; dolandırıcının telefonu kapatmadan kullanıcıyı yönlendirdiği senaryo için Faz 2'de uzun süren rehber dışı çağrıda titreşimli hatırlatma / operatör risk sinyali entegrasyonu planlanmaktadır.
-
----
-
-## 7. Lisans ve Atıflar
-
-- **seda-v0.2** (`atasoglu/seda-v0.2`): **CC-BY-SA-4.0** (atıf ve aynı lisansla paylaşım şartı; ticari ürünleşme aşamasında Apache-2.0 lisanslı `seda-v0.1` veya kendi ince ayarlı akustik model planlanmaktadır).
-- **sherpa-onnx**: Apache-2.0.
-- **turkish-small-bert-uncased** (`ytu-ce-cosmos/turkish-small-bert-uncased`): YTÜ COSMOS ekibine atıfla.
-- Gizli anahtarlar yalnızca yerel `.env` dosyasında bulunur, repoya girmez.
+- **Sentetik veri:** Mevcut tüm metrikler 3 farklı LLM + sentetik TTS + telefon kanalı simülasyonu üzerindendir. Gerçek yaşlı gönüllülerle rızalı ses doğrulaması (`eval/asr_test.csv` + `python -m asr.asr_eval --lm`) bir sonraki zorunlu adımdır.
+- **Android derleme:** Tüm Kotlin/Compose kaynak kodu, 3 katmanlı koruma mantığı ve JUnit testleri hazırdır; JDK 17 / Android Studio ile fiziksel cihaz doğrulaması ve Firebase/BiP gerçek yakın bildirimi entegrasyonu sıradadır.
+- **Lisans & Atıflar:**
+  - `seda-v0.2` (`atasoglu/seda-v0.2`): **CC-BY-SA-4.0** (atıf + aynı lisans şartı; ticari ürünleşme fazında Apache-2.0 lisanslı `seda-v0.1` veya kendi ince ayarlı akustik model planlanmaktadır).
+  - `sherpa-onnx`: Apache-2.0 · `turkish-small-bert-uncased`: YTÜ COSMOS ekibine atıfla.
+  - Gizli anahtarlar (`.env`) repoda bulunmaz; canlı demo hiçbir API anahtarı istemez.
