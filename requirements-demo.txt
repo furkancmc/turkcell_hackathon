@@ -1,0 +1,9 @@
+# Yalnizca canli masaustu demosu (python -m demo.app) ve ASR cikarimi icin hafif kurulum
+# PyTorch veya GPU gerektirmez (~15 sn kurulum, tamamen CPU + ONNX + sherpa-onnx)
+numpy>=1.26
+scipy>=1.11
+soundfile>=0.12
+onnxruntime>=1.18
+sherpa-onnx>=1.10
+huggingface_hub>=0.24
+jiwer>=3.0

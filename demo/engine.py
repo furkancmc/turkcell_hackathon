@@ -183,14 +183,30 @@ class UyanikEngine:
         else:
             self.esikler = {e: 0.5 for e in ETIKETLER}
 
-        # Tokenizer + siniflandirici yukle
-        from transformers import AutoTokenizer
-
-        if not self.model_dir or not self.model_dir.exists():
-            raise FileNotFoundError(f"Siniflandirici klasoru bulunamadi: {self.model_dir}")
-        self._tok = AutoTokenizer.from_pretrained(str(self.model_dir))
+        # Tokenizer + siniflandirici yukle (ONNX modunda torch/transformers gerekmez!)
+        self._vocab = None
+        self._tok = None
         if self.onnx_path:
+            if not self.onnx_path.exists():
+                raise FileNotFoundError(
+                    f"ONNX modeli bulunamadi: {self.onnx_path}. Once 'python setup_demo.py' calistirin."
+                )
             import onnxruntime as ort
+
+            vocab_adaylar = [
+                self.onnx_path.parent / "tokenizer" / "vocab.txt",
+                self.onnx_path.parent / "vocab.txt",
+                (self.model_dir / "vocab.txt") if self.model_dir else Path(""),
+            ]
+            vocab_yol = next((p for p in vocab_adaylar if p and p.is_file()), None)
+            if vocab_yol:
+                from classifier.wordpiece_ref import load_vocab
+
+                self._vocab = load_vocab(vocab_yol)
+            else:
+                from transformers import AutoTokenizer
+
+                self._tok = AutoTokenizer.from_pretrained(str(self.model_dir))
 
             self._ort = ort.InferenceSession(str(self.onnx_path), providers=["CPUExecutionProvider"])
             self._ort_inputs = {i.name for i in self._ort.get_inputs()}
@@ -198,9 +214,14 @@ class UyanikEngine:
             self.model_label = f"ONNX ({self.onnx_path.name})"
             self.model_size_mb = round(self.onnx_path.stat().st_size / 1e6, 1)
         else:
+            if not self.model_dir or not self.model_dir.exists():
+                raise FileNotFoundError(
+                    f"Siniflandirici bulunamadi: {self.model_dir}. Once 'python setup_demo.py' calistirin."
+                )
             import torch
-            from transformers import AutoModelForSequenceClassification
+            from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
+            self._tok = AutoTokenizer.from_pretrained(str(self.model_dir))
             self._torch = torch
             self._torch_model = AutoModelForSequenceClassification.from_pretrained(str(self.model_dir)).eval()
             self._ort = None
@@ -246,14 +267,23 @@ class UyanikEngine:
         }
 
     def _predict_probs(self, text: str) -> tuple[dict[str, float], float]:
-        temiz = on_isle(text)
         t0 = time.perf_counter()
         if self.onnx_path:
-            enc = self._tok([temiz], truncation=True, max_length=MAX_LEN, padding=True, return_tensors="np")
+            if self._vocab is not None:
+                from classifier.wordpiece_ref import encode as wp_encode
+
+                ids = np.array([wp_encode(text, self._vocab, MAX_LEN)], dtype=np.int64)
+                enc = {
+                    "input_ids": ids,
+                    "attention_mask": np.ones_like(ids, dtype=np.int64),
+                    "token_type_ids": np.zeros_like(ids, dtype=np.int64),
+                }
+            else:
+                enc = self._tok([on_isle(text)], truncation=True, max_length=MAX_LEN, padding=True, return_tensors="np")
             feed = {k: v.astype(np.int64) for k, v in enc.items() if k in self._ort_inputs}
             logits = self._ort.run(None, feed)[0][0]
         else:
-            enc = self._tok([temiz], truncation=True, max_length=MAX_LEN, padding=True, return_tensors="pt")
+            enc = self._tok([on_isle(text)], truncation=True, max_length=MAX_LEN, padding=True, return_tensors="pt")
             with self._torch.no_grad():
                 logits = self._torch_model(**enc).logits.numpy()[0]
         ms = (time.perf_counter() - t0) * 1000.0

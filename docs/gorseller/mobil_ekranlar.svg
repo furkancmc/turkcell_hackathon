@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 410" width="1200" height="410" role="img" aria-label="Uyanık 65+ Yaş Dostu Android Jetpack Compose Ekran Akışı">
+  <defs>
+    <style>
+      .f { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    </style>
+  </defs>
+  <rect width="1200" height="410" rx="18" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="26" y="34" class="f" font-size="18" font-weight="800" fill="#0F172A">Uyanık Android Uygulaması — 65+ Yaş Dostu 3 Katmanlı Ekran Akışı (Jetpack Compose • WCAG AAA)</text>
+  <text x="26" y="54" class="f" font-size="12" fill="#475569">Sıcak krem zemin (#FAF8F5) • Büyük tipografi (20–38sp) • Sesli okuma (TTS) • İnternetsiz ve ses kaydetmeden cihaz içi çalışma</text>
+
+  <!-- 1. ANA EKRAN -->
+  <g transform="translate(24, 72)">
+    <text x="90" y="12" text-anchor="middle" class="f" font-size="11.5" font-weight="800" fill="#0F4C81">1. Ana Ekran</text>
+    <rect x="0" y="20" width="180" height="302" rx="22" fill="#0F172A"/>
+    <rect x="6" y="26" width="168" height="290" rx="17" fill="#FAF8F5"/>
+    <text x="16" y="49" class="f" font-size="14" font-weight="900" fill="#0F4C81">Uyanık</text>
+    <rect x="108" y="36" width="56" height="16" rx="8" fill="#E8F5E9"/>
+    <text x="136" y="47" text-anchor="middle" class="f" font-size="8" font-weight="800" fill="#1B5E20">ÇEVRİMDIŞI</text>
+    <rect x="14" y="60" width="152" height="100" rx="14" fill="#E8F5E9" stroke="#81C784" stroke-width="1.4"/>
+    <circle cx="90" cy="83" r="14" fill="#1B5E20"/>
+    <text x="90" y="88" text-anchor="middle" class="f" font-size="14" font-weight="900" fill="#FFFFFF">✓</text>
+    <text x="90" y="112" text-anchor="middle" class="f" font-size="12" font-weight="900" fill="#1B5E20">Koruma Açık</text>
+    <text x="22" y="127" class="f" font-size="8.2" fill="#14532D">1) 4+ dk görüşme içi uyarı</text>
+    <text x="22" y="139" class="f" font-size="8.2" fill="#14532D">2) Tek tuş sesli danışman</text>
+    <text x="22" y="151" class="f" font-size="8.2" fill="#14532D">3) 45+ sn yabancı çağrı kontrolü</text>
+    <rect x="14" y="168" width="152" height="50" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="23" y="183" class="f" font-size="7.5" font-weight="800" fill="#64748B">GÜVENİLİR YAKIN</text>
+    <text x="23" y="198" class="f" font-size="10.5" font-weight="800" fill="#0F172A">Oğlum Ahmet</text>
+    <text x="23" y="210" class="f" font-size="8" fill="#475569">0532 ••• 45 67 • Düzenle</text>
+    <rect x="14" y="228" width="152" height="44" rx="12" fill="#0F4C81"/>
+    <text x="90" y="248" text-anchor="middle" class="f" font-size="9.5" font-weight="900" fill="#FFFFFF">Biri Aradı / Şüphelendim</text>
+    <text x="90" y="261" text-anchor="middle" class="f" font-size="7.8" fill="#E0F2FE">Anlatın, 2 sn'de inceleyeyim</text>
+    <rect x="14" y="280" width="152" height="24" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="90" y="295" text-anchor="middle" class="f" font-size="8" font-weight="700" fill="#15803D">✓ Kurulum Tamamlandı • Ayarlar</text>
+  </g>
+
+  <!-- 2. KATMAN 1: 4 DK GORUSME ICI -->
+  <g transform="translate(218, 72)">
+    <text x="90" y="12" text-anchor="middle" class="f" font-size="11.5" font-weight="800" fill="#B45309">2. Görüşme İçi (4 dk)</text>
+    <rect x="0" y="20" width="180" height="302" rx="22" fill="#0F172A"/>
+    <rect x="6" y="26" width="168" height="290" rx="17" fill="#1E293B"/>
+    <rect x="14" y="38" width="152" height="86" rx="12" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+    <text x="22" y="53" class="f" font-size="7.5" font-weight="900" fill="#92400E">UYANIK — KATMAN 1 HATIRLATMA</text>
+    <text x="22" y="68" class="f" font-size="8.6" font-weight="800" fill="#111827">Tanımadığınız numarayla 4 dk</text>
+    <text x="22" y="80" class="f" font-size="8.6" font-weight="800" fill="#111827">konuşuyorsunuz. Polis/savcı</text>
+    <text x="22" y="92" class="f" font-size="8.6" font-weight="800" fill="#111827">asla para veya şifre istemez.</text>
+    <text x="22" y="112" class="f" font-size="7.2" font-weight="700" fill="#78350F">Ses dinlenmez • 6 dk yakına bilgi</text>
+    <circle cx="90" cy="176" r="22" fill="#334155"/>
+    <text x="90" y="182" text-anchor="middle" class="f" font-size="16" fill="#FFFFFF">☎</text>
+    <text x="90" y="214" text-anchor="middle" class="f" font-size="11" font-weight="800" fill="#FFFFFF">Bilinmeyen Numara</text>
+    <rect x="46" y="224" width="88" height="20" rx="10" fill="#451A03"/>
+    <text x="90" y="237" text-anchor="middle" class="f" font-size="9" font-weight="800" fill="#FBBF24">● 04:12 Sürüyor</text>
+    <rect x="20" y="268" width="140" height="34" rx="12" fill="#DC2626"/>
+    <text x="90" y="289" text-anchor="middle" class="f" font-size="9.5" font-weight="800" fill="#FFFFFF">Çağrıyı Kapat → Kontrol</text>
+  </g>
+
+  <!-- 3. SORU & CANLI DINLEME -->
+  <g transform="translate(412, 72)">
+    <text x="90" y="12" text-anchor="middle" class="f" font-size="11.5" font-weight="800" fill="#0F4C81">3. Soru &amp; Canlı ASR</text>
+    <rect x="0" y="20" width="180" height="302" rx="22" fill="#0F172A"/>
+    <rect x="6" y="26" width="168" height="290" rx="17" fill="#FAF8F5"/>
+    <rect x="52" y="38" width="76" height="18" rx="9" fill="#DBEAFE"/>
+    <text x="90" y="50" text-anchor="middle" class="f" font-size="8.2" font-weight="800" fill="#1E40AF">2. Dinliyor</text>
+    <rect x="14" y="64" width="152" height="58" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="22" y="78" class="f" font-size="7.5" font-weight="800" fill="#0F4C81">UYANIK SORUYOR</text>
+    <text x="22" y="92" class="f" font-size="8.4" font-weight="700" fill="#0F172A">Arayan polis/savcı/banka gibi</text>
+    <text x="22" y="104" class="f" font-size="8.4" font-weight="700" fill="#0F172A">tanıttı mı? Para/şifre istedi mi?</text>
+    <circle cx="90" cy="156" r="24" fill="#DBEAFE"/>
+    <circle cx="90" cy="156" r="17" fill="#0F4C81"/>
+    <text x="90" y="161" text-anchor="middle" class="f" font-size="13" font-weight="800" fill="#FFFFFF">●</text>
+    <rect x="14" y="190" width="152" height="44" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="22" y="204" class="f" font-size="7" font-weight="800" fill="#64748B">DUYDUKLARIM (RAM / SEDA-V0.2)</text>
+    <text x="22" y="218" class="f" font-size="8.2" fill="#1E293B">“savcıyım dedi kimseye</text>
+    <text x="22" y="228" class="f" font-size="8.2" fill="#1E293B">söyleme altınları ver dedi...”</text>
+    <rect x="14" y="244" width="152" height="28" rx="10" fill="#111827"/>
+    <text x="90" y="261" text-anchor="middle" class="f" font-size="9" font-weight="800" fill="#FFFFFF">Cevabımı Bitirdim</text>
+    <rect x="14" y="278" width="152" height="26" rx="10" fill="#E8F5E9" stroke="#81C784"/>
+    <text x="90" y="294" text-anchor="middle" class="f" font-size="8" font-weight="800" fill="#1B5E20">✓ Tanıdığımdı, Bir Daha Sorma</text>
+  </g>
+
+  <!-- 4. YESIL -->
+  <g transform="translate(606, 72)">
+    <text x="90" y="12" text-anchor="middle" class="f" font-size="11.5" font-weight="800" fill="#1B5E20">4. Yeşil (Güvende)</text>
+    <rect x="0" y="20" width="180" height="302" rx="22" fill="#0F172A"/>
+    <rect x="6" y="26" width="168" height="290" rx="17" fill="#1B5E20"/>
+    <circle cx="90" cy="86" r="24" fill="#FFFFFF" fill-opacity="0.2"/>
+    <text x="90" y="95" text-anchor="middle" class="f" font-size="24" font-weight="900" fill="#FFFFFF">✓</text>
+    <text x="90" y="136" text-anchor="middle" class="f" font-size="13.5" font-weight="900" fill="#FFFFFF">SORUN</text>
+    <text x="90" y="152" text-anchor="middle" class="f" font-size="13.5" font-weight="900" fill="#FFFFFF">GÖRÜNMÜYOR</text>
+    <text x="90" y="176" text-anchor="middle" class="f" font-size="8.8" fill="#DCFCE7">Şüpheli bir işaret görmedim.</text>
+    <text x="90" y="189" text-anchor="middle" class="f" font-size="8.8" fill="#DCFCE7">Yine de para/şifre isteyenlere</text>
+    <text x="90" y="202" text-anchor="middle" class="f" font-size="8.8" fill="#DCFCE7">karşı dikkatli olun.</text>
+    <rect x="18" y="242" width="144" height="26" rx="10" fill="#FFFFFF" fill-opacity="0.2"/>
+    <text x="90" y="258" text-anchor="middle" class="f" font-size="8.8" font-weight="800" fill="#FFFFFF">Tekrar Dinle</text>
+    <rect x="18" y="274" width="144" height="30" rx="10" fill="#FFFFFF"/>
+    <text x="90" y="293" text-anchor="middle" class="f" font-size="9.5" font-weight="900" fill="#1B5E20">Tamam, Kapat</text>
+  </g>
+
+  <!-- 5. SARI -->
+  <g transform="translate(800, 72)">
+    <text x="90" y="12" text-anchor="middle" class="f" font-size="11.5" font-weight="800" fill="#B45309">5. Sarı (Dikkat)</text>
+    <rect x="0" y="20" width="180" height="302" rx="22" fill="#0F172A"/>
+    <rect x="6" y="26" width="168" height="290" rx="17" fill="#FEF3C7"/>
+    <circle cx="90" cy="68" r="20" fill="#D97706"/>
+    <text x="90" y="76" text-anchor="middle" class="f" font-size="22" font-weight="900" fill="#FFFFFF">!</text>
+    <text x="90" y="108" text-anchor="middle" class="f" font-size="13.5" font-weight="900" fill="#92400E">DİKKATLİ OLUN</text>
+    <text x="90" y="126" text-anchor="middle" class="f" font-size="8.5" font-weight="700" fill="#1F2937">Şüpheli bir işaret var.</text>
+    <text x="90" y="138" text-anchor="middle" class="f" font-size="8.5" font-weight="700" fill="#1F2937">Para, altın ya da şifre vermeyin.</text>
+    <rect x="14" y="150" width="152" height="58" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5"/>
+    <text x="22" y="166" class="f" font-size="7.5" font-weight="900" fill="#B45309">FARK ETTİKLERİM:</text>
+    <text x="22" y="182" class="f" font-size="8.5" font-weight="700" fill="#111827">• Para ya da altın istendi</text>
+    <text x="22" y="196" class="f" font-size="8.5" font-weight="700" fill="#111827">• Eve kurye geleceği dendi</text>
+    <rect x="14" y="236" width="152" height="32" rx="10" fill="#92400E"/>
+    <text x="90" y="255" text-anchor="middle" class="f" font-size="9" font-weight="900" fill="#FFFFFF">Yakınıma Danış (Ahmet)</text>
+    <rect x="14" y="274" width="152" height="28" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="90" y="292" text-anchor="middle" class="f" font-size="9" font-weight="800" fill="#111827">Anladım, Kapat</text>
+  </g>
+
+  <!-- 6. KIRMIZI -->
+  <g transform="translate(994, 72)">
+    <text x="90" y="12" text-anchor="middle" class="f" font-size="11.5" font-weight="800" fill="#991B1B">6. Kırmızı (Tehlike)</text>
+    <rect x="0" y="20" width="180" height="302" rx="22" fill="#0F172A"/>
+    <rect x="6" y="26" width="168" height="290" rx="17" fill="#991B1B"/>
+    <rect x="14" y="38" width="152" height="18" rx="9" fill="#FDE047"/>
+    <text x="90" y="50" text-anchor="middle" class="f" font-size="7.2" font-weight="900" fill="#111827">✓ YAKININIZA HABER VERİLDİ (AHMET)</text>
+    <text x="90" y="84" text-anchor="middle" class="f" font-size="19" font-weight="900" fill="#FFFFFF">TEHLİKE!</text>
+    <text x="90" y="102" text-anchor="middle" class="f" font-size="8.8" font-weight="800" fill="#FFFFFF">Bu bir dolandırıcılık olabilir.</text>
+    <text x="90" y="114" text-anchor="middle" class="f" font-size="8.8" font-weight="800" fill="#FFFFFF">Para, altın veya şifre VERMEYİN.</text>
+    <rect x="14" y="126" width="152" height="82" rx="12" fill="#000000" fill-opacity="0.28"/>
+    <text x="22" y="142" class="f" font-size="7.5" font-weight="900" fill="#FDE047">FARK ETTİKLERİM:</text>
+    <text x="22" y="158" class="f" font-size="8.3" font-weight="700" fill="#FFFFFF">• Polis/savcı gibi tanıttı</text>
+    <text x="22" y="172" class="f" font-size="8.3" font-weight="700" fill="#FFFFFF">• "Kimseye söyleme" dendi</text>
+    <text x="22" y="186" class="f" font-size="8.3" font-weight="700" fill="#FFFFFF">• Para veya altın istendi</text>
+    <text x="22" y="200" class="f" font-size="8.3" font-weight="700" fill="#FFFFFF">• Korkutup acele ettirdiler</text>
+    <rect x="14" y="232" width="152" height="36" rx="12" fill="#FFFFFF"/>
+    <text x="90" y="254" text-anchor="middle" class="f" font-size="10" font-weight="900" fill="#991B1B">HEMEN ARA: AHMET</text>
+    <rect x="14" y="274" width="152" height="28" rx="10" fill="#FFFFFF" fill-opacity="0.18"/>
+    <text x="90" y="292" text-anchor="middle" class="f" font-size="9" font-weight="800" fill="#FFFFFF">Tekrar Dinle • Kapat</text>
+  </g>
+</svg>

@@ -18,8 +18,8 @@ onnx>=1.16
 onnxruntime>=1.18
 optimum>=1.21
 # TTS / augmentasyon
+# Not: chatterbox-tts eski torch/numpy surumlerini sabitledigi icin ayri ortamda kurulur (bkz. requirements-tts.txt)
 audiomentations>=0.36
-chatterbox-tts>=0.1
 # Teacher
 peft>=0.12
 trl>=0.10
