@@ -7,7 +7,7 @@
 | Slayt | Başlık | Ana Mesaj | Kullanılacak Görsel |
 |---|---|---|---|
 | **1** | **Kapak: Uyanık** | Yaşlıları telefon dolandırıcılığına karşı koruyan, internetsiz ve cihaz içi 3 katmanlı Türkçe yapay zekâ. | Mobil koruma kalkanı ekranı |
-| **2** | **Problem** | Türkiye'de polis/savcı/banka/telekom dolandırıcılığı 65+ yaş grubunu vuruyor. Kara listeler geç kalır; Android 10+ çağrı dinletmez; bulut çözümler KVKK & maliyet sorunudur. | Kısa vaka akışı (3 kutu) |
+| **2** | **Problem** | Türkiye'de polis/savcı/banka/telekom dolandırıcılığı 65+ yaş grubunu vuruyor. Kara listeler geç kalır; Android 10+ canlı çağrı sesini 3. parti uygulamalara kapatır (canlı analiz ancak operatör tarafında, Faz 3); bulut çözümler KVKK & maliyet sorunudur. | Kısa vaka akışı (3 kutu) |
 | **3** | **Çözüm: 3 Katmanlı Kalkan** | (1) Görüşme içi 4 dk/6 dk "hatta tutma" koruması, (2) Tek tuş *"Biri Aradı / Şüphelendim"* sesli danışmanı, (3) Yalnız 45+ sn yabancı + güvenli listede olmayan aramalarda çağrı sonrası kontrol. | 5 mobil ekran akışı (`uyanik_ui_prototype.html` Sekme 2) |
 | **4** | **Cihaz İçi Mimari & Gizlilik** | 0 KB internet, 0 sn ses kaydı (yalnız RAM), `READ_CALL_LOG` ve `AccessibilityService` yok. `seda-v0.2` (sherpa-onnx) + `turkish-small-bert` (ONNX `fp32`, geliştirme CPU'sunda ~3 ms/örnek) + 2 kademeli karar. | Mimari akış diyagramı |
 | **5** | **Neden Yapay Zekâ? (BERT vs. Regex)** | Görülmemiş aile testinde (ASR) kural tabanlı regex meşru aramaların **%66,7**'sinde yanlış alarm (%36,5 Kırmızı) üretir; Uyanık BERT bağlamı anlayarak bunu **%6,3**'e (Kırmızı %1,6) indirir. | `eval/grafikler/01_bert_vs_regex.svg` |

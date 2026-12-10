@@ -250,6 +250,7 @@ python -m eval.plot_results --tag clf4
 | [eval/](eval/) | `benchmark.py`, `multiseed.py`, `train_clf4.py`, `error_analysis.py`, `plot_results.py`, `eval/sonuc/*.json`, `eval/grafikler/*.svg` |
 | [docs/BASVURU_TASLAGI.md](docs/BASVURU_TASLAGI.md) | Turkcell YTL 5 değerlendirme kriterine göre başvuru raporu, iş modeli ve en sert 10 jüri sorusu |
 | [docs/SUNUM_VE_VIDEO_SENARYOSU.md](docs/SUNUM_VE_VIDEO_SENARYOSU.md) | 8 slaytlık final sunum akışı ve 3 dakikalık demo video çekim senaryosu |
+| [docs/PAZAR_VE_REKABET.md](docs/PAZAR_VE_REKABET.md) | Kaynaklı pazar ve rekabet analizi (TÜİK, Adalet Bakanlığı, Google/Samsung/Truecaller, operatör ve banka çözümleri), TAM/SAM, gelir modelleri |
 | [docs/kullanici_dogrulama/](docs/kullanici_dogrulama/) | Gerçek kullanıcı doğrulama kiti: KVKK onam formu, görüşme rehberi, ses testi protokolü, değerlendirme betiği, sonuç şablonu |
 | [eval/cihaz_olcum/](eval/cihaz_olcum/) | Cihaz üzerinde süre/bellek ölçüm protokolü (debug APK'daki ölçüm ekranı) |
 | [ROADMAP.md](ROADMAP.md) | Açık işler, doğrulama planı ve sonraki fazlar |
