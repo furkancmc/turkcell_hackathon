@@ -19,6 +19,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--clf-dir", type=Path, default=Path("outputs/clf4/onnx"))
     ap.add_argument("--models-dir", type=Path, default=Path("models"))
+    ap.add_argument("--benchmark-wav", type=Path,
+                    help="(istege bagli) 16 kHz mono 16 bit WAV; yalnizca DEBUG APK'nin olcum ekranina kopyalanir")
     a = ap.parse_args()
 
     (APP / "libs").mkdir(parents=True, exist_ok=True)
@@ -53,6 +55,13 @@ def main():
         shutil.copy2(a.clf_dir / "esikler.json", clf_dst / "esikler.json")
         shutil.copy2(a.clf_dir / "tokenizer/vocab.txt", clf_dst / "vocab.txt")
         print(f"siniflandirici ({model_dosya}) kopyalandi ->", clf_dst)
+
+    if a.benchmark_wav:
+        # src/debug/assets: yalnizca debug APK'ya girer; *.wav .gitignore'da oldugu icin repoya girmez
+        wav_dst = APP / "src/debug/assets/benchmark"
+        wav_dst.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(a.benchmark_wav, wav_dst / "ornek.wav")
+        print("olcum WAV'i kopyalandi ->", wav_dst / "ornek.wav")
 
 
 if __name__ == "__main__":

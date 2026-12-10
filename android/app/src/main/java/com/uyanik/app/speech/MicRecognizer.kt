@@ -85,5 +85,29 @@ class MicRecognizer(context: Context) : AutoCloseable {
         text
     }
 
+    /**
+     * Bellekteki 16 kHz mono ornekleri (-1..1) cozer; mikrofon kullanmaz.
+     * Cihaz ici performans olcumu (debug BenchmarkActivity) icin: listen() ile ayni recognizer ve kuyruk sessizligi.
+     */
+    fun transcribeSamples(samples: FloatArray): String {
+        val stream = recognizer.createStream()
+        try {
+            val parca = sampleRate / 10
+            var i = 0
+            while (i < samples.size) {
+                val son = minOf(samples.size, i + parca)
+                stream.acceptWaveform(samples.copyOfRange(i, son), sampleRate)
+                while (recognizer.isReady(stream)) recognizer.decode(stream)
+                i = son
+            }
+            stream.acceptWaveform(FloatArray((sampleRate * 1.5).toInt()), sampleRate)
+            stream.inputFinished()
+            while (recognizer.isReady(stream)) recognizer.decode(stream)
+            return recognizer.getResult(stream).text.trim()
+        } finally {
+            stream.release()
+        }
+    }
+
     override fun close() { recognizer.release() }
 }
