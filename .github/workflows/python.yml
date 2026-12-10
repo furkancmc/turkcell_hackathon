@@ -1,0 +1,46 @@
+name: Python
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Bağımlılıklar (PyTorch'suz demo kurulumu + test araçları)
+        run: pip install -r requirements-demo.txt pytest python-dotenv openai
+
+      - name: Model önbelleği
+        uses: actions/cache@v4
+        with:
+          path: |
+            models/seda-v0.2
+            outputs/clf4/onnx
+          key: demo-models-seda-v0.2-clf4-v1.0
+
+      - name: Modelleri indir ve kurulumu doğrula
+        run: |
+          python setup_demo.py
+          python setup_demo.py --check
+
+      - name: Belgeler JSON ile tutarlı mı?
+        run: |
+          python scripts/metrik_tablolari.py --check
+          python scripts/sayi_dogrula.py --check
+
+      - name: Testler
+        run: python -m pytest -q demo/test_demo.py scripts/test_scripts.py scripts/test_belgeler.py data classifier/test_classifier.py

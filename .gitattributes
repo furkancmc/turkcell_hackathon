@@ -1,0 +1,4 @@
+# Gradle wrapper: Linux CI'da calissin diye satir sonlari sabit
+android/gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary

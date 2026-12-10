@@ -1,0 +1,71 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", "setup_demo.py", "asr/download_models.py", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["android/**", "setup_demo.py", "asr/download_models.py", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Modeller repoda yok (lisans + boyut): seda-v0.2 Hugging Face'ten, clf4 GitHub Release'ten, sherpa AAR GitHub'dan iner.
+      - name: Model önbelleği
+        uses: actions/cache@v4
+        with:
+          path: |
+            models/seda-v0.2
+            outputs/clf4/onnx
+            android/app/libs
+          key: android-assets-seda-v0.2-clf4-v1.0-sherpa-2.0.3
+
+      - name: Modelleri ve Android assets'i hazırla
+        run: |
+          pip install "huggingface_hub>=0.24"
+          python setup_demo.py --android
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Birim testleri ve debug APK
+        working-directory: android
+        run: ./gradlew testDebugUnitTest assembleDebug --stacktrace
+
+      - name: APK boyutu
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          BOYUT=$(stat -c%s "$APK")
+          echo "Debug APK: $(awk "BEGIN{printf \"%.1f\", $BOYUT/1000000}") MB ($BOYUT bayt)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uyanik-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - name: Test raporları
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-raporlari
+          path: android/app/build/reports/tests/
+          if-no-files-found: ignore
