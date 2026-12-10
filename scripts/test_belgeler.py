@@ -26,3 +26,38 @@ def test_kilit_yollari_json_da_var():
     k = mt.kaynaklar()
     for ad, yol in mt.KILIT_YOLLAR.items():
         assert isinstance(mt.al(k, yol), float), ad
+
+
+def test_yuzde_carpimi_decimal_ile():
+    # float'ta 0.0045*100 = 0.44999... olur; ROUND_HALF_UP ile 0,5 beklenir
+    assert mt.yuzde(0.0045) == "%0,5"
+    assert mt.yuzde_sayi(0.0045) == "0,5"
+
+
+def test_basvuru_metinleri_sinirlar_ve_jetonlar():
+    import basvuru_doldur as bd
+
+    b = bd.bolumleri_oku()
+    rapor = bd.sinirlari_denetle(b)  # sinir asilirsa SystemExit
+    assert len(rapor) == len(bd.BOLUMLER)
+    for paragraflar in b.values():
+        for p in paragraflar:
+            assert "{{" not in p and "}}" not in p, p
+
+
+def test_basvuru_docx_uretilir(tmp_path):
+    import pytest
+
+    docx = pytest.importorskip("docx")
+    import basvuru_doldur as bd
+
+    if not bd.SABLON.exists():
+        pytest.skip("sablon yok")
+    out = tmp_path / "dolu.docx"
+    bd.docx_uret(bd.bolumleri_oku(), cikti=out)
+    d = docx.Document(str(out))
+    for _, ti, _ in bd.BOLUMLER.values():
+        hucre = d.tables[ti].rows[2].cells[0]
+        assert "YANIT ALANI" in hucre.paragraphs[0].text
+        assert len(hucre.paragraphs) > 1
+        assert not hucre.paragraphs[1].text.endswith(("...]", "…]"))  # yer tutucu silinmis

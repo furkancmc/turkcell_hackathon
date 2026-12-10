@@ -32,9 +32,15 @@ def ondalik(x: float, basamak: int = 3) -> str:
     return str(yuvarla(x, basamak)).replace(".", ",")
 
 
+def yuzde_sayi(x: float, basamak: int = 1) -> str:
+    """0.0045 -> '0,5'. Carpim Decimal'de yapilir (float'ta 0.0045*100 = 0.44999... olur)."""
+    d = (Decimal(str(x)) * 100).quantize(Decimal(1).scaleb(-basamak), rounding=ROUND_HALF_UP)
+    return str(d).replace(".", ",")
+
+
 def yuzde(x: float, basamak: int = 1) -> str:
     """0.0635 -> '%6,3'."""
-    return "%" + ondalik(x * 100, basamak)
+    return "%" + yuzde_sayi(x, basamak)
 
 
 def ort_std(d: dict, basamak: int = 3) -> str:

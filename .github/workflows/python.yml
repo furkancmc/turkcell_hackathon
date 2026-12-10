@@ -22,7 +22,7 @@ jobs:
           cache: pip
 
       - name: Bağımlılıklar (PyTorch'suz demo kurulumu + test araçları)
-        run: pip install -r requirements-demo.txt pytest python-dotenv openai scikit-learn
+        run: pip install -r requirements-demo.txt pytest python-dotenv openai scikit-learn python-docx
 
       - name: Model önbelleği
         uses: actions/cache@v4
