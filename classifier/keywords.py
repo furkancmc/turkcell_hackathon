@@ -6,7 +6,6 @@ import argparse
 import re
 
 from classifier.common import ETIKETLER, jsonl_oku, on_isle
-from classifier.evaluate import raporla, tahminlerden_rapor
 
 KURALLAR = {
     "resmi_kimlik_iddiasi": r"\b(savcı|savci|polis|jandarma|komiser|müfettiş|memur|bddk|masak|emniyet|"
@@ -32,6 +31,9 @@ def tahmin(metin: str) -> set[str]:
 
 
 def main():
+    # sklearn yalnizca degerlendirmede gerekir; demo (requirements-demo.txt) bu modulu sklearn'siz kullanir
+    from classifier.evaluate import raporla, tahminlerden_rapor
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data/splits/test.jsonl")
     ap.add_argument("--text-field", default="metin")
