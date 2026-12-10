@@ -45,9 +45,9 @@ private val TR_LOCALE = Locale("tr", "TR")
 /** Alert -> ekranda ve sesli okunacak metin (buyuk yazi, yalin Turkce). */
 fun spokenText(alert: Alert, signals: Set<String>, relativeName: String = ""): String = when (alert) {
     Alert.RED -> {
-        val who = if (relativeName.isNotBlank()) "Yakınınız ($relativeName) bilgilendiriliyor." else "Yakınınıza haber veriliyor."
+        val who = if (relativeName.isNotBlank()) "$relativeName'i arayın ya da ekrandaki düğmeyle ona mesaj gönderin." else "Bir yakınınızı arayın."
         "Dikkat! Bu bir dolandırıcılık olabilir. Para, altın ya da şifre vermeyin. " +
-            "Telefonu kapatın ve yakınınızla konuşun. $who"
+            "Telefonu kapatın. $who"
     }
     Alert.YELLOW -> "Dikkatli olun. Bu görüşmede şüpheli işaretler var. " +
         "Para, altın ya da şifre vermeyin. Emin değilseniz yakınınıza danışın."
@@ -267,6 +267,7 @@ fun AlertScreen(
     signals: Set<String>,
     relativeName: String = "",
     onCallRelative: (() -> Unit)? = null,
+    onMessageRelative: (() -> Unit)? = null,
     onClose: () -> Unit,
     onReplay: () -> Unit,
 ) {
@@ -298,17 +299,13 @@ fun AlertScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             if (alert == Alert.RED) {
+                // Durust rozet: otomatik bildirim yok (Faz 2'de FCM/BiP). Yakina haber, asagidaki dugmelerle.
                 Surface(
                     shape = RoundedCornerShape(99.dp),
                     color = UyanikColors.AlertYellowBadge,
                 ) {
-                    val badgeText = if (relativeName.isNotBlank()) {
-                        "✓ YAKININIZA HABER VERİLDİ (${relativeName.uppercase(TR_LOCALE)})"
-                    } else {
-                        "✓ YAKININIZA HABER VERİLDİ"
-                    }
                     Text(
-                        text = badgeText,
+                        text = "YAKININIZA HABER VERİN",
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         color = UyanikColors.DeepInk,
                         fontSize = 14.sp,
@@ -425,6 +422,22 @@ fun AlertScreen(
                     ),
                 ) {
                     Text(callLabel, fontSize = 22.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                }
+            }
+
+            if (onMessageRelative != null && alert == Alert.RED) {
+                Button(
+                    onClick = onMessageRelative,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(68.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = UyanikColors.AlertYellowBadge,
+                        contentColor = UyanikColors.DeepInk,
+                    ),
+                ) {
+                    Text("✉ YAKINIMA MESAJ GÖNDER", fontSize = 21.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
                 }
             }
 

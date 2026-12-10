@@ -8,12 +8,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
-import com.uyanik.app.notify.LocalPlaceholderNotifier
+import com.uyanik.app.notify.IntentFamilyNotifier
 
 /**
- * Katman 1 — Gorusme ici "hatta tutma" korumasi (SESI DINLEMEDEN, %100 yasal).
+ * Katman 1 — Gorusme ici "hatta tutma" korumasi (cagri SESI DINLENMEDEN; yalnizca sure ve rehber bilgisi).
  * Rehber disi gorusme 4 dk'yi gecerse kullaniciya sakin uyari bildirimi gosterir;
- * 6 dk'yi gecerse yakina sessiz bildirim yer tutucusunu tetikler.
+ * 6 dk'yi gecerse kullaniciya "Yakinina haber ver" eylemli bildirim gosterir (mesaji kullanici gonderir).
  */
 class OngoingCallGuardReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -23,7 +23,7 @@ class OngoingCallGuardReceiver : BroadcastReceiver() {
 
         when (intent.action) {
             ACTION_WARN -> showCalmReminder(context, minutes)
-            ACTION_FAMILY -> LocalPlaceholderNotifier(context).notifyLongUnknownCall(minutes)
+            ACTION_FAMILY -> IntentFamilyNotifier(context).notifyLongUnknownCall(minutes)
         }
     }
 

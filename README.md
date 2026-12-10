@@ -56,9 +56,11 @@ Türkiye'de polis, savcı, banka güvenlik birimi, telekom operatörü ve e-Devl
 
 | Katman | Ne Zaman Devreye Girer? | Ne Yapar? | Çözdüğü Gerçek Hayat Sorunu |
 |---|---|---|---|
-| **1. Görüşme İçi "Hatta Tutma" Koruması** | Rehber dışı gelen arama **4 dk**'yı geçerse (sesi dinlemeden) | Sakin hatırlatma bildirimi (*"Polis/savcı/banka asla para veya şifre istemez"*); **6 dk**'da yakına sessiz bilgi | Dolandırıcının hattı kapatmadan yaşlıyı ATM/bankaya yürütmesi |
+| **1. Görüşme İçi "Hatta Tutma" Koruması** | Rehber dışı gelen arama **4 dk**'yı geçerse (sesi dinlemeden) | Sakin hatırlatma bildirimi (*"Polis/savcı/banka asla para veya şifre istemez"*); **6 dk**'da *"Yakınına haber ver"* eylemli bildirim (hazır SMS'i kullanıcı tek dokunuşla gönderir) | Dolandırıcının hattı kapatmadan yaşlıyı ATM/bankaya yürütmesi |
 | **2. Tek Tuş "Biri Aradı / Şüphelendim" Danışmanı** | Kullanıcı ana ekrandaki büyük tuşa istediği an basar | 10 sn sesli anlatım → ~3 ms sınıflandırma (geliştirme makinesi CPU'su) → Yeşil/Sarı/Kırmızı + tek tuşla yakını arama | Zorlama olmadan şüphe anında güvenilir sesli yardımcı |
 | **3. Akıllı Çağrı Sonrası Kontrol** | Yalnızca **gelen + rehber dışı + güvenli listeye eklenmemiş + ≥45 sn** (30/45/60 sn ayarlanabilir) çağrı bitince | Sesli soru sorar; *"Tanıdığımdı, Bir Daha Sorma"* butonu numarayı tuzlu hash ile yerel beyaz listeye ekler | Kısa/tanıdık aramalarda hiç çıkmadan nadir uzun yabancı aramaları yakalama |
+
+> **Yakına haber verme (dürüst not):** Otomatik arka plan bildirimi (FCM / BiP) **Faz 2'de**. Şu an Kırmızı uyarıda ve 6. dakika bildiriminde kullanıcı, yakınını **tek dokunuşla arar ya da hazır mesajlı SMS'i kendi gönderir** (`ACTION_DIAL` / `ACTION_SENDTO`); uygulama `INTERNET` ve `SEND_SMS` izni istemez, hiçbir mesaj kendiliğinden gönderilmez.
 
 ### 65+ Yaş Dostu Android Ekran Akışı (Jetpack Compose • WCAG AAA)
 
@@ -68,7 +70,7 @@ Türkiye'de polis, savcı, banka güvenlik birimi, telekom operatörü ve e-Devl
 
 ```text
 3 Katmanlı Tetik:
-  (1) 4+ dk yabancı görüşme içi hatırlatma (6 dk yakına sessiz bilgi)
+  (1) 4+ dk yabancı görüşme içi hatırlatma (6 dk: "Yakınına haber ver" bildirimi)
   (2) Tek tuş "Biri Aradı / Şüphelendim" sesli danışmanı
   (3) 45+ sn rehber dışı + güvenli listede olmayan çağrı sonrası soru
         └─▶ Android TTS soruyu sesli okur ("Tanıdığımdı, bir daha sorma" seçeneğiyle)
@@ -79,7 +81,7 @@ Türkiye'de polis, savcı, banka güvenlik birimi, telekom operatörü ve e-Devl
                                       ├─ YEŞİL   : Sinyal yok → sakin onay
                                       ├─ SARI    : ≥1 sinyal  → yalnız kullanıcıya hatırlatma
                                       └─ KIRMIZI : ≥2 güçlü sinyal VEYA (1 güçlü + gizlilik_telkini)
-                                                    → tam ekran acil uyarı + "HEMEN ARA: <YAKIN>" + yakın bildirimi
+                                                    → tam ekran acil uyarı + "HEMEN ARA: <YAKIN>" + "YAKINIMA MESAJ GÖNDER" (tek dokunuş SMS)
 ```
 
 **6 Sinyal Etiketi:**

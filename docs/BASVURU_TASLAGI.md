@@ -25,7 +25,7 @@ Mevcut çözümlerin 3 yapısal boşluğu vardır:
 
 **Uyanık'ın sosyal etkisi:**
 - Yaşlı bireyin **özerkliğini zedelemeden** (telefonunu kısıtlamadan veya gizlice dinlemeden) panik anında sakinleştirici, yüksek kontrastlı (WCAG AAA) ve sesli yönlendirme sunar.
-- Yalnız yüksek riskli (**Kırmızı**) durumlarda güvenilir yakına bildirim göndererek aile içi gereksiz alarm yorgunluğunu önler.
+- Yalnız yüksek riskli (**Kırmızı**) durumlarda yaşlıya yakınını tek dokunuşla arama ya da hazır mesajla haber verme imkânı sunarak aile içi gereksiz alarm yorgunluğunu önler (otomatik arka plan bildirimi Faz 2'de).
 
 ---
 
@@ -35,7 +35,7 @@ Uyanık, kullanıcıyı her aramada rahatsız etmeyen ve gerçek dolandırıcıl
 
 | Katman | Tetikleme Koşulu | Ne Yapar? | Çözdüğü Gerçek Hayat Sorunu |
 |---|---|---|---|
-| **Katman 1: Görüşme İçi "Hatta Tutma" Koruması** | Rehber dışı gelen arama **4 dk**'yı geçerse (sesi dinlemeden) | Ekranda sakin hatırlatma bildirimi (*"Polis/savcı para veya şifre istemez"*); **6 dk**'da güvenilir yakına sessiz bilgi | Dolandırıcının telefonu kapatmadan yaşlıyı ATM/bankaya yürütmesi |
+| **Katman 1: Görüşme İçi "Hatta Tutma" Koruması** | Rehber dışı gelen arama **4 dk**'yı geçerse (sesi dinlemeden) | Ekranda sakin hatırlatma bildirimi (*"Polis/savcı para veya şifre istemez"*); **6 dk**'da *"Yakınına haber ver"* eylemli bildirim (hazır SMS'i kullanıcı gönderir) | Dolandırıcının telefonu kapatmadan yaşlıyı ATM/bankaya yürütmesi |
 | **Katman 2: Tek Tuş "Biri Aradı / Şüphelendim" Danışmanı** | Kullanıcı ana ekrandaki büyük tuşa istediği an basar | 10 sn sesli anlatım → cihaz üzerinde 6 dolandırıcılık sinyali analizi → Yeşil/Sarı/Kırmızı + tek tuşla yakını arama | Zorlama olmadan, şüphe anında güvenilir sesli yardımcı |
 | **Katman 3: Akıllı Çağrı Sonrası Kontrol** | Yalnızca **gelen + rehber dışı + güvenli listede olmayan + ≥45 sn** (30/45/60 sn ayarlanabilir) çağrı bitince | Sesli soru sorar; *"Tanıdığımdı, Bir Daha Sorma"* butonu numarayı tuzlu hash ile yerel beyaz listeye ekler | Kargo/yanlış numara gibi kısa aramalarda kullanıcıyı hiç yormadan nadir uzun yabancı aramaları yakalama |
 
@@ -43,7 +43,7 @@ Uyanık, kullanıcıyı her aramada rahatsız etmeyen ve gerçek dolandırıcıl
 - **6 Sinyal:** `resmi_kimlik_iddiasi` *(güçlü)*, `para_altin_talebi` *(güçlü)*, `tehdit_aciliyet` *(güçlü)*, `sifre_bilgi_talebi` *(güçlü)*, `gizlilik_telkini` *(destekleyici)*, `kurye_teslim` *(destekleyici)*.
 - **YEŞİL:** Sinyal yok → sakin onay.
 - **SARI:** En az 1 sinyal (Kırmızı koşulu sağlanmadan) → yalnız kullanıcıya hatırlatma (yakını telaşlandırmaz).
-- **KIRMIZI:** `≥2 güçlü sinyal` **VEYA** `(1 güçlü sinyal + gizlilik_telkini)` → tam ekran kırmızı uyarı + sesli yönlendirme + **"HEMEN ARA: <YAKIN>"** butonu + yakına bildirim.
+- **KIRMIZI:** `≥2 güçlü sinyal` **VEYA** `(1 güçlü sinyal + gizlilik_telkini)` → tam ekran kırmızı uyarı + sesli yönlendirme + **"HEMEN ARA: <YAKIN>"** ve **"YAKINIMA MESAJ GÖNDER"** düğmeleri (tek dokunuşla arama / hazır SMS; otomatik arka plan bildirimi Faz 2'de).
 
 ---
 
@@ -85,7 +85,7 @@ Test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38,4 MB yer
 ## 5. Uygulanabilirlik, Ölçeklenebilirlik ve Turkcell Yatırım / İş Modeli
 
 ### 5.1. Birim Ekonomi (Neden Ölçeklenebilir?)
-- **Çıkarım maliyeti = 0 TL / kullanıcı / ay:** ASR ve BERT tamamen kullanıcının telefonunda koşar. 1 milyon aktif yaşlı kullanıcıya çıkıldığında bulut GPU/LLM maliyeti sıfırdır; yalnızca nadir Kırmızı uyarılarda düşük maliyetli push bildirim (BiP / FCM) iletilir.
+- **Çıkarım maliyeti = 0 TL / kullanıcı / ay:** ASR ve BERT tamamen kullanıcının telefonunda koşar. 1 milyon aktif yaşlı kullanıcıya çıkıldığında bulut GPU/LLM maliyeti sıfırdır; Faz 2'de yalnızca nadir Kırmızı uyarılarda düşük maliyetli push bildirim (BiP / FCM) iletilecektir.
 
 ### 5.2. Turkcell Ekosistem Entegrasyonu (3 Fazlı Büyüme)
 1. **Faz 1 — Bağımsız Çevrimdışı Uygulama (Mevcut MVP):** Tüm Android 10+ cihazlarda çalışan ücretsiz/freemium 3 katmanlı koruma.
@@ -114,7 +114,7 @@ Test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38,4 MB yer
 1. **"Neden telefon görüşmesini canlı dinlemiyorsunuz?"**
    - *Cevap:* Android 10+ canlı çağrı sesine 3. parti uygulamaların erişimini kapatır (işletim sistemine gömülü özellikler bu kısıtın dışındadır); erişilebilirlik hileleri Play Store politikaları ve KVKK açısından sürdürülemez. Uyanık bugün bu sınırlar içinde çalışır (3 katmanlı koruma); canlı çağrı analizi ise ancak Faz 3'te operatör entegrasyonuyla, açık rızayla, ağ tarafında aynı modelle mümkün olur.
 2. **"Dolandırıcı telefonu kapatmadan yaşlıyı bankaya götürüyor, çağrı sonrası geç kalmaz mı?"**
-   - *Cevap:* Tam bu yüzden **Katman 1 (Görüşme İçi 4 dk / 6 dk Koruma)** var. Sesi dinlemeden, rehber dışı görüşme 4 dk'yı geçince sakin hatırlatma, 6 dk'yı geçince yakına sessiz bilgi gidiyor.
+   - *Cevap:* Tam bu yüzden **Katman 1 (Görüşme İçi 4 dk / 6 dk Koruma)** var. Sesi dinlemeden, rehber dışı görüşme 4 dk'yı geçince sakin hatırlatma, 6 dk'yı geçince ekranda *"Yakınına haber ver"* düğmeli bildirim çıkıyor; yaşlı tek dokunuşla hazır mesajı gönderiyor. Otomatik arka plan bildirimi (BiP/FCM) Faz 2'de.
 3. **"Her aramadan sonra soru çıkarsa yaşlı uygulamayı silmez mi?"**
    - *Cevap:* Her aramada çıkmaz. Yalnızca **gelen + rehber dışı + güvenli listeye eklenmemiş + ≥45 sn** süren nadir aramalarda çıkar; tek dokunuşla *"Tanıdığımdı, bir daha sorma"* deyince o numaranın hash'i bir daha sorulmaz.
 4. **"Bunun için BERT'e ne gerek var, basit anahtar kelime (regex) yetmez mi?"**

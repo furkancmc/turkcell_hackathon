@@ -17,7 +17,8 @@ import com.uyanik.app.call.CallTracker
 import com.uyanik.app.ml.Alert
 import com.uyanik.app.ml.Decision
 import com.uyanik.app.ml.SignalClassifier
-import com.uyanik.app.notify.LocalPlaceholderNotifier
+import com.uyanik.app.notify.FamilyMessage
+import com.uyanik.app.notify.IntentFamilyNotifier
 import com.uyanik.app.notify.TrustedContactStore
 import com.uyanik.app.speech.MicRecognizer
 import com.uyanik.app.speech.SpeechTts
@@ -68,6 +69,9 @@ class QuestionActivity : ComponentActivity() {
         } else {
             null
         }
+        val notifier = IntentFamilyNotifier(this)
+        // Yakin numarasi gecerliyse "mesaj gonder" dugmesi gosterilir; mesaji kullanici kendi SMS uygulamasindan yollar
+        val canMessage = FamilyMessage.normalizePhone(trusted.phone) != null
         val markSafeAction: (() -> Unit)? = if (isPostCall && tracker.lastNumberHash != null) {
             {
                 job?.cancel()
@@ -105,6 +109,7 @@ class QuestionActivity : ComponentActivity() {
                         signals = p.signals,
                         relativeName = trusted.name,
                         onCallRelative = callAction,
+                        onMessageRelative = if (canMessage) ({ notifier.notifyRedAlert(p.signals) }) else null,
                         onClose = { finish() },
                         onReplay = { lifecycleScope.launch { tts.say(spokenText(p.alert, p.signals, trusted.name)) } },
                     )
@@ -139,7 +144,6 @@ class QuestionActivity : ComponentActivity() {
                     SignalClassifier(this@QuestionActivity).use { it.classify(heard).first }
                 }
                 val alert = Decision.decide(signals)
-                if (alert == Alert.RED) LocalPlaceholderNotifier(this@QuestionActivity).notifyRedAlert(signals)
                 phase = Phase.Done(alert, signals)
                 tts.say(spokenText(alert, signals, trusted.name))
             } catch (e: Exception) {

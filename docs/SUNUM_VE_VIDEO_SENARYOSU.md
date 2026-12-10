@@ -34,7 +34,7 @@
 1. **İnternet kapalı (Uçak modu / Wi-Fi kapalı göstergesi)** ekranda gösterilir.
 2. **Senaryo 1 — Kaçamak / Yarım Ağız (Kurye + Altın):** Tıklanır veya mikrofondan bizzat okunur:
    - *"yok uşağum bi şey yok da devlet işidir dediler ağız açma dediler az sonra bi arkadaş uğrayacakmış emanetleri poşete koyuverdim"*
-   - **Vurgu:** Sağ panelde **Anahtar Kelime (Regex) → YEŞİL (kaçırdı!)**, **Uyanık BERT → KIRMIZI (yakaladı!)**. Solda tam ekran Kırmızı uyarı + **"AHMET'İ HEMEN ARA"** + yakına bildirim rozeti.
+   - **Vurgu:** Sağ panelde **Anahtar Kelime (Regex) → YEŞİL (kaçırdı!)**, **Uyanık BERT → KIRMIZI (yakaladı!)**. Solda tam ekran Kırmızı uyarı + **"AHMET'İ HEMEN ARA"** + **"YAKINIMA MESAJ GÖNDER"** düğmesi (tek dokunuşla hazır SMS; otomatik bildirim Faz 2).
 3. **Senaryo 2 — Zor Negatif (Gerçek Banka):**
    - *"bankadan aradılar yenilenen maaş kartım şubeye gelmiş şifre falan sormadılar"*
    - **Vurgu:** Regex *"şifre"* kelimesine takılıp yanlış alarm verirken Uyanık BERT olumsuz bağlamı anlayıp **YEŞİL** verir.

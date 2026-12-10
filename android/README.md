@@ -5,11 +5,11 @@ Kotlin + Jetpack Compose. Tüm işlem cihazda; internet izni YOK, ses kaydedilme
 ## Akış (3 Katmanlı Koruma)
 1. `UyanikScreeningService` (CallScreeningService): gelen aramayı engellemeden, rehberde (`READ_CONTACTS`) ve yerel güvenli listede (`CallTracker.isSafeHash`) olup olmadığına bakar. Rehber dışıysa yerelde işaretler (numara yalnızca tuzlu hash olarak).
 2. `CallStateReceiver` + `OngoingCallGuardReceiver` (`PHONE_STATE`):
-   - **Görüşme içi ("hatta tutma" koruması):** `OFFHOOK` anında zamanlayıcı kurar; yabancı görüşme **4 dk**'yı geçerse sakin hatırlatma, **6 dk**'yı geçerse yakına sessiz bilgi yer tutucusu çalışır (sesi dinlemeden).
+   - **Görüşme içi ("hatta tutma" koruması):** `OFFHOOK` anında zamanlayıcı kurar; yabancı görüşme **4 dk**'yı geçerse sakin hatırlatma, **6 dk**'yı geçerse *"Yakınına haber ver"* eylemli bildirim gösterir (sesi dinlemeden; SMS'i kullanıcı gönderir).
    - **Çağrı sonrası akıllı kontrol:** `IDLE` anında zamanlayıcıyı iptal eder; yalnızca rehber dışı + güvenli listede olmayan + süre ≥ eşik (varsayılan **45 sn**, 30/45/60 sn seçilebilir) ise tam ekran bildirimle `QuestionActivity`'yi açar.
 3. **Tek tuş danışman + Soru ekranı (`MainActivity` / `QuestionActivity`):** Ana ekrandaki *"Biri Aradı / Şüphelendim"* butonuyla istenen her an açılabilir; çağrı sonrası modda *"Tanıdığımdı, Bir Daha Sorma"* butonu numarayı yerel güvenli hash listesine ekler.
-4. `QuestionActivity`: Android TTS soruyu okur → mikrofon → sherpa-onnx (`seda-v0.2`) akışlı ASR → ONNX Runtime Mobile BERT (`clf3` `model.onnx` fp32) → `Decision` → yeşil/sarı/kırmızı ekran (büyük yazı + sesli okuma + tek tuşla `ACTION_DIAL` güvenilir yakın araması).
-5. Kırmızıda `FamilyNotifier` çağrılır. Şu an `LocalPlaceholderNotifier` (yalnızca yerel log). Firebase kurulunca yeni bir uygulama yazın.
+4. `QuestionActivity`: Android TTS soruyu okur → mikrofon → sherpa-onnx (`seda-v0.2`) akışlı ASR → ONNX Runtime Mobile BERT (`clf4` `model.onnx` fp32) → `Decision` → yeşil/sarı/kırmızı ekran (büyük yazı + sesli okuma + tek tuşla `ACTION_DIAL` güvenilir yakın araması).
+5. Yakına haber: `FamilyNotifier` arayüzünün üretim uygulaması `IntentFamilyNotifier`. Kırmızı ekrandaki *"YAKINIMA MESAJ GÖNDER"* düğmesi `ACTION_SENDTO` + `smsto:` ile kullanıcının SMS uygulamasını hazır mesajla açar; 6. dakikada aynı intent bir bildirim eylemi olarak sunulur. `SEND_SMS`/`INTERNET` izni yoktur, otomatik gönderim yoktur. Numara biçimleme ve mesaj metni saf Kotlin `FamilyMessage` içinde, `FamilyMessageTest` ile test edilir. `LocalPlaceholderNotifier` yalnızca testlerde kullanılır. Otomatik arka plan bildirimi (FCM / BiP) Faz 2'dedir.
 
 Bilerek kullanılmayanlar: `READ_CALL_LOG`, `AccessibilityService`.
 

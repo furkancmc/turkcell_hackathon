@@ -412,7 +412,7 @@
 
     function spokenText(karar) {
       if (karar === "kirmizi") {
-        return "Dikkat! Bu bir dolandırıcılık olabilir. Para, altın ya da şifre vermeyin. Telefonu kapatın ve yakınınızla konuşun. Yakınınıza haber verildi.";
+        return "Dikkat! Bu bir dolandırıcılık olabilir. Para, altın ya da şifre vermeyin. Telefonu kapatın. Yakınınızı arayın ya da ekrandaki düğmeyle ona mesaj gönderin.";
       }
       if (karar === "sari") {
         return "Dikkatli olun. Bu görüşmede şüpheli bir işaret var. Para, altın ya da şifre vermeyin. Emin değilseniz yakınınıza danışın.";
@@ -462,7 +462,7 @@
                 Tanımadığınız numarayla 4 dakikadır konuşuyorsunuz. Polis, savcı veya banka sizden asla para, altın ya da şifre istemez.
               </div>
               <div style="font-size:11px; color:#78350F; margin-top:5px; font-weight:700;">
-                Ses dinlenmez • 6. dakikada yakınınıza sessiz bilgi gider
+                Ses dinlenmez • 6. dakikada yakınınıza tek dokunuşla haber verebilirsiniz
               </div>
             </div>
 
@@ -509,7 +509,7 @@
                 <div>
                   <div style="font-size:10.5px; font-weight:800; color:#64748B;">GÜVENİLİR YAKIN</div>
                   <div style="font-size:16px; font-weight:900;">Oğlum Ahmet</div>
-                  <div style="font-size:12px; color:#475569;">Tehlikede haber verilir</div>
+                  <div style="font-size:12px; color:#475569;">Tehlikede tek dokunuşla aranır / mesaj atılır</div>
                 </div>
               </div>
             </div>
@@ -593,7 +593,7 @@
         body.innerHTML = `
           <div class="p-pad" style="background:#991B1B; color:#FFFFFF; text-align:center;">
             <div style="display:flex; flex-direction:column; gap:11px; align-items:center;">
-              <span style="padding:5px 12px; border-radius:99px; background:#FDE047; color:#111827; font-size:11px; font-weight:900;">✓ YAKININIZ AHMET'E HABER VERİLDİ</span>
+              <span style="padding:5px 12px; border-radius:99px; background:#FDE047; color:#111827; font-size:11px; font-weight:900;">YAKININIZ AHMET'E HABER VERİN</span>
               <div style="width:60px; height:60px; border-radius:99px; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:900;">!</div>
               <div style="font-size:32px; font-weight:900; letter-spacing:-0.02em; line-height:1;">TEHLİKE!</div>
               <p style="font-size:17px; font-weight:800; line-height:1.35;">Bu bir dolandırıcılık olabilir.<br/>Para, altın ya da şifre VERMEYİN.</p>
