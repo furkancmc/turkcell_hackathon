@@ -49,7 +49,7 @@ def yukle(ad: str) -> dict:
 def kaynaklar() -> dict:
     return {ad: yukle(ad) for ad in (
         "ses_ozet", "clf2_kiyas", "clf3_multiseed", "clf4_multiseed", "clf4_onnx_fp32_kiyas",
-        "clf4_onnx_int8_kiyas", "clf4_dilim", "clf4_onnx_olcum", "test_yeni_senaryo")}
+        "clf4_onnx_int8_kiyas", "clf4_dilim", "clf4_onnx_olcum", "test_yeni_senaryo", "android_apk")}
 
 
 METRIKLER = ("recall_dolandirici", "kirmizi_recall", "yanlis_alarm_orani", "yanlis_alarm_kirmizi", "makro_f1")
@@ -211,6 +211,8 @@ KILIT_YOLLAR = {
     "fp32_ms_batch": "clf4_onnx_olcum:bicimler.fp32.ms_batch",
     "fp32_ms_ornek": "clf4_onnx_olcum:bicimler.fp32.ms_ornek",
     "fp32_logit_farki": "clf4_onnx_olcum:bicimler.fp32.maks_logit_farki_torch",
+    # Android (CI olcumu)
+    "apk_debug_mb": "android_apk:boyut_mb",
 }
 
 

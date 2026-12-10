@@ -16,6 +16,7 @@ Bu belge projenin açık işlerini ve sonraki fazlarını listeler. Tamamlanan i
 ## Ürün
 - [ ] **Faz 2 — Otomatik yakın bildirimi:** Şu an kırmızı uyarıda tek dokunuşla SMS/arama var. Arka planda otomatik bildirim (FCM / BiP) Faz 2'de.
 - [ ] Soru eşiği (45 sn) ve görüşme içi eşikleri (4 dk / 6 dk) kullanıcı testleriyle ayarlama.
+- [ ] APK boyutunu küçültme: ABI'ye göre bölme (App Bundle), model sıkıştırma / statik nicemleme denemesi.
 - [ ] Sahte SMS koruma modülü.
 - [ ] **Faz 3 — Operatör entegrasyonu:** Açık rızayla ağ tarafı risk sinyali / canlı uyarı.
 

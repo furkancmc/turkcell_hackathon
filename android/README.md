@@ -21,7 +21,7 @@ python -m asr.download_models --models seda-v0.2
 python -m classifier.train ... && python -m classifier.export_onnx   # outputs/clf/onnx
 python android/fetch_assets.py        # AAR + model dosyalarını assets/ ve libs/ altına koyar
 ```
-Sonra Android Studio ile `android/` klasörünü açın (Gradle wrapper jar'ı Studio üretir; JDK 17 gerekir) ve telefonda çalıştırın.
+Sonra `cd android && ./gradlew testDebugUnitTest assembleDebug` (JDK 17 + Android SDK) ya da Android Studio ile `android/` klasörünü açıp telefonda çalıştırın. Aynı derleme her push'ta GitHub Actions'ta (`.github/workflows/android.yml`) çalışır ve debug APK'yı iş akışı çıktısı olarak yükler.
 
 ## Önemli teknik notlar
 - `sherpa-onnx-static-link-onnxruntime` AAR'ı kullanılır: normal AAR kendi `libonnxruntime.so`'sunu getirir ve `onnxruntime-android` ile "duplicate native library" hatası verir.

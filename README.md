@@ -1,5 +1,7 @@
 # Uyanık — Cihaz Üzerinde Çalışan Türkçe Telefon Dolandırıcılığı Koruma Asistanı
 
+[![Android CI](https://github.com/furkancmc/turkcell_hackathon/actions/workflows/android.yml/badge.svg)](https://github.com/furkancmc/turkcell_hackathon/actions/workflows/android.yml)
+[![Python CI](https://github.com/furkancmc/turkcell_hackathon/actions/workflows/python.yml/badge.svg)](https://github.com/furkancmc/turkcell_hackathon/actions/workflows/python.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-0F4C81.svg)](#hızlı-başlangıç-3-komutta-çalıştır)
 [![Android 10+](https://img.shields.io/badge/Android-10%2B%20Compose-1B5E20.svg)](#android-uygulaması-kurulumu)
 [![On-Device Offline](https://img.shields.io/badge/Çalışma-100%25%20Çevrimdışı%20%7C%200%20KB%20Ağ-16A34A.svg)](#3-katmanlı-koruma-mimarisi)
@@ -185,11 +187,17 @@ Embedding tablosu (65,5 MB) dinamik MatMul nicemlemesinden etkilenmediği için 
 
 ## 4. Android Uygulaması Kurulumu
 
+**Hazır APK:** Her push'ta [Android CI](https://github.com/furkancmc/turkcell_hackathon/actions/workflows/android.yml) projeyi derler, JUnit testlerini (`CallPolicyTest`, `DecisionTest`, `WordPieceTokenizerTest`) çalıştırır ve imzasız **debug APK**'yı iş akışı çıktısı (`uyanik-debug-apk`) olarak yükler. Debug APK boyutu **287,8 MB**'tır (CI çıktısı; büyük kısmı modellerden gelir: `clf4` fp32 118,2 MB + `seda-v0.2` + iki ARM ABI için native kütüphaneler). Boyut küçültme (ABI bölme, model sıkıştırma) yol haritasındadır.
+
+Yerelde derlemek için (JDK 17 + Android SDK):
+
 ```bash
-# 1) Modelleri ve Android assets + sherpa-onnx statik AAR paketini tek komutla hazırla:
+# 1) Modelleri ve Android assets + sherpa-onnx AAR paketini tek komutla hazırla:
 python setup_demo.py --android
 
-# 2) Android Studio (JDK 17) ile android/ klasörünü açın, Sync & Run yapın.
+# 2) Testler ve debug APK
+cd android && ./gradlew testDebugUnitTest assembleDebug
+# ya da Android Studio ile android/ klasörünü açıp Run
 ```
 
 Ayrıntılı teknik notlar ve izin mimarisi: [android/README.md](android/README.md)
@@ -248,7 +256,7 @@ python -m eval.plot_results --tag clf4
 ## 7. Bilinen Sınırlar (Dürüst Notlar) ve Lisans
 
 - **Sentetik veri:** Mevcut tüm metrikler 3 farklı LLM + sentetik TTS + telefon kanalı simülasyonu üzerindendir. Gerçek yaşlı gönüllülerle rızalı ses doğrulaması (`eval/asr_test.csv` + `python -m asr.asr_eval --lm`) bir sonraki zorunlu adımdır.
-- **Android derleme:** Tüm Kotlin/Compose kaynak kodu, 3 katmanlı koruma mantığı ve JUnit testleri hazırdır; JDK 17 / Android Studio ile fiziksel cihaz doğrulaması ve Firebase/BiP gerçek yakın bildirimi entegrasyonu sıradadır.
+- **Android:** Uygulama CI'da derleniyor ve birim testleri geçiyor; ancak **fiziksel cihazda henüz doğrulanmadı** (çağrı tarama rolü, tam ekran bildirim izni, TTS, mikrofon, üretici arka plan kısıtları). Cihaz üzerindeki süre ve bellek ölçümleri de henüz alınmadı.
 ### Geliştirme Araçları
 
 Kodun ve dokümantasyonun yazımında yapay zekâ kodlama asistanından yararlanılmıştır. Problem tanımı, mimari ve tasarım kararları, veri ve deney tasarımı, deneylerin yürütülmesi ve sonuçların yorumlanması ekip tarafından yapılmıştır. Raporlanan tüm sayılar `eval/sonuc/*.json` dosyalarındaki ölçümlerden gelir.
