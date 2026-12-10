@@ -26,6 +26,9 @@ android {
     buildFeatures { compose = true }
     // .onnx dosyalari sikistirilmasin (buyuk model dosyalari assets'ten hizli acilsin)
     androidResources { noCompress += listOf("onnx", "txt", "json") }
+    // Yalnizca ARM hedefleniyor (abiFilters). sherpa "static-link" AAR'inin x86 kopyasi yine de dinamik
+    // libonnxruntime.so getiriyor ve onnxruntime-android ile cakisiyor; x86/x86_64'u paketlemeden cikar.
+    packaging { jniLibs { excludes += listOf("lib/x86/**", "lib/x86_64/**") } }
     testOptions { unitTests.isReturnDefaultValues = true }
 }
 
@@ -42,8 +45,8 @@ dependencies {
 
     // ONNX Runtime Mobile (siniflandirici)
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
-    // sherpa-onnx: ORT'yi STATIK gomen surum. Normal AAR kendi libonnxruntime.so'sunu getirir ve
-    // onnxruntime-android ile "duplicate native library" catismasi yapar. fetch_assets.py indirir.
+    // sherpa-onnx: ORT'yi ARM'da STATIK gomen surum. Normal AAR kendi libonnxruntime.so'sunu getirir ve
+    // onnxruntime-android ile "duplicate native library" catismasi yapar (x86 icin yukaridaki excludes). fetch_assets.py indirir.
     implementation(files("libs/sherpa-onnx-static-link-onnxruntime-2.0.3.aar"))
 
     testImplementation("junit:junit:4.13.2")
