@@ -223,7 +223,8 @@ python -m eval.plot_results --tag clf4
 | [eval/](eval/) | `benchmark.py`, `multiseed.py`, `train_clf4.py`, `error_analysis.py`, `plot_results.py`, `eval/sonuc/*.json`, `eval/grafikler/*.svg` |
 | [docs/BASVURU_TASLAGI.md](docs/BASVURU_TASLAGI.md) | Turkcell YTL 5 değerlendirme kriterine göre başvuru raporu, iş modeli ve en sert 10 jüri sorusu |
 | [docs/SUNUM_VE_VIDEO_SENARYOSU.md](docs/SUNUM_VE_VIDEO_SENARYOSU.md) | 8 slaytlık final sunum akışı ve 3 dakikalık demo video çekim senaryosu |
-| [PROJE_DURUMU.md](PROJE_DURUMU.md) | Kronolojik devir belgesi, ortam notları ve açık konular |
+| [ROADMAP.md](ROADMAP.md) | Açık işler, doğrulama planı ve sonraki fazlar |
+| [LICENSE](LICENSE) | Apache-2.0 (yalnızca bu repodaki kod ve belgeler) |
 
 ---
 
@@ -231,7 +232,15 @@ python -m eval.plot_results --tag clf4
 
 - **Sentetik veri:** Mevcut tüm metrikler 3 farklı LLM + sentetik TTS + telefon kanalı simülasyonu üzerindendir. Gerçek yaşlı gönüllülerle rızalı ses doğrulaması (`eval/asr_test.csv` + `python -m asr.asr_eval --lm`) bir sonraki zorunlu adımdır.
 - **Android derleme:** Tüm Kotlin/Compose kaynak kodu, 3 katmanlı koruma mantığı ve JUnit testleri hazırdır; JDK 17 / Android Studio ile fiziksel cihaz doğrulaması ve Firebase/BiP gerçek yakın bildirimi entegrasyonu sıradadır.
-- **Lisans & Atıflar:**
-  - `seda-v0.2` (`atasoglu/seda-v0.2`): **CC-BY-SA-4.0** (atıf + aynı lisans şartı; ticari ürünleşme fazında Apache-2.0 lisanslı `seda-v0.1` veya kendi ince ayarlı akustik model planlanmaktadır).
-  - `sherpa-onnx`: Apache-2.0 · `turkish-small-bert-uncased`: YTÜ COSMOS ekibine atıfla.
-  - Gizli anahtarlar (`.env`) repoda bulunmaz; canlı demo hiçbir API anahtarı istemez.
+### Geliştirme Araçları
+
+Kodun ve dokümantasyonun yazımında yapay zekâ kodlama asistanından yararlanılmıştır. Problem tanımı, mimari ve tasarım kararları, veri ve deney tasarımı, deneylerin yürütülmesi ve sonuçların yorumlanması ekip tarafından yapılmıştır. Raporlanan tüm sayılar `eval/sonuc/*.json` dosyalarındaki ölçümlerden gelir.
+
+### Lisans ve Atıflar
+
+- **Bu repodaki kod ve belgeler:** [Apache-2.0](LICENSE).
+- **Modeller repoya gömülü değildir**, ayrı indirilir ve kendi lisanslarına tabidir:
+  - `seda-v0.2` (`atasoglu/seda-v0.2`, Türkçe ASR): **CC-BY-SA-4.0**. `setup_demo.py` ve `android/fetch_assets.py` modeli kullanıcının makinesine kaynağından indirir; repo bu modeli içermez ve yeniden dağıtmaz. Modeli içeren bir APK dağıtıldığında atıf ve aynı lisans şartı model dosyaları için geçerlidir. Ticari faz için Apache-2.0 uyumlu bir ASR modeline geçiş planlanmıştır ([ROADMAP.md](ROADMAP.md)).
+  - `clf4` sınıflandırıcı ağırlıkları: GitHub Release [`v1.0-clf4`](https://github.com/furkancmc/turkcell_hackathon/releases/tag/v1.0-clf4) üzerinden ayrı dağıtılır. Temel model `ytu-ce-cosmos/turkish-small-bert-uncased` (YTÜ COSMOS ekibine atıfla).
+  - `sherpa-onnx`: Apache-2.0.
+- Gizli anahtarlar (`.env`) repoda bulunmaz; canlı demo hiçbir API anahtarı istemez.

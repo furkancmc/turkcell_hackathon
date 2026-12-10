@@ -79,3 +79,7 @@ data/work/
 # Loglar
 *.log
 data/raw_ses/
+
+# Yerel calisma notlari (repoda tutulmaz)
+CLAUDE.md
+PROJE_DURUMU.md
