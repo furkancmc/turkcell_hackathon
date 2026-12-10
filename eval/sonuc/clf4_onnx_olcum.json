@@ -1,0 +1,24 @@
+{
+  "ornek_sayisi_batch": 3,
+  "tekrar": 50,
+  "islemci": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "onnxruntime": "1.32.0",
+  "max_len": 192,
+  "bicimler": {
+    "fp32": {
+      "dosya": "model.onnx",
+      "boyut_mb": 118.2,
+      "ms_batch": 8.9,
+      "ms_ornek": 3.0,
+      "maks_logit_farki_torch": 0.0
+    },
+    "int8": {
+      "dosya": "model.int8.onnx",
+      "boyut_mb": 79.8,
+      "ms_batch": 6.3,
+      "ms_ornek": 2.1,
+      "maks_logit_farki_torch": 0.5105
+    }
+  },
+  "embedding_mb": 65.5
+}

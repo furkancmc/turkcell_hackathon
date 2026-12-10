@@ -40,7 +40,7 @@ python scripts/asr_transcribe.py --in data/work/x.phone.jsonl --out data/process
 | `asr_text`, `wer`, `asr_model` | seda çıktısı; WER `jiwer` + Türkçe normalizasyon (`asr/normalize.py`) |
 
 ## Model seçimi ve lisans
-- **seda-v0.2** (`atasoglu/seda-v0.2`): Hub'dan lisans sorgulanır, **CC BY-SA 4.0** ise kullanılır (log'a yazılır). Şart: **atıf + aynı lisansla paylaşım**. Kaynak: sherpa-onnx için int8 Zipformer, FLEURS-TR WER ≈ %6–9.
+- **seda-v0.2** (`atasoglu/seda-v0.2`): Hub'dan lisans sorgulanır, **CC BY-SA 4.0** ise kullanılır (log'a yazılır). Şart: **atıf + aynı lisansla paylaşım**. Kaynak: sherpa-onnx için int8 Zipformer; model kartındaki doğruluk bilgisi için bkz. https://huggingface.co/atasoglu/seda-v0.2
 - Olmazsa **seda-v0.1** (Apache-2.0). `zipformer-asr-turkish-v1` Hub'da aranır ama dosya yapısı doğrulanmadan otomatik kullanılmaz; hiçbiri olmazsa betik durur (uydurma model yok).
 - edge-tts, Microsoft'un çevrimiçi servisini kullanır (internet gerekir); çıktılarının model eğitiminde kullanımı için hizmet şartları kontrol edilmeli. Chatterbox MIT lisanslıdır, çıktıya Perth filigranı ekler.
 - **Sentetik ses ≠ gerçek ses.** Burada ölçülen WER, temiz sentetik sesin telefon kanalına düşürülmüş halidir; gerçek yaşlı konuşmasını yansıtmaz.

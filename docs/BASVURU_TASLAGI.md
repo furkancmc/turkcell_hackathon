@@ -1,6 +1,6 @@
 # Uyanık — Turkcell "Yarının Teknoloji Liderleri" 2026–2027 Başvuru Taslağı ve Jüri Dosyası
 
-> **Not:** Bu belge, `basvuru-dokumani.docx` resmi şablonuna aktarılmak üzere yarışmanın 5 temel değerlendirme kriterine (*teknik yeterlilik, uygulanabilirlik/ölçeklenebilirlik, özgünlük, sosyal etki, proje/zaman yönetimi*) göre hazırlanmıştır. Tüm metrikler doğrudan [eval/sonuc/](../eval/sonuc/) JSON kayıtlarından alınmıştır.
+> **Not:** Bu belge, `basvuru-dokumani.docx` resmi şablonuna aktarılmak üzere yarışmanın 5 temel değerlendirme kriterine (*teknik yeterlilik, uygulanabilirlik/ölçeklenebilirlik, özgünlük, sosyal etki, proje/zaman yönetimi*) göre hazırlanmıştır. Tüm metrikler [eval/sonuc/](../eval/sonuc/) JSON kayıtlarından gelir; tablolar `python scripts/metrik_tablolari.py` ile üretilir, metindeki sayıların kaynakları [SAYI_DOGRULAMA.md](SAYI_DOGRULAMA.md) dosyasındadır.
 
 ---
 
@@ -9,8 +9,8 @@
 **Uyanık**, 65 yaş ve üzeri bireyleri polis, savcı, banka, telekom ve e-Devlet/SGK kılığındaki telefon dolandırıcılıklarına karşı koruyan, **internetsiz, ses kaydetmeyen ve tamamen cihaz üzerinde çalışan** 3 katmanlı Türkçe yapay zekâ asistanıdır.
 
 - **Tema:** Yapay Zekâ, Veri Bilimi ve Akıllı Sistemler *(ikincil uyum: Siber Güvenlik ve Dijital Güven)*
-- **Temel Fark:** Android 10+ işletim sisteminin çağrı sesi kaydını yasaklamasını erişilebilirlik hileleriyle aşmaya çalışmaz; bunun yerine **%100 yasal, KVKK uyumlu, sıfır bulut maliyetli 3 katmanlı koruma** sunar.
-- **Teknik Çekirdek:** Akışlı Türkçe ASR (`seda-v0.2`, sherpa-onnx CPU) + çok etiketli Türkçe sinyal sınıflandırıcı (`turkish-small-bert-uncased`, ONNX `fp32`, ~2 ms/örnek) + iki kademeli karar motoru (`Yeşil / Sarı / Kırmızı`).
+- **Temel Fark:** Android 10+ işletim sisteminin canlı çağrı sesine 3. parti uygulamaların erişimini kapatmasını erişilebilirlik hileleriyle aşmaya çalışmaz; bunun yerine **çağrı sesine erişmeden, KVKK ilkelerini gözeten ve bulut çıkarım maliyeti olmayan 3 katmanlı koruma** sunar.
+- **Teknik Çekirdek:** Akışlı Türkçe ASR (`seda-v0.2`, sherpa-onnx CPU) + çok etiketli Türkçe sinyal sınıflandırıcı (`turkish-small-bert-uncased`, ONNX `fp32`, geliştirme makinesi CPU'sunda ~3 ms/örnek) + iki kademeli karar motoru (`Yeşil / Sarı / Kırmızı`).
 
 ---
 
@@ -36,7 +36,7 @@ Uyanık, kullanıcıyı her aramada rahatsız etmeyen ve gerçek dolandırıcıl
 | Katman | Tetikleme Koşulu | Ne Yapar? | Çözdüğü Gerçek Hayat Sorunu |
 |---|---|---|---|
 | **Katman 1: Görüşme İçi "Hatta Tutma" Koruması** | Rehber dışı gelen arama **4 dk**'yı geçerse (sesi dinlemeden) | Ekranda sakin hatırlatma bildirimi (*"Polis/savcı para veya şifre istemez"*); **6 dk**'da güvenilir yakına sessiz bilgi | Dolandırıcının telefonu kapatmadan yaşlıyı ATM/bankaya yürütmesi |
-| **Katman 2: Tek Tuş "Biri Aradı / Şüphelendim" Danışmanı** | Kullanıcı ana ekrandaki büyük tuşa istediği an basar | 10 sn sesli anlatım → 2 sn'de 6 dolandırıcılık sinyali analizi → Yeşil/Sarı/Kırmızı + tek tuşla yakını arama | Zorlama olmadan, şüphe anında güvenilir sesli yardımcı |
+| **Katman 2: Tek Tuş "Biri Aradı / Şüphelendim" Danışmanı** | Kullanıcı ana ekrandaki büyük tuşa istediği an basar | 10 sn sesli anlatım → cihaz üzerinde 6 dolandırıcılık sinyali analizi → Yeşil/Sarı/Kırmızı + tek tuşla yakını arama | Zorlama olmadan, şüphe anında güvenilir sesli yardımcı |
 | **Katman 3: Akıllı Çağrı Sonrası Kontrol** | Yalnızca **gelen + rehber dışı + güvenli listede olmayan + ≥45 sn** (30/45/60 sn ayarlanabilir) çağrı bitince | Sesli soru sorar; *"Tanıdığımdı, Bir Daha Sorma"* butonu numarayı tuzlu hash ile yerel beyaz listeye ekler | Kargo/yanlış numara gibi kısa aramalarda kullanıcıyı hiç yormadan nadir uzun yabancı aramaları yakalama |
 
 ### İki Kademeli Karar Kuralı
@@ -58,15 +58,22 @@ Uyanık, kullanıcıyı her aramada rahatsız etmeyen ve gerçek dolandırıcıl
 - **Sentetik telefon kanalı + ASR hattı:** 1099 / 1099 kayıt **0 hata** ile TTS (`edge-tts` + `evren-voxcpm2`) → telefon bant/gürültü kanalı → yerel `seda-v0.2` ASR'dan geçirildi (**4,58 saat** ses, ortalama WER **%9,71**, medyan **%7,14**; 30 sn+ uzun kayıtlarda WER **%6,66**).
 
 ### 4.2. Sınıflandırıcı Sonuçları (Gürültülü ASR Metinleri Üzerinde)
-- **Anahtar kelime (regex) neden yetmiyor?** Meşru banka/sigorta/kargo görüşmelerinde de *banka, para, kart, şifre sormadı* ifadeleri geçtiği için `keywords.py` normal aramaların **%66,7–79,6'sında yanlış alarm** (%36,5–42,6 Kırmızı panik bildirimi) üretir. Uyanık BERT bağlam ve olumsuzluğu anlayarak yanlış alarmı **%1–5** aralığına indirir.
+- **Anahtar kelime (regex) neden yetmiyor?** Meşru banka/sigorta/kargo görüşmelerinde de *banka, para, kart, şifre sormadı* ifadeleri geçtiği için `keywords.py` ASR metinlerinde normal aramaların `val`'de **%77,8**, `test`'te **%66,7**'sinde yanlış alarm üretir (`test_model`'de %9,7). Aynı kümelerde BERT (`clf4` ONNX `fp32`) yanlış alarm oranı **%0,0–%6,3** aralığındadır (`test`: %6,3, `test_model`: %0,0).
 - **ASR-destekli + hedefli çok tohumlu eğitim (`clf4`, 3 seed: `42, 123, 2026`):** Sahte telekom/operatör, sahte e-Devlet/SGK, sahte icra/vergi ve hedefli şifre/kurye + zor normal örnekleri (130 ek eğitim kaydı, sabit `val`/`test`/`test_model` dokunulmadan) ile:
-  - `test` (görülmemiş aile, ASR): Dolandırıcı recall **%94,9 ± 0,4**, Kırmızı recall **%85,7 ± 1,0**, Makro F1 **0,778 ± 0,032** (`seed=123` ONNX `fp32`: **F1 0,818**, Kırmızı FA **%1,6**).
-  - `test_model` (`gemma`, ASR): Dolandırıcı recall **%96,1 ± 1,6**, Kırmızı recall **%82,9 ± 2,3**, Yanlış alarm **%1,1 ± 1,5** (`seed=123`: **%0,0**), Makro F1 **0,714**, `kurye_teslim` recall **%82**.
+  - `test` (görülmemiş aile, ASR): Dolandırıcı recall **%94,9 ± 0,5**, Kırmızı recall **%85,7 ± 1,0**, Makro F1 **0,778 ± 0,032** (`seed=123` ONNX `fp32`: **F1 0,818**, Kırmızı FA **%1,6**).
+  - `test_model` (`gemma`, ASR): Dolandırıcı recall **%96,1 ± 1,6**, Kırmızı recall **%82,9 ± 2,3**, Yanlış alarm **%1,1 ± 1,5** (`seed=123`: **%0,0**), Makro F1 **0,714 ± 0,009**, `kurye_teslim` recall **%82**.
   - `test_yeni` (telekom / e-Devlet / icra holdout, n=12): **%100 yakalama, %0 yanlış alarm, F1 0,875**.
 - **Kaçamak ("yarım ağız") cevap dayanıklılığı (`clf4` ONNX `fp32`):** Yaşlı kullanıcı açık cevap verdiğinde `test` ASR dolandırıcı recall **%97,5** (Kırmızı **%92,1**, F1 **0,845**); dolandırıcının telkiniyle bilgi saklamaya çalıştığında (*yarım ağız*) dahi `test` ASR'de **%83,3** (F1 **0,714**), `test_model` ASR'de **%90,9** (FA **%0,0**, F1 **0,565** vs regex **0,377**) yakalama sağlanır.
 
 ### 4.3. Cihaz İçi Optimizasyon Kararı (ONNX `fp32` vs. Dinamik `int8`)
-Gerçek test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38 MB yer kazandırırken (embedding tablosu 65,5 MB sabit kaldığı için) `clf4`'te `test` temiz makro F1'ini **12,9 puan** (`0,802 → 0,673`), Kırmızı recall'u **15,4 puan** (`%83,3 → %67,9`) düşürdü. Buna karşılık **`fp32` ONNX (`model.onnx`, 118,2 MB)** CPU'da **6,0 ms / batch(3)** (~2,0 ms/örnek) hızla ve **0,0000 logit sapmasıyla** çalıştığı için üretimde `fp32` tercih edildi.
+Test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38,4 MB yer kazandırırken (embedding tablosu 65,5 MB sabit kaldığı için) `clf4`'te `test` temiz makro F1'ini **12,9 puan** (`0,802 → 0,673`), Kırmızı recall'u **15,5 puan** (`0,833 → 0,679`) düşürdü. **`fp32` ONNX (`model.onnx`, 118,2 MB)** PyTorch'a göre **0,0000 logit farkıyla** çalıştığı için üretimde `fp32` tercih edildi. Geliştirme makinesi CPU'sunda süre 8,9 ms / batch(3) (~3,0 ms/örnek) ölçüldü ([clf4_onnx_olcum.json](../eval/sonuc/clf4_onnx_olcum.json)); telefon ölçümü [eval/cihaz_olcum/](../eval/cihaz_olcum/) protokolüyle alınacaktır.
+
+<!-- METRIK:onnx_kiyas -->
+| Biçim | Boyut | CPU süresi (batch=3) | Maks. logit farkı (PyTorch'a göre) | `test` temiz / ASR F1 | `test` temiz KırmRec | `test_model` ASR DolRec |
+|---|---:|---:|---:|---:|---:|---:|
+| ONNX `fp32` (`model.onnx`) | 118,2 MB | 8,9 ms (3,0 ms/örnek) | 0,0000 | 0,802 / 0,818 | 0,833 | 0,961 |
+| ONNX `int8` (`model.int8.onnx`) | 79,8 MB | 6,3 ms (2,1 ms/örnek) | 0,5105 | 0,673 / 0,739 | 0,679 | 0,882 |
+<!-- /METRIK -->
 
 ### 4.4. Gizlilik ve Güvenlik (Privacy-by-Design)
 - Android manifestinde `INTERNET`, `READ_CALL_LOG`, `ACCESSIBILITY_SERVICE` izinleri **bilerek yoktur**.
@@ -87,7 +94,7 @@ Gerçek test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38 
    - Turkcell operatör düzeyindeki **spam / ilk kez arayan numara risk skoru**, Katman 3 tetikleyicisini besleyerek yalnız gerçekten riskli aramalarda devreye girer.
    - Gelir modeli: *Turkcell Ailem / Güvenli Hat* paketine dahil katma değerli servis (aylık küçük ek paket veya sadakat/churn azaltıcı fark yaratan özellik) + bankalar/sigorta şirketleriyle B2B2C ortaklık (*dolandırıcılık tazmin/itibar kaybı önleme*).
 3. **Faz 3 — Açık Rızalı Operatör-Kenarı (VoLTE / IMS Edge) Gerçek Zamanlı Koruma:**
-   - Android 3. parti uygulamalarının teknik sınırını aşan stratejik sıçrama: kullanıcının ve vasisinin açık rızasıyla aynı 2 ms'lik Türkçe `seda + Small-BERT` motoru Turkcell ağ kenarında (edge) çalışarak dolandırıcı hattı kapatmadan canlı uyarı üretebilir.
+   - Android 3. parti uygulamalarının teknik sınırını aşan stratejik sıçrama: kullanıcının ve vasisinin açık rızasıyla aynı Türkçe `seda + Small-BERT` motoru Turkcell ağ kenarında (edge) çalışarak dolandırıcı hattı kapatmadan canlı uyarı üretebilir.
 
 ---
 
@@ -105,19 +112,19 @@ Gerçek test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38 
 ## 7. Jüri Soru-Cevap Kalkanı (En Sert 10 Soru ve Hazır Cevaplar)
 
 1. **"Neden telefon görüşmesini canlı dinlemiyorsunuz?"**
-   - *Cevap:* Android 10+ çağrı sesi kaydını 3. parti uygulamalara engeller; erişilebilirlik hileleri Play Store ve KVKK ihlalidir. Uyanık hem bugün %100 yasal çalışır (3 katmanlı koruma), hem de Faz 3'te Turkcell operatör entegrasyonuyla açık rızalı ağ-kenarı canlı korumaya aynı 2 ms'lik modelle doğrudan geçebilir.
+   - *Cevap:* Android 10+ canlı çağrı sesine 3. parti uygulamaların erişimini kapatır (işletim sistemine gömülü özellikler bu kısıtın dışındadır); erişilebilirlik hileleri Play Store politikaları ve KVKK açısından sürdürülemez. Uyanık bugün bu sınırlar içinde çalışır (3 katmanlı koruma); canlı çağrı analizi ise ancak Faz 3'te operatör entegrasyonuyla, açık rızayla, ağ tarafında aynı modelle mümkün olur.
 2. **"Dolandırıcı telefonu kapatmadan yaşlıyı bankaya götürüyor, çağrı sonrası geç kalmaz mı?"**
    - *Cevap:* Tam bu yüzden **Katman 1 (Görüşme İçi 4 dk / 6 dk Koruma)** var. Sesi dinlemeden, rehber dışı görüşme 4 dk'yı geçince sakin hatırlatma, 6 dk'yı geçince yakına sessiz bilgi gidiyor.
 3. **"Her aramadan sonra soru çıkarsa yaşlı uygulamayı silmez mi?"**
    - *Cevap:* Her aramada çıkmaz. Yalnızca **gelen + rehber dışı + güvenli listeye eklenmemiş + ≥45 sn** süren nadir aramalarda çıkar; tek dokunuşla *"Tanıdığımdı, bir daha sorma"* deyince o numaranın hash'i bir daha sorulmaz.
 4. **"Bunun için BERT'e ne gerek var, basit anahtar kelime (regex) yetmez mi?"**
-   - *Cevap:* Ölçtük: aynı ASR testinde regex (`keywords.py`) normal aramaların **%67–80'inde yanlış alarm** (%37–43 Kırmızı panik!) verirken BERT yanlış alarmı **%1–4**'e düşürüyor. Çünkü meşru banka aramalarında da *"şifre sormadılar, kart şubede"* gibi kelimeler geçiyor; bağlamı yalnız BERT anlıyor.
+   - *Cevap:* Ölçtük: görülmemiş aile testinde (`test`, ASR) regex (`keywords.py`) normal aramaların **%66,7**'sinde yanlış alarm (%36,5 Kırmızı) verirken BERT yanlış alarm oranı **%6,3** (Kırmızı %1,6). Çünkü meşru banka aramalarında da *"şifre sormadılar, kart şubede"* gibi kelimeler geçiyor; bağlamı yalnız BERT anlıyor.
 5. **"Dolandırıcı 'kimseye söyleme' dediyse yaşlı uygulamaya da saklamaz mı?"**
-   - *Cevap:* Bunu veri tasarımında `yarim_agiz` (kaçamak cevap) parametresiyle özellikle modelledik ve ayrı dilim olarak ölçtük. Yaşlı bilgi saklamaya çalışsa bile BERT görülmemiş ailelerde **%75**, görülmemiş modelde **%91** dolandırıcılığı yakalayabiliyor.
+   - *Cevap:* Bunu veri tasarımında `yarim_agiz` (kaçamak cevap) parametresiyle özellikle modelledik ve ayrı dilim olarak ölçtük. Yaşlı bilgi saklamaya çalışsa bile BERT (ASR) görülmemiş ailelerde **%83,3**, görülmemiş modelde **%90,9** dolandırıcılığı yakalıyor; ancak bu dilimde Kırmızı recall düşüyor (%66,7 / %57,1). Bu, gerçek kullanıcı testinde özellikle izleyeceğimiz zayıf nokta.
 6. **"Veriniz tamamen sentetik, gerçek yaşlı sesinde çökmez mi?"**
-   - *Cevap:* Dürüstçe belirtiyoruz: mevcut metrikler telefon kanalı + %9,7 WER'li sentetik ASR üstündendir ve gerçek yaşlı sesinde WER daha yüksek olacaktır. Bu yüzden ASR-destekli eğitimle gürültüye dayanıklılık kazandırdık ve başvuru öncesi 20–30 rızalı gönüllüyle gerçek ses doğrulamasını (`eval/asr_test.csv`) tamamlıyoruz.
+   - *Cevap:* Dürüstçe belirtiyoruz: mevcut metrikler telefon kanalı + ortalama %9,71 WER'li sentetik ASR üstündendir ve gerçek yaşlı sesinde WER daha yüksek olacaktır. Bu yüzden ASR-destekli eğitimle gürültüye dayanıklılık kazandırdık ve başvuru öncesi 20–30 rızalı gönüllüyle gerçek ses doğrulamasını (`eval/asr_test.csv`) tamamlıyoruz.
 7. **"Neden `int8` değil `fp32` ONNX kullandınız?"**
-   - *Cevap:* Ölçerek karar verdik. Dinamik `int8` yalnızca 38 MB yer kazandırırken `test` F1'ini 7,2 puan düşürdü ve Kırmızı yanlış alarmı 4 katına çıkardı. `fp32` ise ~2 ms/örnek hızında sıfır doğruluk kaybıyla çalışıyor.
+   - *Cevap:* Ölçerek karar verdik. Dinamik `int8` yalnızca 38,4 MB yer kazandırırken `test` (temiz) makro F1'ini 12,9 puan, Kırmızı recall'u 15,5 puan düşürdü. `fp32` PyTorch ile aynı çıktıyı veriyor (logit farkı 0,0000).
 8. **"`seda-v0.2` CC-BY-SA-4.0 lisanslı; ticari ürün/yatırım modelinde sorun olmaz mı?"**
    - *Cevap:* Farkındayız. MVP'de atıf ve aynı lisans şartına uyuyoruz; ticari faza geçerken Apache-2.0 lisanslı `seda-v0.1` veya kendi izinli Türkçe veri setimizle eğiteceğimiz ticari lisanslı Zipformer modeline geçeceğiz.
 9. **"Yaşlı kullanıcı bu ekranları gerçekten kullanabilir mi?"**

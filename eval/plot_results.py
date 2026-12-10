@@ -89,7 +89,10 @@ def plot_bert_vs_regex(tag: str, kiyas: dict) -> Path:
             parts.append(f'<text x="{bx + bw/2:.1f}" y="{by - 6:.1f}" text-anchor="middle" font-family="{FONT}" font-size="11.5" font-weight="800" fill="{col}">%{v:.1f}</text>')
         parts.append(f'<text x="{cx:.1f}" y="{chart_y + chart_h + 24}" text-anchor="middle" font-family="{FONT}" font-size="12" font-weight="700" fill="{INK}">{_esc(label)}</text>')
 
-    parts.append(f'<text x="28" y="{h - 16}" font-family="{FONT}" font-size="11.5" fill="{MUTED}">Daha düşük = daha iyi. Regex normal aramaların %67–78&apos;inde yanlış alarm üretirken BERT bağlamı anlayarak %0–4 bandında kalır.</text>')
+    fa_b = [d["bert"]["yanlis_alarm_orani"] * 100 for _, d in gruplar]
+    fa_r = [d["keywords"]["yanlis_alarm_orani"] * 100 for _, d in gruplar]
+    aralik = lambda xs: f"%{min(xs):.1f}–%{max(xs):.1f}".replace(".", ",")
+    parts.append(f'<text x="28" y="{h - 16}" font-family="{FONT}" font-size="11.5" fill="{MUTED}">Daha düşük = daha iyi. Bu kümelerde yanlış alarm: regex {aralik(fa_r)}, BERT {aralik(fa_b)}.</text>')
     out = OUT_DIR / "01_bert_vs_regex.svg"
     out.write_text(_svg_wrap(w, h, "Neden Yapay Zekâ? — BERT vs. Anahtar Kelime Yanlış Alarm Oranı", "Gürültülü seda-v0.2 ASR metinleri üzerinde normal (meşru) çağrılardaki yanlış alarm yüzdesi", "\n  ".join(parts)), encoding="utf-8")
     return out
@@ -273,19 +276,23 @@ def plot_onnx_tradeoff(fp32: dict, int8: dict, tag: str) -> Path:
     """5. ONNX fp32 vs dinamik int8 karar grafigi."""
     w, h = 820, 340
     parts = []
+    # Boyut/sure/logit farki elle yazilmaz: python -m eval.onnx_olcum ciktisindan okunur
+    olcum = json.loads((Path("eval/sonuc") / f"{tag}_onnx_olcum.json").read_text(encoding="utf-8"))
+    bf, bi = olcum["bicimler"]["fp32"], olcum["bicimler"]["int8"]
+    tr = lambda x, n=1: f"{x:.{n}f}".replace(".", ",")
     kartlar = [
         ("ONNX fp32 (model.onnx) — SEÇİLDİ", GREEN, "#F0FDF4", [
-            ("Model Boyutu", "118,2 MB"),
-            ("CPU Hızı (batch=3)", "6,0 ms (~2,0 ms/örnek)"),
-            ("Maks Logit Sapması", "0,0000 (sıfır kayıp)"),
+            ("Model Boyutu", f"{tr(bf['boyut_mb'])} MB"),
+            ("CPU Süresi (batch=3)", f"{tr(bf['ms_batch'])} ms (~{tr(bf['ms_ornek'])} ms/örnek)"),
+            ("Maks Logit Farkı", f"{tr(bf['maks_logit_farki_torch'], 4)}"),
             ("test Temiz / ASR Makro F1", f"{fp32['test']['temiz']['bert']['makro_f1']:.3f} / {fp32['test']['asr']['bert']['makro_f1']:.3f}"),
             ("test Temiz / ASR Kırmızı Rec", f"%{fp32['test']['temiz']['bert']['kirmizi_recall']*100:.1f} / %{fp32['test']['asr']['bert']['kirmizi_recall']*100:.1f}"),
             ("test_model ASR DolRec / FA", f"%{fp32['test_model']['asr']['bert']['recall_dolandirici']*100:.1f} / %{fp32['test_model']['asr']['bert']['yanlis_alarm_orani']*100:.1f}"),
         ]),
         ("ONNX Dinamik int8 (model.int8.onnx) — ELENDİ", RED, "#FEF2F2", [
-            ("Model Boyutu", "79,8 MB (-38 MB)"),
-            ("CPU Hızı (batch=3)", "3,9 ms"),
-            ("Maks Logit Sapması", "0,5105 (nicemleme kaybı)"),
+            ("Model Boyutu", f"{tr(bi['boyut_mb'])} MB (-{tr(bf['boyut_mb'] - bi['boyut_mb'])} MB)"),
+            ("CPU Süresi (batch=3)", f"{tr(bi['ms_batch'])} ms (~{tr(bi['ms_ornek'])} ms/örnek)"),
+            ("Maks Logit Farkı", f"{tr(bi['maks_logit_farki_torch'], 4)} (nicemleme kaybı)"),
             ("test Temiz / ASR Makro F1", f"{int8['test']['temiz']['bert']['makro_f1']:.3f} / {int8['test']['asr']['bert']['makro_f1']:.3f}"),
             ("test Temiz / ASR Kırmızı Rec", f"%{int8['test']['temiz']['bert']['kirmizi_recall']*100:.1f} / %{int8['test']['asr']['bert']['kirmizi_recall']*100:.1f}"),
             ("test_model ASR DolRec / FA", f"%{int8['test_model']['asr']['bert']['recall_dolandirici']*100:.1f} / %{int8['test_model']['asr']['bert']['yanlis_alarm_orani']*100:.1f}"),
@@ -300,7 +307,7 @@ def plot_onnx_tradeoff(fp32: dict, int8: dict, tag: str) -> Path:
             parts.append(f'<text x="{x0 + 18}" y="{yy}" font-family="{FONT}" font-size="11.5" fill="{MUTED}">{_esc(k)}</text>')
             parts.append(f'<text x="{x0 + 360}" y="{yy}" text-anchor="end" font-family="{FONT}" font-size="12" font-weight="800" fill="{INK}">{_esc(v)}</text>')
 
-    parts.append(f'<text x="28" y="{h - 14}" font-family="{FONT}" font-size="11.5" fill="{MUTED}">Embedding tablosu (65,5 MB) dinamik MatMul nicemlemesinden etkilenmediği için int8 az yer kazandırıp kaliteyi bozar → üretimde fp32 seçildi.</text>')
+    parts.append(f'<text x="28" y="{h - 14}" font-family="{FONT}" font-size="11.5" fill="{MUTED}">Embedding tablosu ({tr(olcum['embedding_mb'])} MB) dinamik MatMul nicemlemesinden etkilenmediği için int8 az yer kazandırıp kaliteyi bozar → üretimde fp32 seçildi.</text>')
     out = OUT_DIR / "05_onnx_fp32_vs_int8.svg"
     out.write_text(_svg_wrap(w, h, f"Cihaz İçi ONNX Optimizasyon Kararı ({tag})", "Gerçek test kümelerinde fp32 ile dinamik int8 nicemleme kıyası", "\n  ".join(parts)), encoding="utf-8")
     return out

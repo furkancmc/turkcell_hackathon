@@ -1,0 +1,169 @@
+"""Belgelerdeki ondalik sayilari ve yuzdeleri eval/sonuc/*.json ile karsilastirir.
+
+  python scripts/sayi_dogrula.py            # docs/SAYI_DOGRULAMA.md dosyasini uretir
+  python scripts/sayi_dogrula.py --check    # JSON kaynagi bulunamayan metrik varsa 1 ile cikar
+
+Desen, gorev tanimindaki grep ile aynidir: [0-9]+[,.][0-9]+ | %[0-9]+
+Durumlar:
+  uretildi      -> <!-- METRIK --> blogu icinde; scripts/metrik_tablolari.py JSON'dan yazar
+  dogru         -> metrik_tablolari.KILIT_YOLLAR'daki adlandirilmis bir JSON degeriyle eslesti
+  BELIRSIZ      -> yalnizca tesadufi bir JSON yapragiyla eslesti; kaynak KILIT_YOLLAR'a eklenmeli (--check basarisiz)
+  metrik degil  -> surum, tarih, URL, dosya adi, parametre ya da asagidaki ISTISNALAR listesinde gerekcesiyle
+  ESLESMEDI     -> elle incelenmeli (--check basarisiz olur)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import metrik_tablolari as mt  # noqa: E402
+
+KOK = mt.KOK
+BELGELER = [KOK / "README.md", KOK / "docs" / "BASVURU_TASLAGI.md", KOK / "docs" / "SUNUM_VE_VIDEO_SENARYOSU.md",
+            KOK / "android" / "README.md"]
+CIKTI = KOK / "docs" / "SAYI_DOGRULAMA.md"
+SAYI = re.compile(r"%[0-9]+(?:[,.][0-9]+)?|[0-9]+[,.][0-9]+")
+
+# Metrik olmayan ya da JSON disi kaynagi olan sayilar: (belgedeki metin parcasi, gerekce)
+ISTISNALAR = [
+    ("Python 3.11", "surum"),
+    ("Android-10%2B", "rozet URL'si"),
+    ("v1.0-clf4", "surum etiketi"),
+    ("v1.0--clf4", "surum etiketi"),
+    ("seda-v0.2", "model adi"),
+    ("seda-v0.1", "model adi"),
+    ("Apache-2.0", "lisans adi"),
+    ("CC-BY-SA-4.0", "lisans adi"),
+    ("2.0.3", "sherpa-onnx surumu"),
+    ("%100 çevrimdışı", "tasarim ozelligi (internetsiz calisma), olcum degil"),
+    ("sabit 0,5 eşik", "esik parametresi"),
+    ("0,7", "TTS ses tepe normalizasyon parametresi"),
+    ("2026–2027", "yarisma donemi"),
+    ("gemma-4-31b", "model adi"),
+    ("qwen3.8", "model adi"),
+    ("deepseek-v4.1", "model adi"),
+    ("3,5 M TL", "yarisma odul havuzu (yarisma duyurusu)"),
+]
+
+
+def json_yapraklari() -> list[tuple[str, float]]:
+    out = []
+
+    def gez(d, yol):
+        if isinstance(d, dict):
+            for k, v in d.items():
+                gez(v, f"{yol}.{k}" if yol else k)
+        elif isinstance(d, list):
+            for i, v in enumerate(d):
+                gez(v, f"{yol}[{i}]")
+        elif isinstance(d, (int, float)) and not isinstance(d, bool):
+            out.append((yol, float(d)))
+
+    # Oncelik: uretimdeki clf4 olcumleri once aranir; eski modeller (clf3, clf2) en son.
+    oncelik = ["clf4_onnx_olcum", "clf4_onnx_fp32_kiyas", "clf4_multiseed", "clf4_dilim", "test_yeni_senaryo",
+               "ses_ozet", "clf4_onnx_int8_kiyas", "clf4_kiyas", "ses_raporu", "clf3_multiseed", "clf3_onnx_fp32_kiyas",
+               "clf3_onnx_int8_kiyas", "clf3_kiyas", "clf3_dilim", "clf2_kiyas"]
+    dosyalar = sorted(mt.SONUC.glob("*.json"), key=lambda p: (oncelik.index(p.stem) if p.stem in oncelik else 99, p.name))
+    for p in dosyalar:
+        gez(json.loads(p.read_text(encoding="utf-8")), p.name + ":")
+    # guven araligi sinirlari ve tohum bazli ara degerler yalnizca son care olarak kullanilir
+    return sorted(out, key=lambda yx: ("ci95" in yx[0] or ".tohumlar." in yx[0]))
+
+
+def _esit(x: float, hedef: Decimal, basamak: int, olcekler) -> bool:
+    q = Decimal(1).scaleb(-basamak)
+    return any((Decimal(str(x)) * o).quantize(q, rounding=ROUND_HALF_UP) == hedef for o in olcekler)
+
+
+def eslestir(token: str, kilitler, yapraklar) -> tuple[str, str]:
+    """Once yalnizca adlandirilmis kilit sayilarla eslestirir (durum 'dogru').
+    Kilitte yoksa ama bir JSON yapragiyla tesadufen ayni degerdeyse 'BELIRSIZ' (kaynak acikca tanimlanmali)."""
+    yuzde = token.startswith("%")
+    govde = token.lstrip("%").replace(",", ".")
+    hedef = Decimal(govde)
+    basamak = -hedef.as_tuple().exponent if "." in govde else 0
+    olcekler = (100,) if yuzde else (1, 100)
+    adaylar = [f"{ad} = {kaynak}" for ad, x, kaynak in kilitler if _esit(x, hedef, basamak, olcekler)]
+    if adaylar:  # ayni degerde birden cok kilit varsa hepsi listelenir; baglama uyan secilir
+        return "dogru", "<br>".join(adaylar)
+    for yol, x in yapraklar:
+        if _esit(x, hedef, basamak, olcekler):
+            return "BELIRSIZ", f"aday: {yol}"
+    return "ESLESMEDI", ""
+
+
+def tara():
+    k = mt.kaynaklar()
+    kilitler = mt.kilit_kaynaklari(k)
+    yapraklar = json_yapraklari()
+    satirlar = []
+    for belge in BELGELER:
+        metin = belge.read_text(encoding="utf-8")
+        blok_ici = False
+        for no, satir in enumerate(metin.splitlines(), 1):
+            if satir.startswith("<!-- METRIK:"):
+                blok_ici = True
+            elif satir.startswith("<!-- /METRIK"):
+                blok_ici = False
+            for m in SAYI.finditer(satir):
+                tok = m.group(0)
+                bas, son = max(0, m.start() - 25), m.end() + 25
+                baglam = satir[bas:son]
+                kaynak, durum = "", ""
+                if blok_ici:
+                    durum, kaynak = "uretildi", "scripts/metrik_tablolari.py"
+                elif satir.lstrip().startswith("#") and m.start() < satir.index(" ") + 8:
+                    durum, kaynak = "metrik degil", "bolum basligi numarasi"
+                elif "http" in satir[max(0, m.start() - 60):m.start()] or re.search(r"\]\([^)]*$", satir[:m.start()]):
+                    durum, kaynak = "metrik degil", "URL/baglanti"
+                else:
+                    ist = next((g for parca, g in ISTISNALAR if parca in satir[max(0, m.start() - 20):m.end() + 20]
+                                and tok.lstrip("%").replace(",", ".") in parca.replace(",", ".")), None)
+                    if ist:
+                        durum, kaynak = "metrik degil", ist
+                    else:
+                        durum, kaynak = eslestir(tok, kilitler, yapraklar)
+                satirlar.append((tok, f"{belge.relative_to(KOK).as_posix()}:{no}", kaynak, durum,
+                                 baglam.replace("|", "\\|").replace("`", "")))
+    return satirlar
+
+
+def yaz(satirlar) -> str:
+    say = {}
+    for s in satirlar:
+        say[s[3]] = say.get(s[3], 0) + 1
+    out = ["# Sayı Doğrulama Tablosu", "",
+           "> Bu dosya `python scripts/sayi_dogrula.py` ile **otomatik üretilir**; elle düzenlemeyin.",
+           "> Belgelerdeki her ondalık sayı ve yüzde `eval/sonuc/*.json` değerleriyle (gösterilen hassasiyette, "
+           "yarım yukarı yuvarlamayla) karşılaştırılır. *uretildi*: tablo betikle JSON'dan yazıldı; "
+           "*dogru*: eşleşen JSON yolu verildi; *metrik degil*: sürüm, URL, parametre vb.", "",
+           "**Özet:** " + ", ".join(f"{k}: {v}" for k, v in sorted(say.items())), "",
+           "| Sayı | Konum | Kaynak | Durum | Bağlam |", "|---|---|---|---|---|"]
+    out += [f"| {t} | {konum} | {kaynak} | {durum} | …{b}… |" for t, konum, kaynak, durum, b in satirlar]
+    return "\n".join(out) + "\n"
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args(argv)
+    satirlar = tara()
+    eslesmeyen = [s for s in satirlar if s[3] in ("ESLESMEDI", "BELIRSIZ")]
+    if a.check:
+        for s in eslesmeyen:
+            print(s[3] + ":", s[0], s[1], s[4])
+        return 1 if eslesmeyen else 0
+    CIKTI.write_text(yaz(satirlar), encoding="utf-8", newline="\n")
+    print(f"{CIKTI.relative_to(KOK).as_posix()} yazildi: {len(satirlar)} sayi, {len(eslesmeyen)} eslesmedi")
+    for s in eslesmeyen:
+        print(f"  {s[3]}:", s[0], s[1], s[4], s[2])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

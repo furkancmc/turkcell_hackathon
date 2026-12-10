@@ -55,7 +55,7 @@ Türkiye'de polis, savcı, banka güvenlik birimi, telekom operatörü ve e-Devl
 | Katman | Ne Zaman Devreye Girer? | Ne Yapar? | Çözdüğü Gerçek Hayat Sorunu |
 |---|---|---|---|
 | **1. Görüşme İçi "Hatta Tutma" Koruması** | Rehber dışı gelen arama **4 dk**'yı geçerse (sesi dinlemeden) | Sakin hatırlatma bildirimi (*"Polis/savcı/banka asla para veya şifre istemez"*); **6 dk**'da yakına sessiz bilgi | Dolandırıcının hattı kapatmadan yaşlıyı ATM/bankaya yürütmesi |
-| **2. Tek Tuş "Biri Aradı / Şüphelendim" Danışmanı** | Kullanıcı ana ekrandaki büyük tuşa istediği an basar | 10 sn sesli anlatım → ~2 ms sınıflandırma → Yeşil/Sarı/Kırmızı + tek tuşla yakını arama | Zorlama olmadan şüphe anında güvenilir sesli yardımcı |
+| **2. Tek Tuş "Biri Aradı / Şüphelendim" Danışmanı** | Kullanıcı ana ekrandaki büyük tuşa istediği an basar | 10 sn sesli anlatım → ~3 ms sınıflandırma (geliştirme makinesi CPU'su) → Yeşil/Sarı/Kırmızı + tek tuşla yakını arama | Zorlama olmadan şüphe anında güvenilir sesli yardımcı |
 | **3. Akıllı Çağrı Sonrası Kontrol** | Yalnızca **gelen + rehber dışı + güvenli listeye eklenmemiş + ≥45 sn** (30/45/60 sn ayarlanabilir) çağrı bitince | Sesli soru sorar; *"Tanıdığımdı, Bir Daha Sorma"* butonu numarayı tuzlu hash ile yerel beyaz listeye ekler | Kısa/tanıdık aramalarda hiç çıkmadan nadir uzun yabancı aramaları yakalama |
 
 ### 65+ Yaş Dostu Android Ekran Akışı (Jetpack Compose • WCAG AAA)
@@ -96,13 +96,15 @@ Türkiye'de polis, savcı, banka güvenlik birimi, telekom operatörü ve e-Devl
 | **Adım 2 — Taksonomi & Çok Modelli Sentetik Veri** | 12 ana senaryo (6 dolandırıcılık + 6 zor normal), 14 şehir ağzı, 60–85 yaş, 5 duygu tonu ve kaçamak (*yarım ağız*) parametresiyle 3 LLM'den (`deepseek`, `gemma`, `qwen`) **1099 temiz kayıt** + sızıntısız aile/model holdout bölmesi | [data/](data/), [data/taxonomy.json](data/taxonomy.json) |
 | **Adım 3 — Telefon Kanalı + ASR Pipeline** | 1099 kaydın tamamı TTS (`edge-tts` + `evren-voxcpm2`, tepe normalize) → telefon bant/gürültü kanalı → `seda-v0.2` ASR'dan **0 hatayla** geçirildi (**4,58 saat**, ort. WER **%9,71**) | [scripts/](scripts/), [eval/sonuc/ses_ozet.json](eval/sonuc/ses_ozet.json) |
 | **Adım 4 — Sınıflandırıcı Evrimi (`clf1 → clf4`)** | İlk denemedeki `F1=0` çöküşü (sabit 0,5 eşik + `MAX_LEN=128` + az adım) çözülerek `clf2` eğitildi (`MAX_LEN=192`, `pos_weight`). Ardından ASR-destekli + F-beta 3-tohumlu `clf3`, son olarak *sahte telekom/operatör, sahte e-Devlet/SGK, sahte icra/vergi* + hedefli şifre/kurye verisiyle **`clf4`** eğitildi | [classifier/](classifier/), [eval/multiseed.py](eval/multiseed.py), [eval/train_clf4.py](eval/train_clf4.py) |
-| **Adım 5 — ONNX `fp32` vs. `int8` Kararı** | `clf4` ONNX'e aktarıldı; gerçek test kümelerinde dinamik `int8`'in F1'i **12,9 puan düşürdüğü** ölçülünce sıfır kayıplı **`fp32` (`model.onnx`, ~2 ms/örnek)** seçildi | [classifier/export_onnx.py](classifier/export_onnx.py), [eval/sonuc/clf4_onnx_fp32_kiyas.json](eval/sonuc/clf4_onnx_fp32_kiyas.json) |
+| **Adım 5 — ONNX `fp32` vs. `int8` Kararı** | `clf4` ONNX'e aktarıldı; dinamik `int8`'in `test` (temiz) makro F1'ini **12,9 puan düşürdüğü** ölçülünce kayıpsız **`fp32` (`model.onnx`, ~3 ms/örnek)** seçildi | [classifier/export_onnx.py](classifier/export_onnx.py), [eval/onnx_olcum.py](eval/onnx_olcum.py), [eval/sonuc/clf4_onnx_olcum.json](eval/sonuc/clf4_onnx_olcum.json) |
 | **Adım 6 — 65+ Yaş Android Compose UI + 3 Katman** | WCAG AAA renk sistemi (`UyanikTheme`), güvenilir yakın (`TrustedContactStore`), görüşme içi 4 dk/6 dk uyarısı (`OngoingCallGuardReceiver`), güvenli hash beyaz listesi (`CallPolicy` + 6 JUnit testi) ve sesli soru/uyarı ekranları | [android/](android/), [android/README.md](android/README.md) |
 | **Adım 7 — Çevrimdışı Canlı Demo & Yayın Paketi** | PyTorch gerektirmeyen saf WordPiece + ONNX yerel web demosu (`demo/`), tek komutlu `setup_demo.py`, GitHub Release `v1.0-clf4`, 5 SVG grafik ve Turkcell başvuru/sunum dosyaları | [demo/](demo/), [setup_demo.py](setup_demo.py), [docs/](docs/) |
 
 ---
 
 ## 3. Bilimsel Değerlendirme Sonuçları, Grafikler ve Tablolar
+
+> Bu bölümdeki tablolar elle yazılmaz: `python scripts/metrik_tablolari.py` ile doğrudan `eval/sonuc/*.json` dosyalarından üretilir (CI `--check` ile denetler). Metindeki her sayının JSON kaynağı [docs/SAYI_DOGRULAMA.md](docs/SAYI_DOGRULAMA.md) dosyasında listelenir.
 
 Tüm değerlendirmeler **sızıntısız sabit bölmeler** üzerinde yapılmıştır:
 - `train` (718, `clf4`'te +130 hedefli yeni kayıt = 848 + ASR kopyaları = 1464 eğitim satırı) / `val` (132)
@@ -115,13 +117,15 @@ Kaynak: [eval/sonuc/ses_ozet.json](eval/sonuc/ses_ozet.json)
 
 ![Sentetik Ses ve ASR WER Analizi](eval/grafikler/04_ses_wer_analizi.svg)
 
+<!-- METRIK:ses_ozeti -->
 | Metrik | Değer |
 |---|---:|
-| Toplam Kayıt / Hata Oranı | **1099 / 0 (%0,0 hata)** |
-| Toplam Ses Süresi | **4,58 saat** (medyan 11,7 sn, maks 60,4 sn; ≥30 sn: 109 kayıt) |
-| Genel WER (Ortalama / Medyan) | **%9,71 / %7,14** |
-| TTS Kaynak WER | `edge-tts`: **%9,41** (n=537) · `evren-voxcpm2`: **%10,00** (n=562) |
-| Süreye Göre WER | `0–10sn`: %11,97 → `10–20sn`: %9,01 → `20–30sn`: %6,87 → `30sn+`: **%6,66** |
+| Toplam kayıt / eksik ses | **1099 / 0** |
+| Toplam ses süresi | **4,58 saat** (medyan 11,7 sn, maks 60,4 sn; ≥30 sn: 109 kayıt) |
+| Genel WER (ortalama / medyan) | **%9,71 / %7,14** |
+| TTS kaynağına göre WER | `edge-tts`: **%9,41** (n=537) · `evren-voxcpm2`: **%10,00** (n=562) |
+| Süreye göre WER | `0-10sn`: %11,97 → `10-20sn`: %9,01 → `20-30sn`: %6,87 → `30sn+`: %6,66 |
+<!-- /METRIK -->
 
 ### 3.2. Neden Yapay Zekâ? — BERT vs. Anahtar Kelime (`keywords.py`) ve Model Evrimi
 Kaynaklar: [eval/sonuc/clf4_multiseed.json](eval/sonuc/clf4_multiseed.json), [eval/sonuc/clf4_onnx_fp32_kiyas.json](eval/sonuc/clf4_onnx_fp32_kiyas.json), [eval/sonuc/clf3_multiseed.json](eval/sonuc/clf3_multiseed.json), [eval/sonuc/clf2_kiyas.json](eval/sonuc/clf2_kiyas.json), [eval/sonuc/test_yeni_senaryo.json](eval/sonuc/test_yeni_senaryo.json)
@@ -130,46 +134,52 @@ Kaynaklar: [eval/sonuc/clf4_multiseed.json](eval/sonuc/clf4_multiseed.json), [ev
 
 ![Sınıflandırıcı Gelişimi (Gürültülü ASR Metinlerinde)](eval/grafikler/02_model_gelisimi.svg)
 
+<!-- METRIK:ana_kiyas -->
 | Küme | Girdi | Model | Dolandırıcı Recall | Kırmızı Recall | Yanlış Alarm | Kırmızı FA | Makro F1 |
 |---|---|---|---:|---:|---:|---:|---:|
-| `val` (n=132) | asr | **`clf4` (3-seed ort±std)** | **0,940 ± 0,012** | **0,949 ± 0,018** | **0,000 ± 0,000** | **0,000** | **0,780 ± 0,008** |
-| `val` (n=132) | temiz | `keywords.py` (regex) | 0,962 | 0,885 | **0,796** | **0,426** | 0,643 |
-| **`test`** (n=167, görülmemiş aile) | asr | `clf2` (yalnız temiz) | 0,827 | 0,786 | 0,016 | 0,000 | 0,740 |
-| **`test`** (n=167, görülmemiş aile) | asr | `clf3` (ASR-aug, 3-seed) | 0,923 ± 0,024 | 0,853 ± 0,025 | 0,042 ± 0,007 | 0,021 | 0,759 ± 0,033 |
-| **`test`** (n=167, görülmemiş aile) | **asr** | **`clf4` (3-seed ort±std)** | **0,949 ± 0,004** | **0,857 ± 0,010** | 0,069 ± 0,033 | **0,016** | **0,778 ± 0,032** |
-| **`test`** (n=167, görülmemiş aile) | **asr** | **`clf4` ONNX `fp32` (`seed=123`)** | **0,942** | **0,857** | 0,063 | **0,016** | **0,818** |
-| **`test`** (n=167, görülmemiş aile) | asr | `keywords.py` (regex) | 0,971 | 0,881 | **0,667** | **0,365** | 0,771 |
-| **`test_model`** (n=82, `gemma`) | asr | `clf2` (yalnız temiz) | 0,843 | 0,714 | 0,000 | 0,000 | 0,664 |
-| **`test_model`** (n=82, `gemma`) | asr | `clf3` (ASR-aug, 3-seed) | 0,948 ± 0,033 | 0,829 ± 0,023 | 0,011 ± 0,015 | 0,011 | 0,697 ± 0,018 |
-| **`test_model`** (n=82, `gemma`) | **asr** | **`clf4` (3-seed ort±std)** | **0,961 ± 0,016** | **0,829 ± 0,023** | **0,011 ± 0,015** | **0,000** | **0,714 ± 0,009** |
-| **`test_model`** (n=82, `gemma`) | **asr** | **`clf4` ONNX `fp32` (`seed=123`)** | **0,961** | **0,829** | **0,000** | **0,000** | **0,714** |
+| `val` (n=132) | asr | **`clf4` (3 tohum ort ± std)** | 0,940 ± 0,012 | 0,949 ± 0,018 | 0,000 ± 0,000 | 0,000 ± 0,000 | 0,780 ± 0,008 |
+| `val` (n=132) | temiz | `keywords.py` (regex) | 0,962 | 0,885 | 0,796 | 0,426 | 0,643 |
+| **`test`** (n=167, görülmemiş aile) | asr | `clf2` (yalnız temiz veri) | 0,827 | 0,786 | 0,016 | 0,000 | 0,740 |
+| **`test`** (n=167, görülmemiş aile) | asr | `clf3` (ASR-aug, 3 tohum) | 0,923 ± 0,024 | 0,853 ± 0,025 | 0,042 ± 0,008 | 0,021 ± 0,008 | 0,759 ± 0,033 |
+| **`test`** (n=167, görülmemiş aile) | asr | **`clf4` (3 tohum ort ± std)** | 0,949 ± 0,005 | 0,857 ± 0,010 | 0,069 ± 0,033 | 0,027 ± 0,015 | 0,778 ± 0,032 |
+| **`test`** (n=167, görülmemiş aile) | asr | **`clf4` ONNX `fp32` (`seed=123`)** | 0,942 | 0,857 | 0,063 | 0,016 | 0,818 |
+| **`test`** (n=167, görülmemiş aile) | asr | `keywords.py` (regex) | 0,971 | 0,881 | 0,667 | 0,365 | 0,771 |
+| **`test_model`** (n=82, `gemma`) | asr | `clf2` (yalnız temiz veri) | 0,843 | 0,714 | 0,000 | 0,000 | 0,664 |
+| **`test_model`** (n=82, `gemma`) | asr | `clf3` (ASR-aug, 3 tohum) | 0,948 ± 0,033 | 0,829 ± 0,023 | 0,011 ± 0,015 | 0,011 ± 0,015 | 0,697 ± 0,018 |
+| **`test_model`** (n=82, `gemma`) | asr | **`clf4` (3 tohum ort ± std)** | 0,961 ± 0,016 | 0,829 ± 0,023 | 0,011 ± 0,015 | 0,011 ± 0,015 | 0,714 ± 0,009 |
+| **`test_model`** (n=82, `gemma`) | asr | **`clf4` ONNX `fp32` (`seed=123`)** | 0,961 | 0,829 | 0,000 | 0,000 | 0,714 |
 | **`test_model`** (n=82, `gemma`) | asr | `keywords.py` (regex) | 0,843 | 0,657 | 0,097 | 0,000 | 0,630 |
-| **`test_yeni`** (n=12, telekom/e-Devlet/icra) | temiz | **`clf4` (`seed=123`)** | **1,000** | **1,000** | **0,000** | **0,000** | **0,875** |
-| **`test_yeni`** (n=12, telekom/e-Devlet/icra) | temiz | `keywords.py` (regex) | 1,000 | 1,000 | **1,000** | 0,600 | 0,753 |
+| **`test_yeni`** (n=12, telekom/e-Devlet/icra) | temiz | **`clf4` (`seed=123`)** | 1,000 | 1,000 | 0,000 | 0,000 | 0,875 |
+| **`test_yeni`** (n=12, telekom/e-Devlet/icra) | temiz | `keywords.py` (regex) | 1,000 | 1,000 | 1,000 | 0,600 | 0,753 |
+<!-- /METRIK -->
 
 ### 3.3. 6 Sinyal Bazında Başarım ve Kaçamak ("Yarım Ağız") Cevap Analizi
 Kaynak: [eval/sonuc/clf4_dilim.json](eval/sonuc/clf4_dilim.json)
 
 ![6 Sinyal ve Yarım Ağız Dilim Analizi](eval/grafikler/03_sinyal_ve_yarim_agiz.svg)
 
-| Küme (ASR) | Alt Dilim | n (Dolandırıcı) | BERT DolRec | BERT KirmRec | BERT Yanlış Alarm | BERT F1 | Regex FA / F1 |
+<!-- METRIK:yarim_agiz -->
+| Küme (ASR) | Alt dilim | n (dolandırıcı) | BERT DolRec | BERT KırmRec | BERT Yanlış Alarm | BERT F1 | Regex FA / F1 |
 |---|---|---:|---:|---:|---:|---:|---:|
-| `test` | **Açık cevap** | 125 (80) | **0,975** | **0,921** | **0,044** | **0,845** | 0,689 / 0,815 |
-| `test` | **Yarım ağız (kaçamak)** | 42 (24) | **0,833** | **0,667** | **0,111** | **0,714** | 0,611 / 0,624 |
-| `test_model` | **Açık cevap** | 60 (40) | **0,975** | **0,893** | **0,000** | **0,759** | 0,150 / 0,681 |
-| `test_model` | **Yarım ağız (kaçamak)** | 22 (11) | **0,909** | **0,571** | **0,000** | **0,565** | 0,000 / 0,377 |
+| `test` | **Açık cevap** | 125 (80) | 0,975 | 0,921 | 0,044 | 0,845 | 0,689 / 0,815 |
+| `test` | **Yarım ağız (kaçamak)** | 42 (24) | 0,833 | 0,667 | 0,111 | 0,714 | 0,611 / 0,624 |
+| `test_model` | **Açık cevap** | 60 (40) | 0,975 | 0,893 | 0,000 | 0,759 | 0,150 / 0,681 |
+| `test_model` | **Yarım ağız (kaçamak)** | 22 (11) | 0,909 | 0,571 | 0,000 | 0,565 | 0,000 / 0,377 |
+<!-- /METRIK -->
 
 ### 3.4. ONNX Optimizasyon Kararı: `fp32` vs. Dinamik `int8` (`clf4`, `seed=123`)
-Kaynaklar: [eval/sonuc/clf4_onnx_fp32_kiyas.json](eval/sonuc/clf4_onnx_fp32_kiyas.json), [eval/sonuc/clf4_onnx_int8_kiyas.json](eval/sonuc/clf4_onnx_int8_kiyas.json)
+Kaynaklar: [eval/sonuc/clf4_onnx_fp32_kiyas.json](eval/sonuc/clf4_onnx_fp32_kiyas.json), [eval/sonuc/clf4_onnx_int8_kiyas.json](eval/sonuc/clf4_onnx_int8_kiyas.json), [eval/sonuc/clf4_onnx_olcum.json](eval/sonuc/clf4_onnx_olcum.json) (boyut, süre ve logit farkı; `python -m eval.onnx_olcum`)
 
 ![ONNX fp32 vs dinamik int8 kararı](eval/grafikler/05_onnx_fp32_vs_int8.svg)
 
-| Biçim | Boyut | CPU Hızı (batch=3) | Maks Logit Farkı | `test` Temiz / ASR F1 | `test` Temiz KirmRec | `test_model` ASR DolRec |
+<!-- METRIK:onnx_kiyas -->
+| Biçim | Boyut | CPU süresi (batch=3) | Maks. logit farkı (PyTorch'a göre) | `test` temiz / ASR F1 | `test` temiz KırmRec | `test_model` ASR DolRec |
 |---|---:|---:|---:|---:|---:|---:|
-| **ONNX `fp32` (`model.onnx`)** | 118,2 MB | **6,0 ms** | **0,0000** | **0,802 / 0,818** | **0,833** | **0,961** |
-| ONNX dinamik `int8` (`model.int8.onnx`) | 79,8 MB | 3,9 ms | 0,5105 | 0,673 / 0,739 (-12,9p) | 0,679 (-15,4p) | 0,882 |
+| ONNX `fp32` (`model.onnx`) | 118,2 MB | 8,9 ms (3,0 ms/örnek) | 0,0000 | 0,802 / 0,818 | 0,833 | 0,961 |
+| ONNX `int8` (`model.int8.onnx`) | 79,8 MB | 6,3 ms (2,1 ms/örnek) | 0,5105 | 0,673 / 0,739 | 0,679 | 0,882 |
+<!-- /METRIK -->
 
-Embedding tablosu (65,5 MB) dinamik MatMul nicemlemesinden etkilenmediği için `int8` yalnızca 38 MB yer kazandırırken `test` F1'ini **12,9 puan**, Kırmızı Recall'u **15,4 puan** düşürdü. Bu yüzden üretimde **sıfır doğruluk kayıplı `fp32` (`model.onnx`, ~2 ms/örnek)** seçilmiştir.
+Embedding tablosu (65,5 MB) dinamik MatMul nicemlemesinden etkilenmediği için `int8` yalnızca 38,4 MB yer kazandırırken `test` (temiz) makro F1'ini **12,9 puan**, Kırmızı recall'u **15,5 puan** düşürdü. Bu yüzden üretimde doğruluk kaybı olmayan **`fp32` (`model.onnx`)** seçilmiştir. Süreler geliştirme makinesinin CPU'sunda ölçülmüştür (işlemci bilgisi JSON'da); telefon üzerindeki ölçüm için bkz. [eval/cihaz_olcum/](eval/cihaz_olcum/).
 
 ---
 
@@ -191,8 +201,15 @@ Ayrıntılı teknik notlar ve izin mimarisi: [android/README.md](android/README.
 Tam eğitim/veri üretimi ortamı için `pip install -r requirements.txt` kullanılır (`demo` için yalnız `requirements-demo.txt` yeterlidir):
 
 ```bash
-# Birim ve entegrasyon testleri (20 test)
-python -m pytest -q demo/test_demo.py scripts/test_scripts.py data classifier/test_classifier.py
+# Birim, entegrasyon ve belge tutarlılığı testleri
+python -m pytest -q demo/test_demo.py scripts/test_scripts.py scripts/test_belgeler.py data classifier/test_classifier.py
+
+# Belgelerdeki tabloları JSON'dan yeniden üret, sayı doğrulama tablosunu yenile
+python scripts/metrik_tablolari.py
+python scripts/sayi_dogrula.py
+
+# ONNX boyut/süre/logit farkı ölçümü (geliştirme makinesi)
+python -m eval.onnx_olcum
 
 # Kurulum kontrolü
 python setup_demo.py --check
