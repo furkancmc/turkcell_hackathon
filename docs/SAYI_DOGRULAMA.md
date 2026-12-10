@@ -202,15 +202,15 @@
 | %100 | README.md:244 | tasarim ozelligi (internetsiz calisma), olcum degil | metrik degil | …\| [demo/](demo/) \| %100 çevrimdışı canlı masaüst… |
 | 0.2 | README.md:247 | model adi | metrik degil | …\| [asr/](asr/) \| seda-v0.2 indirme, Türkçe normali… |
 | 0.2 | README.md:249 | model adi | metrik degil | … telefon kanalı → seda-v0.2 ([README_pipeline.md](R… |
-| 2.0 | README.md:254 | lisans adi | metrik degil | …CENSE](LICENSE) \| Apache-2.0 (yalnızca bu repodaki ko… |
-| 2.0 | README.md:268 | lisans adi | metrik degil | …d ve belgeler:** [Apache-2.0](LICENSE).… |
-| 0.2 | README.md:270 | model adi | metrik degil | …  - seda-v0.2 (atasoglu/seda-v0.2, … |
-| 0.2 | README.md:270 | model adi | metrik degil | …a-v0.2 (atasoglu/seda-v0.2, Türkçe ASR): **CC-BY-S… |
-| 4.0 | README.md:270 | lisans adi | metrik degil | … Türkçe ASR): **CC-BY-SA-4.0**. setup_demo.py ve a… |
-| 2.0 | README.md:270 | lisans adi | metrik degil | …. Ticari faz için Apache-2.0 uyumlu bir ASR modeline … |
-| 1.0 | README.md:271 | surum etiketi | metrik degil | …kları: GitHub Release [v1.0-clf4](https://github.co… |
-| 1.0 | README.md:271 | URL/baglanti | metrik degil | …_hackathon/releases/tag/v1.0-clf4) üzerinden ayrı dağ… |
-| 2.0 | README.md:272 | lisans adi | metrik degil | … - sherpa-onnx: Apache-2.0.… |
+| 2.0 | README.md:256 | lisans adi | metrik degil | …CENSE](LICENSE) \| Apache-2.0 (yalnızca bu repodaki ko… |
+| 2.0 | README.md:270 | lisans adi | metrik degil | …d ve belgeler:** [Apache-2.0](LICENSE).… |
+| 0.2 | README.md:272 | model adi | metrik degil | …  - seda-v0.2 (atasoglu/seda-v0.2, … |
+| 0.2 | README.md:272 | model adi | metrik degil | …a-v0.2 (atasoglu/seda-v0.2, Türkçe ASR): **CC-BY-S… |
+| 4.0 | README.md:272 | lisans adi | metrik degil | … Türkçe ASR): **CC-BY-SA-4.0**. setup_demo.py ve a… |
+| 2.0 | README.md:272 | lisans adi | metrik degil | …. Ticari faz için Apache-2.0 uyumlu bir ASR modeline … |
+| 1.0 | README.md:273 | surum etiketi | metrik degil | …kları: GitHub Release [v1.0-clf4](https://github.co… |
+| 1.0 | README.md:273 | URL/baglanti | metrik degil | …_hackathon/releases/tag/v1.0-clf4) üzerinden ayrı dağ… |
+| 2.0 | README.md:274 | lisans adi | metrik degil | … - sherpa-onnx: Apache-2.0.… |
 | 0.2 | docs/BASVURU_TASLAGI.md:13 | model adi | metrik degil | …kışlı Türkçe ASR (seda-v0.2, sherpa-onnx CPU) + çok… |
 | 4.1 | docs/BASVURU_TASLAGI.md:52 | bolum basligi numarasi | metrik degil | …### 4.1. Veri Seti ve Sızıntısız… |
 | 0.2 | docs/BASVURU_TASLAGI.md:58 | model adi | metrik degil | …tü kanalı → yerel seda-v0.2 ASR'dan geçirildi (**4,… |

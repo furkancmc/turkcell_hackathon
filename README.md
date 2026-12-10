@@ -212,7 +212,7 @@ Tam eğitim/veri üretimi ortamı için `pip install -r requirements.txt` kullan
 
 ```bash
 # Birim, entegrasyon ve belge tutarlılığı testleri
-python -m pytest -q demo/test_demo.py scripts/test_scripts.py scripts/test_belgeler.py data classifier/test_classifier.py
+python -m pytest -q demo/test_demo.py scripts/test_scripts.py scripts/test_belgeler.py scripts/test_gercek_test.py data classifier/test_classifier.py
 
 # Belgelerdeki tabloları JSON'dan yeniden üret, sayı doğrulama tablosunu yenile
 python scripts/metrik_tablolari.py
@@ -250,6 +250,8 @@ python -m eval.plot_results --tag clf4
 | [eval/](eval/) | `benchmark.py`, `multiseed.py`, `train_clf4.py`, `error_analysis.py`, `plot_results.py`, `eval/sonuc/*.json`, `eval/grafikler/*.svg` |
 | [docs/BASVURU_TASLAGI.md](docs/BASVURU_TASLAGI.md) | Turkcell YTL 5 değerlendirme kriterine göre başvuru raporu, iş modeli ve en sert 10 jüri sorusu |
 | [docs/SUNUM_VE_VIDEO_SENARYOSU.md](docs/SUNUM_VE_VIDEO_SENARYOSU.md) | 8 slaytlık final sunum akışı ve 3 dakikalık demo video çekim senaryosu |
+| [docs/kullanici_dogrulama/](docs/kullanici_dogrulama/) | Gerçek kullanıcı doğrulama kiti: KVKK onam formu, görüşme rehberi, ses testi protokolü, değerlendirme betiği, sonuç şablonu |
+| [eval/cihaz_olcum/](eval/cihaz_olcum/) | Cihaz üzerinde süre/bellek ölçüm protokolü (debug APK'daki ölçüm ekranı) |
 | [ROADMAP.md](ROADMAP.md) | Açık işler, doğrulama planı ve sonraki fazlar |
 | [LICENSE](LICENSE) | Apache-2.0 (yalnızca bu repodaki kod ve belgeler) |
 
@@ -257,7 +259,7 @@ python -m eval.plot_results --tag clf4
 
 ## 7. Bilinen Sınırlar (Dürüst Notlar) ve Lisans
 
-- **Sentetik veri:** Mevcut tüm metrikler 3 farklı LLM + sentetik TTS + telefon kanalı simülasyonu üzerindendir. Gerçek yaşlı gönüllülerle rızalı ses doğrulaması (`eval/asr_test.csv` + `python -m asr.asr_eval --lm`) bir sonraki zorunlu adımdır.
+- **Sentetik veri:** Mevcut tüm metrikler 3 farklı LLM + sentetik TTS + telefon kanalı simülasyonu üzerindendir. **Gerçek kullanıcıyla henüz test yapılmadı.** Rızalı gerçek ses testi ve kullanıcı görüşmeleri için hazır kit: [docs/kullanici_dogrulama/](docs/kullanici_dogrulama/) (onam formu, görüşme rehberi, ses testi protokolü + senaryo kartları, `scripts/gercek_test_degerlendir.py`, sonuç şablonu).
 - **Android:** Uygulama CI'da derleniyor ve birim testleri geçiyor; ancak **fiziksel cihazda henüz doğrulanmadı** (çağrı tarama rolü, tam ekran bildirim izni, TTS, mikrofon, üretici arka plan kısıtları). Cihaz üzerindeki süre ve bellek ölçümleri de henüz alınmadı.
 ### Geliştirme Araçları
 
