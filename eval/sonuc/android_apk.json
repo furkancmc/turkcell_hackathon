@@ -1,8 +1,8 @@
 {
   "apk": "app-debug.apk",
-  "boyut_bayt": 287780009,
+  "boyut_bayt": 287829303,
   "boyut_mb": 287.8,
-  "kaynak": "GitHub Actions Android is akisi, run 48646257301",
-  "commit": "8f764c1069c8d2fa85a0389460089c5eed3f1a78",
-  "not": "Imzasiz debug APK; clf4 fp32 + seda-v0.2 + arm64-v8a/armeabi-v7a native kutuphaneleri icerir."
+  "kaynak": "GitHub Actions Android is akisi, run 48649621832",
+  "commit": "01e594f11e5b353b62786a4dc34b0bbda90ae350",
+  "not": "Imzasiz debug APK (olcum ekrani dahil); clf4 fp32 + seda-v0.2 + arm64-v8a/armeabi-v7a native kutuphaneleri icerir."
 }
