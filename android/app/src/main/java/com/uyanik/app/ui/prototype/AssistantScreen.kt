@@ -34,7 +34,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -58,12 +60,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.uyanik.app.ml.ActiveModel
 import com.uyanik.app.ml.Alert
 import com.uyanik.app.ml.Decision
 import com.uyanik.app.ml.LocalAiEngine
+import com.uyanik.app.safety.GuidanceKind
+import com.uyanik.app.safety.GuidanceOrigin
+import com.uyanik.app.safety.RedactedProtectionSummary
+import com.uyanik.app.safety.SafetyGuidanceEngine
+import com.uyanik.app.safety.SafetyHandoffAction
+import com.uyanik.app.safety.StructuredProtectionExplanation
 import com.uyanik.app.ui.UyanikColors
 import com.uyanik.app.ui.UyanikShapes
 import com.uyanik.app.ui.VoiceInputGuard
+import com.uyanik.app.url.UrlNormalizer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -129,17 +139,65 @@ data class AssistantMessage(
     val text: String,
     val riskTag: String? = null,
     val riskAlert: Alert? = null,
+    val origin: GuidanceOrigin = GuidanceOrigin.GENERAL_ASSISTANCE,
+    val kind: GuidanceKind = GuidanceKind.EDUCATIONAL_GUIDE,
+    val retrySourceText: String? = null,
+    val handoffActions: List<SafetyHandoffAction> = emptyList(),
 )
+
+/**
+ * Pure, deterministic FAQ helper for trusted-family questions (Version 3.5).
+ * NEVER reads TrustedContactStore or exposes stored contact names/phone numbers.
+ */
+internal fun familyHelpFaqReply(cleaned: String): String? {
+    val lower = cleaned.lowercase(java.util.Locale.forLanguageTag("tr-TR"))
+    val asksAboutFamily = listOf(
+        "güvenilir yakın", "guvenilir yakin", "yakın ekle", "yakin ekle",
+        "yakınımı sil", "yakinimi sil", "yakın sil", "yakin sil",
+        "ailem", "yardım iste", "yardim iste", "ne paylaşılır", "ne paylasilir",
+    ).any { lower.contains(it) }
+    if (!asksAboutFamily) return null
+    val asksDeleteOrEdit = Regex("\\b(sil|silmek|silebilirim|kaldır|kaldir|düzenle|duzenle|değiştir|degistir|güncelle|guncelle)\\b")
+        .containsMatchIn(lower)
+    return when {
+        lower.contains("paylaş") || lower.contains("paylas") || lower.contains("gönder") || lower.contains("gonder") ->
+            "Yardım isteği gönderdiğinizde yalnızca kısa, genel bir yardım metniyle telefonunuzun kendi SMS uygulaması açılır. Ham SMS içeriği, bağlantılar ve konum bilgisi paylaşılmaz; otomatik gönderim yoktur."
+        asksDeleteOrEdit ->
+            "Kayıtlı yakınınızı düzenlemek veya silmek için alt menüden Aile sekmesini açın. Her iki işlemde de sizden açık onay istenir ve değişiklik yalnızca cihazınızda yapılır."
+        lower.contains("ekle") ->
+            "Güvenilir yakın eklemek için alt menüden Aile sekmesine dokunun ve 'Yakın Ekle' düğmesini kullanın. Ad ve numara yalnızca telefonunuzda AES-256-GCM ile şifreli saklanır."
+        else ->
+            "Aile sekmesi, şüphelendiğiniz bir durumda tek onaylı şekilde güvendiğiniz bir yakını aramanızı veya hazır SMS ekranını açmanızı sağlar. Kayıtlı kişi bilgileriniz gizliliğiniz için Asistan ile paylaşılmaz; tüm yönetim Aile sekmesindedir."
+    }
+}
+
+/**
+ * Pure, testable formatting helper for explicit local model availability status.
+ */
+internal fun modelAvailabilityLabelTr(activeModel: ActiveModel, isDisposed: Boolean): String = when {
+    isDisposed -> "Model durumu: Kullanılamıyor"
+    activeModel == ActiveModel.NONE -> "Model durumu: Hazır (gerektiğinde yüklenir)"
+    activeModel == ActiveModel.ASR -> "Model durumu: Ses tanıma (SEDA) bellekte"
+    activeModel == ActiveModel.CLASSIFIER -> "Model durumu: Çağrı modeli (clf4) bellekte"
+    else -> "Model durumu: Hazır"
+}
 
 /**
  * Calm, trustworthy Uyanık Asistan experience:
  * - Zero robot avatars, zero AI sparkles, zero gradients, zero cloud/network calls.
+ * - Explicitly discloses it is NOT a generative LLM; runs only on-device SEDA ASR & clf4 ONNX.
  * - Microphone launches the existing hardened QuestionActivity (single voice/ASR/TTS session path).
  * - Text input reuses LocalAiEngine.shared + VoiceInputGuard + Decision strictly offline on-device.
+ * - Private messages remain transient in memory only (never persisted or saved in rememberSaveable).
  */
 @Composable
 fun AssistantScreen(
     onLaunchVoiceAssistant: () -> Unit,
+    contextSummary: RedactedProtectionSummary? = null,
+    contextNonce: Int = 0,
+    onClearContext: (() -> Unit)? = null,
+    onHandoffAction: ((SafetyHandoffAction) -> Unit)? = null,
+    onAnalysisComplete: ((Alert, Set<String>) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -150,15 +208,52 @@ fun AssistantScreen(
     var inputText by remember { mutableStateOf("") }
     var voiceUiState by remember { mutableStateOf(AssistantVoiceUiState.IDLE) }
     var isAnalyzingText by remember { mutableStateOf(false) }
+    var isReleasingModel by remember { mutableStateOf(false) }
+    var currentActiveModel by remember { mutableStateOf(LocalAiEngine.shared.activeModel) }
+    var modelStatusText by remember {
+        mutableStateOf(
+            modelAvailabilityLabelTr(
+                LocalAiEngine.shared.activeModel,
+                LocalAiEngine.shared.isDisposed,
+            )
+        )
+    }
+    LaunchedEffect(Unit) {
+        currentActiveModel = LocalAiEngine.shared.activeModel
+        modelStatusText = modelAvailabilityLabelTr(currentActiveModel, LocalAiEngine.shared.isDisposed)
+    }
     val messages = remember { mutableStateListOf<AssistantMessage>() }
     var nextId by remember { mutableStateOf(1) }
 
-    fun submitLocalText(rawText: String) {
+    LaunchedEffect(contextNonce) {
+        if (contextNonce > 0 && contextSummary != null) {
+            scrollState.animateScrollTo(0)
+        }
+    }
+
+    fun submitLocalText(rawText: String, addUserBubble: Boolean = true) {
         val cleaned = rawText.trim()
         if (cleaned.isEmpty() || isAnalyzingText) return
         keyboard?.hide()
-        messages.add(AssistantMessage(id = nextId++, fromUser = true, text = cleaned))
-        inputText = ""
+        if (addUserBubble) {
+            messages.add(AssistantMessage(id = nextId++, fromUser = true, text = cleaned))
+            inputText = ""
+        }
+
+        val familyFaq = familyHelpFaqReply(cleaned)
+        if (familyFaq != null) {
+            messages.add(
+                AssistantMessage(
+                    id = nextId++,
+                    fromUser = false,
+                    text = familyFaq,
+                    riskTag = "AİLE VE GİZLİLİK REHBERİ",
+                    origin = GuidanceOrigin.GENERAL_ASSISTANCE,
+                    kind = GuidanceKind.EDUCATIONAL_GUIDE,
+                )
+            )
+            return
+        }
 
         when (AssistantInputPolicy.evaluate(cleaned)) {
             AssistantInputPolicy.Decision.Unusable -> {
@@ -168,6 +263,8 @@ fun AssistantScreen(
                         fromUser = false,
                         text = VoiceInputGuard.UNRECOGNIZED_SPEECH_MESSAGE,
                         riskTag = "İNCELEME YAPILAMADI",
+                        origin = GuidanceOrigin.GENERAL_ASSISTANCE,
+                        kind = GuidanceKind.UNVERIFIED,
                     )
                 )
                 return
@@ -177,9 +274,16 @@ fun AssistantScreen(
                     AssistantMessage(
                         id = nextId++,
                         fromUser = false,
-                        text = "Bağlantı veya kısa mesaj incelemesi bu sürümde yerel çağrı modeliyle yapılmaz. " +
+                        text = "Bağlantı veya kısa mesaj incelemesi çağrı modeliyle yapılmaz. " +
+                            "Lütfen Koruma sekmesindeki 'Mesaj Kontrolü' veya 'Bağlantı Kontrolü' ekranlarını kullanın. " +
                             "Tanımadığınız bağlantılara dokunmayın, şifre veya kart bilgisi girmeyin ve emin değilseniz bir yakınınıza danışın.",
-                        riskTag = "BAĞLANTI İNCELEMESİ DESTEKLENMİYOR",
+                        riskTag = "KORUMA SEKMESİNDEN İNCELEYİN",
+                        origin = GuidanceOrigin.GENERAL_ASSISTANCE,
+                        kind = GuidanceKind.EDUCATIONAL_GUIDE,
+                        handoffActions = listOf(
+                            SafetyHandoffAction.OpenSmsCheck,
+                            SafetyHandoffAction.OpenUrlCheck,
+                        ),
                     )
                 )
                 return
@@ -192,6 +296,8 @@ fun AssistantScreen(
                         text = "Güvenilir bir inceleme için biraz daha bilgi gerekiyor. " +
                             "Lütfen arayan kişinin size ne söylediğini 1–2 kısa cümleyle yazın veya Sesli Anlat düğmesini kullanın.",
                         riskTag = "DAHA FAZLA BİLGİ GEREKLİ",
+                        origin = GuidanceOrigin.GENERAL_ASSISTANCE,
+                        kind = GuidanceKind.UNVERIFIED,
                     )
                 )
                 return
@@ -202,28 +308,45 @@ fun AssistantScreen(
         isAnalyzingText = true
         voiceUiState = AssistantVoiceUiState.PROCESSING
         scope.launch {
-            val reply = withContext(Dispatchers.Default) {
+            val outcome = withContext(Dispatchers.Default) {
                 try {
                     val (signals, _) = LocalAiEngine.shared.runClassifier(context, cleaned)
                     val alert = Decision.decide(signals)
-                    formatLocalAnalysisReply(alert, signals)
+                    val formatted = formatLocalAnalysisReply(alert, signals)
+                    AssistantMessage(
+                        id = 0,
+                        fromUser = false,
+                        text = formatted.third,
+                        riskTag = formatted.first,
+                        riskAlert = formatted.second,
+                        origin = GuidanceOrigin.CALL_PROTECTION,
+                        kind = GuidanceKind.MODEL_CLASSIFIER,
+                    ) to (alert to signals)
                 } catch (_: Exception) {
-                    Triple(
-                        "YEREL ÖNİZLEME",
-                        null,
-                        "Bu metin yalnızca cihaz içinde tutulur, internete gönderilmez. " +
-                            "Sesli inceleme için yukarıdaki Sesli Anlat düğmesini kullanabilirsiniz.",
-                    )
+                    // Honest inference failure: never emit misleading preview/safe verdict.
+                    AssistantMessage(
+                        id = 0,
+                        fromUser = false,
+                        text = "Yerel sınıflandırma modeli şu anda çalıştırılamadı. " +
+                            "Bu durum metnin güvenli veya riskli olduğu anlamına gelmez. " +
+                            "Lütfen tekrar deneyin ya da Koruma sekmesindeki araçları kullanın.",
+                        riskTag = "İNCELEME TAMAMLANAMADI",
+                        riskAlert = null,
+                        origin = GuidanceOrigin.CALL_PROTECTION,
+                        kind = GuidanceKind.UNVERIFIED,
+                        retrySourceText = cleaned,
+                    ) to null
                 }
             }
-            messages.add(
-                AssistantMessage(
-                    id = nextId++,
-                    fromUser = false,
-                    text = reply.third,
-                    riskTag = reply.first,
-                    riskAlert = reply.second,
-                )
+            val msg = outcome.first.copy(id = nextId++)
+            messages.add(msg)
+            outcome.second?.let { (alert, signals) ->
+                onAnalysisComplete?.invoke(alert, signals)
+            }
+            currentActiveModel = LocalAiEngine.shared.activeModel
+            modelStatusText = modelAvailabilityLabelTr(
+                currentActiveModel,
+                LocalAiEngine.shared.isDisposed,
             )
             isAnalyzingText = false
             voiceUiState = AssistantVoiceUiState.IDLE
@@ -264,6 +387,23 @@ fun AssistantScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     color = UyanikColors.MutedSlate,
                 )
+                Text(
+                    text = "Bu yardımcı üretken bir sohbet botu değildir; yalnızca cihaz içi ses tanıma (SEDA) ve çağrı sınıflandırma (clf4) modellerini çalıştırır.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = UyanikColors.MutedSlate,
+                )
+            }
+
+            // 1b. Structured Redacted Protection Explanation (when routed from Protect)
+            if (contextSummary != null) {
+                val explanation = remember(contextSummary) {
+                    SafetyGuidanceEngine.buildStructuredExplanation(contextSummary)
+                }
+                StructuredProtectionExplanationCard(
+                    explanation = explanation,
+                    onClose = onClearContext,
+                    onHandoff = onHandoffAction,
+                )
             }
 
             // 2. Voice Interaction Panel (Connected to existing QuestionActivity)
@@ -293,6 +433,35 @@ fun AssistantScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = UyanikColors.MutedSlate,
                     )
+                    Text(
+                        text = modelStatusText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = UyanikColors.TrustNavy,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    if (currentActiveModel != ActiveModel.NONE && !isAnalyzingText && !isReleasingModel) {
+                        TextButton(
+                            onClick = {
+                                isReleasingModel = true
+                                scope.launch {
+                                    LocalAiEngine.shared.releaseIdle()
+                                    currentActiveModel = LocalAiEngine.shared.activeModel
+                                    modelStatusText = modelAvailabilityLabelTr(
+                                        currentActiveModel,
+                                        LocalAiEngine.shared.isDisposed,
+                                    )
+                                    isReleasingModel = false
+                                }
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
+                            Text(
+                                text = "Bellekteki Modeli Serbest Bırak",
+                                color = UyanikColors.MutedSlate,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
                     Button(
                         onClick = { onLaunchVoiceAssistant() },
                         enabled = !isAnalyzingText,
@@ -397,16 +566,37 @@ fun AssistantScreen(
             } else {
                 // 4. Scrollable Local Conversation Area (Jetchat-inspired message hierarchy)
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = "GÖRÜŞME İNCELEMESİ",
-                        modifier = Modifier.semantics { heading() },
-                        color = UyanikColors.MutedSlate,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.8.sp,
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "GÖRÜŞME İNCELEMESİ",
+                            modifier = Modifier.semantics { heading() },
+                            color = UyanikColors.MutedSlate,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.8.sp,
+                        )
+                        TextButton(
+                            onClick = { messages.clear() },
+                            enabled = !isAnalyzingText,
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
+                            Text(
+                                text = "Temizle",
+                                color = UyanikColors.TrustNavy,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
                     messages.forEach { msg ->
-                        AssistantMessageRow(msg)
+                        AssistantMessageRow(
+                            msg = msg,
+                            onRetry = { retryText -> submitLocalText(retryText, addUserBubble = false) },
+                            onHandoff = onHandoffAction,
+                        )
                     }
                     if (isAnalyzingText) {
                         Text(
@@ -439,7 +629,7 @@ fun AssistantScreen(
                 ) {
                     OutlinedTextField(
                         value = inputText,
-                        onValueChange = { inputText = it },
+                        onValueChange = { inputText = UrlNormalizer.safeTruncate(it, 2048) },
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 56.dp),
@@ -488,7 +678,181 @@ fun AssistantScreen(
 }
 
 @Composable
-private fun AssistantMessageRow(msg: AssistantMessage) {
+private fun StructuredProtectionExplanationCard(
+    explanation: StructuredProtectionExplanation,
+    onClose: (() -> Unit)?,
+    onHandoff: ((SafetyHandoffAction) -> Unit)?,
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        shape = UyanikShapes.large,
+        color = UyanikColors.TrustNavySoft,
+        border = BorderStroke(1.dp, UyanikColors.TrustNavy.copy(alpha = 0.28f)),
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "KORUMA SONUCU AÇIKLAMASI",
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics { heading() },
+                    color = UyanikColors.TrustNavy,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.7.sp,
+                )
+                if (onClose != null) {
+                    TextButton(
+                        onClick = onClose,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text("Kapat", color = UyanikColors.TrustNavy, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+            Text(
+                text = "Yalnızca özet risk bilgisi aktarıldı; ham mesaj metni veya tam bağlantı paylaşılmadı.",
+                style = MaterialTheme.typography.bodySmall,
+                color = UyanikColors.MutedSlate,
+            )
+            GuidanceOriginAndKindRow(origin = explanation.origin, kind = explanation.kind)
+            Text(
+                text = explanation.headlineTr,
+                style = MaterialTheme.typography.titleLarge,
+                color = UyanikColors.DeepInk,
+                fontWeight = FontWeight.Bold,
+            )
+            if (explanation.summary.safeHostOnly != null) {
+                Text(
+                    text = "Alan adı (yalnızca özet): ${explanation.summary.safeHostOnly}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = UyanikColors.TrustNavy,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            Text(
+                text = "Bu sonuç ne anlama gelir?",
+                style = MaterialTheme.typography.labelLarge,
+                color = UyanikColors.DeepInk,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = explanation.whatItMeansTr,
+                style = MaterialTheme.typography.bodyMedium,
+                color = UyanikColors.DeepInk,
+            )
+            if (explanation.indicatorExplanationsTr.isNotEmpty()) {
+                Text(
+                    text = "Katkı sağlayan işaretler:",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = UyanikColors.DeepInk,
+                    fontWeight = FontWeight.Bold,
+                )
+                explanation.indicatorExplanationsTr.forEach { line ->
+                    Text(
+                        text = "• $line",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = UyanikColors.DeepInk,
+                    )
+                }
+            }
+            Text(
+                text = "Bu inceleme neyi gösterir?",
+                style = MaterialTheme.typography.labelLarge,
+                color = UyanikColors.DeepInk,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = explanation.whatItEstablishesTr,
+                style = MaterialTheme.typography.bodyMedium,
+                color = UyanikColors.MutedSlate,
+            )
+            Text(
+                text = "Neyi kanıtlamaz?",
+                style = MaterialTheme.typography.labelLarge,
+                color = UyanikColors.DeepInk,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = explanation.whatItDoesNotEstablishTr,
+                style = MaterialTheme.typography.bodyMedium,
+                color = UyanikColors.MutedSlate,
+            )
+            if (explanation.whyUnknownTr != null) {
+                Text(
+                    text = "Neden değerlendirilemedi?",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = UyanikColors.CautionAmberDark,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = explanation.whyUnknownTr,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = UyanikColors.DeepInk,
+                )
+            }
+            Text(
+                text = "Şimdi ne yapabilirsiniz?",
+                style = MaterialTheme.typography.labelLarge,
+                color = UyanikColors.DeepInk,
+                fontWeight = FontWeight.Bold,
+            )
+            explanation.nextStepsTr.forEach { step ->
+                Text(
+                    text = "• $step",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = UyanikColors.DeepInk,
+                )
+            }
+            if (onHandoff != null) {
+                val lessonId = explanation.recommendedLessonId
+                if (lessonId != null) {
+                    OutlinedButton(
+                        onClick = { onHandoff(SafetyHandoffAction.OpenAcademyLesson(lessonId)) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp),
+                        shape = UyanikShapes.medium,
+                    ) {
+                        Text("İlgili Kısa Eğitimi Aç", fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                OutlinedButton(
+                    onClick = {
+                        onHandoff(
+                            SafetyHandoffAction.OpenFamilyHelp(
+                                category = explanation.summary.category,
+                                source = explanation.summary.source,
+                            )
+                        )
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    shape = UyanikShapes.medium,
+                ) {
+                    Text("Yakınımdan Yardım İste", fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AssistantMessageRow(
+    msg: AssistantMessage,
+    onRetry: (String) -> Unit,
+    onHandoff: ((SafetyHandoffAction) -> Unit)?,
+) {
     val bg = when {
         msg.fromUser -> UyanikColors.TrustNavy
         msg.riskAlert == Alert.RED -> UyanikColors.DangerRedSoft
@@ -529,6 +893,9 @@ private fun AssistantMessageRow(msg: AssistantMessage) {
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                if (!msg.fromUser) {
+                    GuidanceOriginAndKindRow(origin = msg.origin, kind = msg.kind)
+                }
                 Text(
                     text = if (msg.fromUser) "SİZ" else (msg.riskTag ?: "UYANIK ASİSTAN"),
                     color = if (msg.fromUser) Color.White.copy(alpha = 0.8f) else tagColor,
@@ -541,6 +908,30 @@ private fun AssistantMessageRow(msg: AssistantMessage) {
                     style = MaterialTheme.typography.bodyLarge,
                     color = textColor,
                 )
+                if (!msg.fromUser && msg.retrySourceText != null) {
+                    OutlinedButton(
+                        onClick = { onRetry(msg.retrySourceText) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp),
+                        shape = UyanikShapes.medium,
+                    ) {
+                        Text("Tekrar Dene", fontWeight = FontWeight.Bold)
+                    }
+                }
+                if (!msg.fromUser && msg.handoffActions.isNotEmpty() && onHandoff != null) {
+                    msg.handoffActions.forEach { action ->
+                        OutlinedButton(
+                            onClick = { onHandoff(action) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp),
+                            shape = UyanikShapes.medium,
+                        ) {
+                            Text(handoffLabelTr(action), fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
                 if (!msg.fromUser) {
                     Text(
                         text = "Cihaz içi yerel inceleme • İnternet kullanılmadı",

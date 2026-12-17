@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
+    <!-- Android excludes getNoBackupFilesDir() automatically from cloud backup and device transfer. -->
     <cloud-backup>
         <exclude domain="sharedpref" path="." />
-        <exclude domain="no_backup" path="." />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="." />
-        <exclude domain="no_backup" path="." />
     </device-transfer>
 </data-extraction-rules>

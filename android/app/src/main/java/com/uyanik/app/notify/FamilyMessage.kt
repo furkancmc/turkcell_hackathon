@@ -61,6 +61,20 @@ object FamilyMessage {
     fun longCallBody(minutes: Int): String =
         "Uyanık: Tanımadığım bir numarayla $minutes dakikadır konuşuyorum. Lütfen beni ara."
 
+    /**
+     * Strictly generic, user-initiated help request body (Version 3.5).
+     * Never includes raw SMS bodies, raw URLs, phone numbers, or location data.
+     */
+    fun helpRequestBody(sourceLabelTr: String? = null, categoryTitleTr: String? = null): String {
+        val ctx = listOfNotNull(sourceLabelTr?.trim()?.ifEmpty { null }, categoryTitleTr?.trim()?.ifEmpty { null })
+            .joinToString(" — ")
+        return if (ctx.isNotEmpty()) {
+            "Uyanık: $ctx konusunda yardımına ihtiyacım var. Lütfen beni ara."
+        } else {
+            "Uyanık: Şüpheli bir durum nedeniyle yardımına ihtiyacım var. Lütfen beni ara."
+        }
+    }
+
     /** smsto: intent tarifi; numara gecersizse null. */
     fun smsSpec(rawPhone: String, body: String): SmsIntentSpec? =
         normalizePhone(rawPhone)?.let { SmsIntentSpec(SmsIntentSpec.ACTION_SENDTO, "smsto:$it", body) }

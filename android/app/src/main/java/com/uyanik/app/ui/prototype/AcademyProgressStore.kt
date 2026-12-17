@@ -54,6 +54,15 @@ class AcademyProgressStore(context: Context) {
             totalCount = totalLessons,
         )
 
+    /**
+     * Atomically clears all local Academy learning progress.
+     * Affects only [PREFS_NAME]; does not touch trusted contacts, Keystore keys, or ML assets.
+     *
+     * @return `true` if the clear operation was synchronously committed to disk.
+     */
+    @Synchronized
+    fun resetProgress(): Boolean = prefs.edit().clear().commit()
+
     companion object {
         const val PREFS_NAME = "uyanik_academy_progress"
         private const val KEY_COMPLETED = "completed_lesson_ids"

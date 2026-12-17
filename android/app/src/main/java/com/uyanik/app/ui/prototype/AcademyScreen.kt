@@ -6,6 +6,7 @@
  */
 package com.uyanik.app.ui.prototype
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -32,13 +34,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,20 +60,80 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.uyanik.app.protection.ProtectionSource
+import com.uyanik.app.safety.AcademyRecommendationEngine
+import com.uyanik.app.safety.CategoryProgressSummary
 import com.uyanik.app.speech.SpeechTts
 import com.uyanik.app.ui.UyanikColors
 import com.uyanik.app.ui.UyanikShapes
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-private sealed interface AcademyRoute {
+internal sealed interface AcademyRoute {
     data object Home : AcademyRoute
     data class Category(val category: AcademyCategory) : AcademyRoute
     data class Lesson(val lesson: AcademyLesson, val returnCategory: AcademyCategory? = null) : AcademyRoute
 }
 
+/**
+ * Non-PII saveable representation of [AcademyRoute] holding only static catalog identifiers.
+ * Unknown or malformed identifiers safely decode to [AcademyRoute.Home].
+ */
+internal data class SavedAcademyRoute(
+    val kind: String,
+    val categoryId: String? = null,
+    val lessonId: String? = null,
+    val returnCategoryId: String? = null,
+)
+
+internal object AcademyRouteCodec {
+    const val KIND_HOME = "HOME"
+    const val KIND_CATEGORY = "CATEGORY"
+    const val KIND_LESSON = "LESSON"
+
+    fun encode(route: AcademyRoute): SavedAcademyRoute = when (route) {
+        AcademyRoute.Home -> SavedAcademyRoute(kind = KIND_HOME)
+        is AcademyRoute.Category -> SavedAcademyRoute(
+            kind = KIND_CATEGORY,
+            categoryId = route.category.name,
+        )
+        is AcademyRoute.Lesson -> SavedAcademyRoute(
+            kind = KIND_LESSON,
+            lessonId = route.lesson.id,
+            returnCategoryId = route.returnCategory?.name,
+        )
+    }
+
+    fun decode(
+        kind: String,
+        categoryId: String?,
+        lessonId: String?,
+        returnCategoryId: String?,
+    ): AcademyRoute = when (kind) {
+        KIND_CATEGORY -> categoryId?.let { AcademyCatalog.categoryById(it) }
+            ?.let { AcademyRoute.Category(it) }
+            ?: AcademyRoute.Home
+        KIND_LESSON -> {
+            val lesson = lessonId?.let { AcademyCatalog.lessonById(it) }
+            if (lesson != null) {
+                AcademyRoute.Lesson(
+                    lesson = lesson,
+                    returnCategory = returnCategoryId?.let { AcademyCatalog.categoryById(it) },
+                )
+            } else {
+                AcademyRoute.Home
+            }
+        }
+        else -> AcademyRoute.Home
+    }
+}
+
 private enum class AudioPlaybackState { IDLE, PLAYING, PAUSED }
+
+private enum class ResetFeedbackState { SUCCESS, FAILURE }
 
 /**
  * Editorial offline learning experience ("Uyanık Akademi").
@@ -77,29 +142,177 @@ private enum class AudioPlaybackState { IDLE, PLAYING, PAUSED }
  */
 @Composable
 fun AcademyScreen(
+    initialLessonId: String? = null,
+    initialLessonNonce: Int = 0,
+    recentIndicatorCodes: Set<String> = emptySet(),
+    lastSource: ProtectionSource? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val progressStore = remember(context) { AcademyProgressStore(context) }
-    var route by remember { mutableStateOf<AcademyRoute>(AcademyRoute.Home) }
+
+    // Persist only static catalog IDs across configuration changes / process death (zero PII).
+    var savedRouteKind by rememberSaveable { mutableStateOf(AcademyRouteCodec.KIND_HOME) }
+    var savedCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
+    var savedLessonId by rememberSaveable { mutableStateOf<String?>(null) }
+    var savedReturnCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val route = remember(savedRouteKind, savedCategoryId, savedLessonId, savedReturnCategoryId) {
+        AcademyRouteCodec.decode(
+            kind = savedRouteKind,
+            categoryId = savedCategoryId,
+            lessonId = savedLessonId,
+            returnCategoryId = savedReturnCategoryId,
+        )
+    }
+
+    // Self-heal saved route keys if an unknown/corrupted ID fell back to Home.
+    LaunchedEffect(route, savedRouteKind, savedCategoryId, savedLessonId, savedReturnCategoryId) {
+        if (route is AcademyRoute.Home && savedRouteKind != AcademyRouteCodec.KIND_HOME) {
+            savedRouteKind = AcademyRouteCodec.KIND_HOME
+            savedCategoryId = null
+            savedLessonId = null
+            savedReturnCategoryId = null
+        }
+    }
+
+    val coroutineScope = rememberCoroutineScope()
     var progressRefresh by remember { mutableIntStateOf(0) }
+    var lastHandledLessonNonce by remember { mutableIntStateOf(0) }
+    var showResetDialog by remember { mutableStateOf(false) }
+    var isResetting by remember { mutableStateOf(false) }
+    var resetFeedback by remember { mutableStateOf<ResetFeedbackState?>(null) }
+
+    fun navigateTo(next: AcademyRoute) {
+        val encoded = AcademyRouteCodec.encode(next)
+        savedRouteKind = encoded.kind
+        savedCategoryId = encoded.categoryId
+        savedLessonId = encoded.lessonId
+        savedReturnCategoryId = encoded.returnCategoryId
+        if (next !is AcademyRoute.Home) {
+            resetFeedback = null
+        }
+    }
+
+    LaunchedEffect(initialLessonNonce) {
+        if (initialLessonNonce > lastHandledLessonNonce && !initialLessonId.isNullOrBlank()) {
+            lastHandledLessonNonce = initialLessonNonce
+            val target = AcademyCatalog.lessonById(initialLessonId)
+            if (target != null) {
+                progressStore.markInProgress(target.id)
+                progressRefresh++
+                navigateTo(AcademyRoute.Lesson(target, returnCategory = null))
+            }
+        }
+    }
 
     val completedIds = remember(progressRefresh) { progressStore.completedIds() }
     val inProgressIds = remember(progressRefresh) { progressStore.inProgressIds() }
     val summary = remember(progressRefresh) { progressStore.summary() }
+
+    BackHandler(enabled = route !is AcademyRoute.Home) {
+        val target = when (val r = route) {
+            is AcademyRoute.Lesson -> r.returnCategory?.let { AcademyRoute.Category(it) } ?: AcademyRoute.Home
+            is AcademyRoute.Category -> AcademyRoute.Home
+            AcademyRoute.Home -> AcademyRoute.Home
+        }
+        navigateTo(target)
+    }
+
+    if (showResetDialog) {
+        AlertDialog(
+            onDismissRequest = { if (!isResetting) showResetDialog = false },
+            containerColor = UyanikColors.CardWhite,
+            titleContentColor = UyanikColors.DeepInk,
+            textContentColor = UyanikColors.DeepInk,
+            title = {
+                Text(
+                    text = "Eğitim ilerlemesini sıfırlayın?",
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+            },
+            text = {
+                Text(
+                    text = "Yalnızca Uyanık Akademi içindeki tamamlanan ve yarım kalan eğitim kayıtlarınız temizlenir. Güvendiğiniz kişiler, güvenlik ayarlarınız ve cihaz içi modeller etkilenmez.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = UyanikColors.MutedSlate,
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (!isResetting) {
+                            isResetting = true
+                            resetFeedback = null
+                            coroutineScope.launch {
+                                val cleared = withContext(Dispatchers.IO) {
+                                    progressStore.resetProgress()
+                                }
+                                isResetting = false
+                                showResetDialog = false
+                                if (cleared) {
+                                    progressRefresh++
+                                    resetFeedback = ResetFeedbackState.SUCCESS
+                                } else {
+                                    resetFeedback = ResetFeedbackState.FAILURE
+                                }
+                            }
+                        }
+                    },
+                    enabled = !isResetting,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    shape = UyanikShapes.medium,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = UyanikColors.DangerRed,
+                        contentColor = Color.White,
+                    ),
+                ) {
+                    Text(
+                        text = if (isResetting) "Sıfırlanıyor..." else "Evet, Sıfırla",
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { if (!isResetting) showResetDialog = false },
+                    enabled = !isResetting,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = UyanikColors.TrustNavy,
+                    ),
+                ) {
+                    Text(
+                        text = "İptal",
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            },
+        )
+    }
 
     when (val current = route) {
         AcademyRoute.Home -> AcademyHomeView(
             summary = summary,
             completedIds = completedIds,
             inProgressIds = inProgressIds,
+            recentIndicatorCodes = recentIndicatorCodes,
+            lastSource = lastSource,
+            resetFeedback = resetFeedback,
+            onDismissResetFeedback = { resetFeedback = null },
+            onRequestReset = {
+                resetFeedback = null
+                showResetDialog = true
+            },
             onOpenFeatured = { lesson ->
                 progressStore.markInProgress(lesson.id)
                 progressRefresh++
-                route = AcademyRoute.Lesson(lesson, returnCategory = null)
+                navigateTo(AcademyRoute.Lesson(lesson, returnCategory = null))
             },
             onOpenCategory = { cat ->
-                route = AcademyRoute.Category(cat)
+                navigateTo(AcademyRoute.Category(cat))
             },
             modifier = modifier,
         )
@@ -107,11 +320,11 @@ fun AcademyScreen(
             category = current.category,
             completedIds = completedIds,
             inProgressIds = inProgressIds,
-            onBack = { route = AcademyRoute.Home },
+            onBack = { navigateTo(AcademyRoute.Home) },
             onOpenLesson = { lesson ->
                 progressStore.markInProgress(lesson.id)
                 progressRefresh++
-                route = AcademyRoute.Lesson(lesson, returnCategory = current.category)
+                navigateTo(AcademyRoute.Lesson(lesson, returnCategory = current.category))
             },
             modifier = modifier,
         )
@@ -119,17 +332,18 @@ fun AcademyScreen(
             lesson = current.lesson,
             isCompleted = current.lesson.id in completedIds,
             onBack = {
-                route = if (current.returnCategory != null) {
+                val target = if (current.returnCategory != null) {
                     AcademyRoute.Category(current.returnCategory)
                 } else {
                     AcademyRoute.Home
                 }
+                navigateTo(target)
             },
             onCompleteLesson = {
                 progressStore.markCompleted(current.lesson.id)
                 progressRefresh++
             },
-            onReturnHome = { route = AcademyRoute.Home },
+            onReturnHome = { navigateTo(AcademyRoute.Home) },
             modifier = modifier,
         )
     }
@@ -140,13 +354,33 @@ private fun AcademyHomeView(
     summary: AcademyProgressSummary,
     completedIds: Set<String>,
     inProgressIds: Set<String>,
+    recentIndicatorCodes: Set<String>,
+    lastSource: ProtectionSource?,
+    resetFeedback: ResetFeedbackState?,
+    onDismissResetFeedback: () -> Unit,
+    onRequestReset: () -> Unit,
     onOpenFeatured: (AcademyLesson) -> Unit,
     onOpenCategory: (AcademyCategory) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val featured = AcademyCatalog.FEATURED_LESSON
-    val featuredCompleted = featured.id in completedIds
-    val featuredInProgress = featured.id in inProgressIds
+    val recommendation = remember(completedIds, inProgressIds, recentIndicatorCodes, lastSource) {
+        AcademyRecommendationEngine.recommendNext(
+            completedIds = completedIds,
+            inProgressIds = inProgressIds,
+            recentIndicatorCodes = recentIndicatorCodes,
+            lastSource = lastSource,
+        )
+    }
+    val recommendedLesson = remember(recommendation) {
+        AcademyCatalog.lessonById(recommendation.lesson.id) ?: AcademyCatalog.FEATURED_LESSON
+    }
+    val recommendedCompleted = recommendedLesson.id in completedIds
+    val recommendedInProgress = recommendedLesson.id in inProgressIds
+    val categorySummaries = remember(completedIds, inProgressIds) {
+        AcademyRecommendationEngine.categoryProgress(completedIds, inProgressIds)
+            .associateBy { it.categoryId }
+    }
+    val hasAnyProgress = summary.completedCount > 0 || summary.inProgressCount > 0
 
     Column(
         modifier = modifier
@@ -226,18 +460,68 @@ private fun AcademyHomeView(
                     color = UyanikColors.SafeGreen,
                     trackColor = UyanikColors.SafeGreenSoft,
                 )
+                val completedCategories = categorySummaries.values.count { it.isComplete }
                 Text(
-                    text = "Tamamlanan: ${summary.completedCount}/${summary.totalCount}  •  Devam eden: ${summary.inProgressCount}",
+                    text = "Tamamlanan: ${summary.completedCount}/${summary.totalCount}  •  Devam eden: ${summary.inProgressCount}  •  Kategori: $completedCategories/${AcademyCategory.entries.size}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = UyanikColors.MutedSlate,
                 )
             }
         }
 
-        // 3. Featured Editorial Lesson ("Telefonla Aradılar, Ne Yapmalıyım?")
+        if (resetFeedback != null) {
+            val isSuccess = resetFeedback == ResetFeedbackState.SUCCESS
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                shape = UyanikShapes.medium,
+                color = if (isSuccess) UyanikColors.SafeGreenSoft else UyanikColors.DangerRedSoft,
+                border = BorderStroke(
+                    1.dp,
+                    if (isSuccess) UyanikColors.SafeGreenBorder else UyanikColors.DangerRedBorder,
+                ),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = if (isSuccess) {
+                            "Eğitim ilerlemeniz sıfırlandı."
+                        } else {
+                            "Eğitim ilerlemesi şu anda sıfırlanamadı. Lütfen tekrar deneyin."
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (isSuccess) UyanikColors.SafeGreenInk else UyanikColors.DangerRed,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    TextButton(
+                        onClick = onDismissResetFeedback,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = if (isSuccess) UyanikColors.SafeGreenInk else UyanikColors.DangerRed,
+                        ),
+                    ) {
+                        Text(
+                            text = "Kapat",
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
+        }
+
+        // 3. Recommended Next Lesson (Deterministic offline recommendation via AcademyRecommendationEngine)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "ÖNE ÇIKAN EĞİTİM",
+                text = if (recommendation.isOptionalReview) "TEKRAR GÖZ ATIN" else "SİZİN İÇİN ÖNERİLEN EĞİTİM",
                 modifier = Modifier.semantics { heading() },
                 color = UyanikColors.MutedSlate,
                 fontSize = 13.sp,
@@ -246,8 +530,15 @@ private fun AcademyHomeView(
             )
             Surface(
                 shape = UyanikShapes.large,
-                color = UyanikColors.TrustNavySoft,
-                border = BorderStroke(1.dp, UyanikColors.TrustNavy.copy(alpha = 0.25f)),
+                color = if (recommendation.isOptionalReview) UyanikColors.SafeGreenSoft else UyanikColors.TrustNavySoft,
+                border = BorderStroke(
+                    1.dp,
+                    if (recommendation.isOptionalReview) {
+                        UyanikColors.SafeGreenBorder
+                    } else {
+                        UyanikColors.TrustNavy.copy(alpha = 0.25f)
+                    },
+                ),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
@@ -260,7 +551,7 @@ private fun AcademyHomeView(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "${featured.durationMinutes} dakika • Sesli destekli",
+                            text = "${recommendedLesson.durationMinutes} dakika • Sesli destekli",
                             modifier = Modifier.weight(1f).padding(end = 8.dp),
                             color = UyanikColors.TrustNavy,
                             fontSize = 13.sp,
@@ -268,11 +559,16 @@ private fun AcademyHomeView(
                         )
                         Text(
                             text = when {
-                                featuredCompleted -> "Tamamlandı"
-                                featuredInProgress -> "Devam Ediyor"
-                                else -> "Temel Rehber"
+                                recommendation.isOptionalReview -> "Tekrar Önerisi"
+                                recommendedCompleted -> "Tamamlandı"
+                                recommendedInProgress -> "Devam Ediyor"
+                                else -> "Önerilen"
                             },
-                            color = if (featuredCompleted) UyanikColors.SafeGreen else UyanikColors.TrustNavy,
+                            color = if (recommendation.isOptionalReview || recommendedCompleted) {
+                                UyanikColors.SafeGreen
+                            } else {
+                                UyanikColors.TrustNavy
+                            },
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -280,22 +576,37 @@ private fun AcademyHomeView(
                         )
                     }
                     Text(
-                        text = featured.title,
+                        text = recommendation.reason.labelTr,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (recommendation.isOptionalReview) {
+                            UyanikColors.SafeGreenInk
+                        } else {
+                            UyanikColors.TrustNavy
+                        },
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = recommendedLesson.title,
                         modifier = Modifier.semantics { heading() },
                         style = MaterialTheme.typography.headlineMedium,
                         color = UyanikColors.DeepInk,
                     )
                     Text(
-                        text = featured.summary,
+                        text = recommendedLesson.summary,
                         style = MaterialTheme.typography.bodyLarge,
                         color = UyanikColors.DeepInk.copy(alpha = 0.84f),
                     )
+                    Text(
+                        text = "Eğitimleri tamamlamak her riski ortadan kaldırmaz; şüpheli durumlarda her zaman doğrulayın.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = UyanikColors.MutedSlate,
+                    )
                     Button(
-                        onClick = { onOpenFeatured(featured) },
+                        onClick = { onOpenFeatured(recommendedLesson) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 56.dp)
-                            .semantics { contentDescription = "Öne çıkan eğitime başla: ${featured.title}" },
+                            .semantics { contentDescription = "Önerilen eğitime başla: ${recommendedLesson.title}" },
                         shape = UyanikShapes.medium,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = UyanikColors.TrustNavy,
@@ -304,8 +615,8 @@ private fun AcademyHomeView(
                     ) {
                         Text(
                             text = when {
-                                featuredCompleted -> "Tekrar İncele"
-                                featuredInProgress -> "Eğitime Devam Et"
+                                recommendation.isOptionalReview || recommendedCompleted -> "Tekrar İncele"
+                                recommendedInProgress -> "Eğitime Devam Et"
                                 else -> "Eğitime Başla"
                             },
                             color = Color.White,
@@ -336,15 +647,30 @@ private fun AcademyHomeView(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     AcademyCategory.entries.forEachIndexed { idx, cat ->
                         val catLessons = AcademyCatalog.lessonsFor(cat)
-                        val doneInCat = catLessons.count { it.id in completedIds }
+                        val catProg = categorySummaries[cat.name] ?: CategoryProgressSummary(
+                            categoryId = cat.name,
+                            completedCount = 0,
+                            inProgressCount = 0,
+                            totalCount = catLessons.size,
+                        )
+                        val statusLabel = when {
+                            catProg.isComplete -> "Tamamlandı"
+                            catProg.isStarted -> "Devam ediyor"
+                            else -> "Başlanmadı"
+                        }
+                        val statusColor = when {
+                            catProg.isComplete -> UyanikColors.SafeGreen
+                            catProg.isStarted -> UyanikColors.TrustNavy
+                            else -> UyanikColors.MutedSlate
+                        }
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = 78.dp)
+                                .heightIn(min = 84.dp)
                                 .clickable { onOpenCategory(cat) }
                                 .semantics {
                                     role = Role.Button
-                                    contentDescription = "${cat.title}. ${cat.description} ${catLessons.size} eğitimden $doneInCat tamamlandı."
+                                    contentDescription = "${cat.title}. ${cat.description} ${catProg.totalCount} eğitimden ${catProg.completedCount} tamamlandı, yüzde ${catProg.percent}. Durum: $statusLabel."
                                 }
                                 .padding(horizontal = 18.dp, vertical = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -352,22 +678,25 @@ private fun AcademyHomeView(
                         ) {
                             Surface(
                                 shape = UyanikShapes.small,
-                                color = UyanikColors.WarmCream,
-                                border = BorderStroke(1.dp, UyanikColors.CardBorder),
+                                color = if (catProg.isComplete) UyanikColors.SafeGreenSoft else UyanikColors.WarmCream,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (catProg.isComplete) UyanikColors.SafeGreenBorder else UyanikColors.CardBorder,
+                                ),
                                 modifier = Modifier.size(44.dp),
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = cat.icon(),
                                         contentDescription = null,
-                                        tint = UyanikColors.TrustNavy,
+                                        tint = if (catProg.isComplete) UyanikColors.SafeGreen else UyanikColors.TrustNavy,
                                         modifier = Modifier.size(22.dp),
                                     )
                                 }
                             }
                             Column(
                                 modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(3.dp),
+                                verticalArrangement = Arrangement.spacedBy(5.dp),
                             ) {
                                 Text(
                                     text = cat.title,
@@ -380,13 +709,17 @@ private fun AcademyHomeView(
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = UyanikColors.MutedSlate,
                                 )
+                                LinearProgressIndicator(
+                                    progress = { catProg.fraction },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(6.dp),
+                                    color = if (catProg.isComplete) UyanikColors.SafeGreen else UyanikColors.TrustNavy,
+                                    trackColor = if (catProg.isComplete) UyanikColors.SafeGreenSoft else UyanikColors.NeutralSlateSoft,
+                                )
                                 Text(
-                                    text = "${catLessons.size} eğitim • $doneInCat tamamlandı",
-                                    color = if (doneInCat == catLessons.size && catLessons.isNotEmpty()) {
-                                        UyanikColors.SafeGreen
-                                    } else {
-                                        UyanikColors.TrustNavy
-                                    },
+                                    text = "${catProg.completedCount}/${catProg.totalCount} tamamlandı • %${catProg.percent} • $statusLabel",
+                                    color = statusColor,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
                                 )
@@ -410,6 +743,29 @@ private fun AcademyHomeView(
             }
         }
 
+        if (hasAnyProgress) {
+            OutlinedButton(
+                onClick = onRequestReset,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .semantics {
+                        contentDescription = "Eğitim ilerlemesini sıfırla. Onay penceresi açılır."
+                    },
+                shape = UyanikShapes.medium,
+                border = BorderStroke(1.dp, UyanikColors.CardBorder),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = UyanikColors.MutedSlate,
+                ),
+            ) {
+                Text(
+                    text = "Eğitim İlerlemesini Sıfırla",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+
         Spacer(Modifier.height(6.dp))
     }
 }
@@ -424,6 +780,10 @@ private fun AcademyCategoryView(
     modifier: Modifier = Modifier,
 ) {
     val lessons = remember(category) { AcademyCatalog.lessonsFor(category) }
+    val catProg = remember(category, completedIds, inProgressIds) {
+        AcademyRecommendationEngine.categoryProgressFor(category.name, completedIds, inProgressIds)
+            ?: CategoryProgressSummary(category.name, 0, 0, lessons.size)
+    }
 
     Column(
         modifier = modifier
@@ -454,6 +814,28 @@ private fun AcademyCategoryView(
                 style = MaterialTheme.typography.bodyLarge,
                 color = UyanikColors.MutedSlate,
             )
+            Spacer(Modifier.height(4.dp))
+            LinearProgressIndicator(
+                progress = { catProg.fraction },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp),
+                color = if (catProg.isComplete) UyanikColors.SafeGreen else UyanikColors.TrustNavy,
+                trackColor = if (catProg.isComplete) UyanikColors.SafeGreenSoft else UyanikColors.NeutralSlateSoft,
+            )
+            Text(
+                text = "${catProg.completedCount}/${catProg.totalCount} eğitim tamamlandı • %${catProg.percent}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (catProg.isComplete) UyanikColors.SafeGreen else UyanikColors.TrustNavy,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (catProg.isComplete) {
+                Text(
+                    text = "Bu kategorideki tüm eğitimleri tamamladınız. Dilediğiniz zaman tekrar inceleyebilirsiniz.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = UyanikColors.SafeGreenInk,
+                )
+            }
         }
 
         Surface(
@@ -591,6 +973,11 @@ private fun AcademyLessonView(
             .padding(horizontal = 20.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
+        BackHandler {
+            speakJob?.cancel()
+            onBack()
+        }
+
         BackNavRow(label = lesson.category.title, onBack = {
             speakJob?.cancel()
             onBack()
@@ -599,7 +986,7 @@ private fun AcademyLessonView(
         // Lesson Editorial Title
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                text = "${lesson.category.title.uppercase()} • ${lesson.durationMinutes} DAKİKA",
+                text = "${lesson.category.title.toTurkishUpper()} • ${lesson.durationMinutes} DAKİKA",
                 color = UyanikColors.TrustNavy,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,

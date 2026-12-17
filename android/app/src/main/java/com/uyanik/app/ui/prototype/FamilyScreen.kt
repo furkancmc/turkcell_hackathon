@@ -57,6 +57,8 @@ import com.uyanik.app.notify.FamilyMessage
 import com.uyanik.app.notify.IntentFamilyNotifier
 import com.uyanik.app.notify.TrustedContact
 import com.uyanik.app.notify.TrustedContactStore
+import com.uyanik.app.protection.ProtectionSource
+import com.uyanik.app.protection.UnifiedRiskCategory
 import com.uyanik.app.ui.UyanikColors
 import com.uyanik.app.ui.UyanikShapes
 
@@ -120,6 +122,9 @@ object FamilyContactValidator {
 @Composable
 fun FamilyScreen(
     onOpenSettings: () -> Unit,
+    helpContextCategory: UnifiedRiskCategory? = null,
+    helpContextSource: ProtectionSource? = null,
+    onClearHelpContext: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -137,6 +142,7 @@ fun FamilyScreen(
     var showHelpConfirmDialog by remember { mutableStateOf(false) }
     var statusBanner by remember { mutableStateOf<String?>(null) }
     var statusBannerIsError by remember { mutableStateOf(false) }
+    var lastFailedHelpBody by remember { mutableStateOf<String?>(null) }
 
     fun reloadContact() {
         loadResult = contactStore.loadWithStatus()
@@ -207,6 +213,53 @@ fun FamilyScreen(
             )
         }
 
+        // Cross-domain handoff context banner (strictly closed enums — zero raw SMS/URL/PII)
+        if (helpContextCategory != null && helpContextSource != null) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                shape = UyanikShapes.medium,
+                color = UyanikColors.TrustNavySoft,
+                border = BorderStroke(1.dp, UyanikColors.TrustNavy.copy(alpha = 0.28f)),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = "Yönlendirme: ${helpContextSource.labelTr} — ${helpContextCategory.titleTr}",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = UyanikColors.DeepInk,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = "Hiçbir ham mesaj veya bağlantı aktarılmadı. Aşağıdan yalnızca siz onaylarsanız SMS uygulamanız açılır.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = UyanikColors.MutedSlate,
+                        )
+                    }
+                    if (onClearHelpContext != null) {
+                        TextButton(
+                            onClick = onClearHelpContext,
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
+                            Text("Kapat", color = UyanikColors.TrustNavy, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
+
         // Feedback banner (live region for TalkBack)
         if (statusBanner != null) {
             Surface(
@@ -220,13 +273,62 @@ fun FamilyScreen(
                     if (statusBannerIsError) UyanikColors.DangerRedBorder else UyanikColors.SafeGreenBorder,
                 ),
             ) {
-                Text(
-                    text = statusBanner!!,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (statusBannerIsError) UyanikColors.DangerRed else UyanikColors.SafeGreen,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                Column(
+                    modifier = Modifier.padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = statusBanner!!,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (statusBannerIsError) UyanikColors.DangerRed else UyanikColors.SafeGreen,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        TextButton(
+                            onClick = {
+                                statusBanner = null
+                                lastFailedHelpBody = null
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
+                            Text(
+                                text = "Kapat",
+                                color = if (statusBannerIsError) UyanikColors.DangerRed else UyanikColors.SafeGreen,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                    if (statusBannerIsError && lastFailedHelpBody != null) {
+                        OutlinedButton(
+                            onClick = {
+                                val retryBody = lastFailedHelpBody!!
+                                val opened = notifier.openHelpSms(retryBody)
+                                if (opened) {
+                                    statusBanner = "Mesaj ekranı hazırlandı."
+                                    statusBannerIsError = false
+                                    lastFailedHelpBody = null
+                                } else {
+                                    statusBanner = "Bu cihazda mesaj uygulaması açılamadı. Telefon uygulaması veya SMS yüklü olduğundan emin olun."
+                                    statusBannerIsError = true
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(end = 10.dp, bottom = 4.dp)
+                                .heightIn(min = 48.dp),
+                            shape = UyanikShapes.medium,
+                        ) {
+                            Text("Tekrar Dene", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
             }
         }
 
@@ -560,6 +662,50 @@ fun FamilyScreen(
             }
         }
 
+        // 4. Transparent Privacy & Local-vs-External Action Explanation (Version 3.5)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = "NASIL ÇALIŞIR VE GİZLİLİK",
+                modifier = Modifier.semantics { heading() },
+                color = UyanikColors.MutedSlate,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.8.sp,
+            )
+            Surface(
+                shape = UyanikShapes.large,
+                color = UyanikColors.CardWhite,
+                border = BorderStroke(1.dp, UyanikColors.CardBorder),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = "• Yalnızca cihaz içi işlemler: Yakın ekleme, düzenleme ve silme kayıtları telefonunuzda AES-256-GCM ile şifreli saklanır.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = UyanikColors.DeepInk,
+                    )
+                    Text(
+                        text = "• Dışa açık işlemler (sizin onayınızla): Arama veya SMS yalnızca siz onayladıktan sonra telefonunuzun kendi uygulamasında açılır. Otomatik veya sessiz bildirim gönderilmez.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = UyanikColors.DeepInk,
+                    )
+                    Text(
+                        text = "• Kilit ekranı gizliliği: Uzun görüşme bildirimlerinde yakınınızın adı gizlenir ve kilitli ekrandan mesaj açmak için cihaz kilidinin açılması gerekir.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = UyanikColors.DeepInk,
+                    )
+                    Text(
+                        text = "• Paylaşılmayanlar: Ham SMS içerikleri, şüpheli bağlantılar, çağrı kayıtları ve konum bilgisi paylaşılmaz veya takip edilmez.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = UyanikColors.MutedSlate,
+                    )
+                }
+            }
+        }
+
         Spacer(Modifier.height(6.dp))
     }
 
@@ -712,30 +858,70 @@ fun FamilyScreen(
     // F Step 2: Explicit Confirmation Before Opening User's SMS App (ACTION_SENDTO, no SEND_SMS)
     if (showHelpConfirmDialog && trusted.isConfigured) {
         val masked = FamilyContactValidator.maskPhoneNumber(trusted.phone)
+        val previewBody = remember(helpContextSource, helpContextCategory) {
+            FamilyMessage.helpRequestBody(
+                sourceLabelTr = helpContextSource?.labelTr,
+                categoryTitleTr = helpContextCategory?.titleTr,
+            )
+        }
         AlertDialog(
             onDismissRequest = { showHelpConfirmDialog = false },
             title = {
                 Text("Yardım İsteğini Onaylayın", style = MaterialTheme.typography.titleLarge, color = UyanikColors.DeepInk)
             },
             text = {
-                Text(
-                    text = "${trusted.name} ($masked) için hazır bir yardım mesajıyla telefonunuzun " +
-                        "mesaj uygulaması açılacak. Mesajı siz onaylayıp göndereceksiniz.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = UyanikColors.DeepInk,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "${trusted.name} ($masked) için aşağıdaki hazır mesajla telefonunuzun " +
+                            "mesaj uygulaması açılacak. Mesajı siz onaylayıp göndereceksiniz.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = UyanikColors.DeepInk,
+                    )
+                    Surface(
+                        shape = UyanikShapes.medium,
+                        color = UyanikColors.WarmCream,
+                        border = BorderStroke(1.dp, UyanikColors.CardBorder),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                text = "PAYLAŞILACAK ÖZET MESAJ",
+                                color = UyanikColors.MutedSlate,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.6.sp,
+                            )
+                            Text(
+                                text = previewBody,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = UyanikColors.DeepInk,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
+                    }
+                    Text(
+                        text = "Ham SMS içeriği, bağlantılar ve konum bilgisi paylaşılmaz.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = UyanikColors.MutedSlate,
+                    )
+                }
             },
             confirmButton = {
                 Button(
                     onClick = {
                         showHelpConfirmDialog = false
-                        val opened = notifier.notifyRedAlert(emptySet())
+                        val opened = notifier.openHelpSms(previewBody)
                         if (!opened) {
-                            statusBanner = "Bu cihazda mesaj uygulaması açılamadı."
+                            statusBanner = "Bu cihazda mesaj uygulaması açılamadı. Telefon uygulaması veya SMS yüklü olduğundan emin olun."
                             statusBannerIsError = true
+                            lastFailedHelpBody = previewBody
                         } else {
                             statusBanner = "Mesaj ekranı hazırlandı."
                             statusBannerIsError = false
+                            lastFailedHelpBody = null
                         }
                     },
                     modifier = Modifier.heightIn(min = 48.dp),

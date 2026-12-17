@@ -11,15 +11,18 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import com.uyanik.app.call.CallTracker
+import com.uyanik.app.ml.Alert
 import com.uyanik.app.notify.FamilyMessage
 import com.uyanik.app.notify.IntentFamilyNotifier
 import com.uyanik.app.notify.TrustedContactStore
+import com.uyanik.app.safety.CallResultSanitizer
 
 /**
  * Pure lock-screen privacy helper (unit-testable without Android runtime).
@@ -170,44 +173,58 @@ class QuestionActivity : ComponentActivity() {
                         question = vm.activeQuestion,
                         heard = vm.heard,
                     )
-                    is QuestionViewModel.Phase.Done -> AlertScreen(
-                        alert = p.alert,
-                        signals = p.signals,
-                        relativeName = safeRelativeName,
-                        onCallRelative = callAction,
-                        onMessageRelative = if (canMessage) {
-                            {
-                                runAfterUnlock {
-                                    if (!notifier.notifyRedAlert(p.signals)) {
-                                        Toast.makeText(this, "Mesaj uygulaması açılamadı.", Toast.LENGTH_SHORT).show()
+                    is QuestionViewModel.Phase.Done -> {
+                        LaunchedEffect(p) {
+                            setResult(RESULT_OK, buildRedactedResultIntent(p.alert, p.signals))
+                        }
+                        AlertScreen(
+                            alert = p.alert,
+                            signals = p.signals,
+                            relativeName = safeRelativeName,
+                            onCallRelative = callAction,
+                            onMessageRelative = if (canMessage) {
+                                {
+                                    runAfterUnlock {
+                                        if (!notifier.notifyRedAlert(p.signals)) {
+                                            Toast.makeText(this, "Mesaj uygulaması açılamadı.", Toast.LENGTH_SHORT).show()
+                                        }
                                     }
                                 }
-                            }
-                        } else {
-                            null
-                        },
-                        onClose = { finish() },
-                        onReplay = {
-                            val name = LockScreenGuard.visibleRelativeName(
-                                TrustedContactStore(this).load().name,
-                                refreshLockState(),
-                            )
-                            vm.replayAlert(p.alert, p.signals, name)
-                        },
-                    )
+                            } else {
+                                null
+                            },
+                            onClose = {
+                                setResult(RESULT_OK, buildRedactedResultIntent(p.alert, p.signals))
+                                finish()
+                            },
+                            onReplay = {
+                                val name = LockScreenGuard.visibleRelativeName(
+                                    TrustedContactStore(this).load().name,
+                                    refreshLockState(),
+                                )
+                                vm.replayAlert(p.alert, p.signals, name)
+                            },
+                        )
+                    }
                     is QuestionViewModel.Phase.Unrecognized -> StatusScreen(
                         title = "İnceleme Yapılamadı",
                         subtitle = p.message,
                         badgeSymbol = "?",
                         onRetry = { startFlow(forceRestart = true) },
-                        onClose = { finish() },
+                        onClose = {
+                            setResult(RESULT_OK, buildRedactedResultIntent(null, emptySet()))
+                            finish()
+                        },
                     )
                     is QuestionViewModel.Phase.Failed -> StatusScreen(
                         title = "Bir sorun oldu",
                         subtitle = p.message,
                         badgeSymbol = "!",
                         onRetry = { startFlow(forceRestart = true) },
-                        onClose = { finish() },
+                        onClose = {
+                            setResult(RESULT_OK, buildRedactedResultIntent(null, emptySet()))
+                            finish()
+                        },
                     )
                 }
             }
@@ -239,9 +256,24 @@ class QuestionActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_POST_CALL = "extra_post_call"
+        const val EXTRA_RESULT_ALERT = "extra_result_alert"
+        const val EXTRA_RESULT_SIGNALS = "extra_result_signals"
         const val QUESTION = "Arayan kendini polis, savcı ya da banka görevlisi olarak tanıttı mı? " +
             "Sizden para, altın ya da bilgi istedi mi?"
         const val MANUAL_QUESTION = "Size ne söylediler? Polis, savcı ya da banka gibi mi konuştular, " +
             "para veya şifre istediler mi? Rahatça anlatın, dinliyorum."
+
+        /**
+         * Builds a strictly redacted ActivityResult Intent containing ONLY sanitized [Alert]
+         * and allowlisted [com.uyanik.app.ml.Decision.SIGNALS] codes.
+         * Never includes raw transcripts, contact names, phone numbers, or sensitive identifiers.
+         */
+        fun buildRedactedResultIntent(alert: Alert?, signals: Set<String>): Intent {
+            val sanitized = CallResultSanitizer.sanitize(alert?.name, signals)
+            return Intent().apply {
+                sanitized.alert?.let { putExtra(EXTRA_RESULT_ALERT, it.name) }
+                putStringArrayListExtra(EXTRA_RESULT_SIGNALS, ArrayList(sanitized.signals))
+            }
+        }
     }
 }

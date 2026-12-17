@@ -198,7 +198,8 @@ fun SettingsPrivacyScreen(
                             fontWeight = FontWeight.Bold,
                         )
                     }
-                    if (tracker.safeHashCount > 0 || localRefresh > 0) {
+                    val safeHashCount = remember(localRefresh) { tracker.safeHashCount }
+                    if (safeHashCount > 0) {
                         TextButton(
                             onClick = {
                                 tracker.clearSafeHashes()
@@ -210,7 +211,7 @@ fun SettingsPrivacyScreen(
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
                             Text(
-                                text = "Güvenli numara listesini sıfırla (${tracker.safeHashCount})",
+                                text = "Güvenli numara listesini sıfırla ($safeHashCount)",
                                 color = UyanikColors.MutedSlate,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -401,6 +402,7 @@ fun SettingsPrivacyScreen(
                     onClick = {
                         val result = LocalDataCleaner.deleteAllPersonalData(context, contactStore)
                         contactLoad = contactStore.loadWithStatus()
+                        localRefresh++
                         if (result.succeeded) {
                             privacyBanner = "✓ Tüm yerel kişisel verileriniz silindi."
                             privacyBannerIsError = false

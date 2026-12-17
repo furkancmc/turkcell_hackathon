@@ -282,4 +282,10 @@ object AcademyCatalog {
 
     fun lessonsFor(category: AcademyCategory): List<AcademyLesson> =
         LESSONS.filter { it.category == category }
+
+    fun lessonById(id: String): AcademyLesson? =
+        LESSONS.firstOrNull { it.id == id }
+
+    fun categoryById(id: String): AcademyCategory? =
+        AcademyCategory.entries.firstOrNull { it.name == id }
 }

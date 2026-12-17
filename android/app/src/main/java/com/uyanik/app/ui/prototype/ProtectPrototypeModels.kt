@@ -35,7 +35,7 @@ enum class PrototypeSecurityState(
 ) {
     NOT_ANALYZED(
         title = "Henüz İncelenmedi",
-        supportingText = "Henüz incelenmiş bir görüşme veya mesaj bulunmuyor.",
+        supportingText = "Henüz incelenmiş bir görüşme, mesaj veya bağlantı bulunmuyor.",
         statusBadgeText = "DURUM BEKLENİYOR",
         accessibleStateDesc = "Henüz incelenmiş bir işlem yok",
     ),

@@ -64,6 +64,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.uyanik.app.protection.ProtectionProvenance
+import com.uyanik.app.protection.UnifiedProtectionMapper
+import com.uyanik.app.safety.SafetyHandoffAction
 import com.uyanik.app.sms.ExtractedUrl
 import com.uyanik.app.sms.SmsAnalysisResult
 import com.uyanik.app.sms.SmsAnalyzer
@@ -80,6 +83,9 @@ fun SmsProtectionScreen(
     sharedSmsText: String? = null,
     sharedSmsNonce: Int = 0,
     onBack: () -> Unit,
+    onInspectUrl: ((ExtractedUrl, ProtectionProvenance) -> Unit)? = null,
+    onAnalysisComplete: ((SmsAnalysisResult, ProtectionProvenance) -> Unit)? = null,
+    onHandoff: ((SafetyHandoffAction) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -89,6 +95,7 @@ fun SmsProtectionScreen(
     var senderText by remember { mutableStateOf("") }
     var bodyText by remember { mutableStateOf("") }
     var fromExternalShare by remember { mutableStateOf(false) }
+    var activeProvenance by remember { mutableStateOf(ProtectionProvenance.MANUAL_INPUT) }
     var pasteNotice by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<SmsAnalysisResult?>(null) }
 
@@ -98,6 +105,7 @@ fun SmsProtectionScreen(
             senderText = ""
             bodyText = SmsIntentSanitizer.sanitizeRawString(sharedSmsText, SmsNormalizer.MAX_LENGTH) ?: ""
             fromExternalShare = true
+            activeProvenance = ProtectionProvenance.EXTERNAL_SHARE
             pasteNotice = null
             result = null
         }
@@ -251,6 +259,7 @@ fun SmsProtectionScreen(
                         if (sanitized != null) {
                             bodyText = sanitized
                             fromExternalShare = false
+                            activeProvenance = ProtectionProvenance.CLIPBOARD_PASTE
                             result = null
                             pasteNotice = "Panodaki metin kutuya aktarıldı."
                         } else {
@@ -282,13 +291,15 @@ fun SmsProtectionScreen(
                 Button(
                     onClick = {
                         keyboard?.hide()
-                        result = SmsAnalyzer.analyze(
+                        val computed = SmsAnalyzer.analyze(
                             SmsInput(
                                 sender = senderText,
                                 body = bodyText,
                                 fromExternalShare = fromExternalShare,
                             )
                         )
+                        result = computed
+                        onAnalysisComplete?.invoke(computed, activeProvenance)
                     },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -312,6 +323,7 @@ fun SmsProtectionScreen(
                             senderText = ""
                             bodyText = ""
                             fromExternalShare = false
+                            activeProvenance = ProtectionProvenance.MANUAL_INPUT
                             pasteNotice = null
                             result = null
                         },
@@ -333,7 +345,17 @@ fun SmsProtectionScreen(
 
         // Result Section
         result?.let { analysis ->
-            SmsResultCard(analysis = analysis)
+            val unified = remember(analysis, activeProvenance) {
+                UnifiedProtectionMapper.fromSms(analysis, activeProvenance)
+            }
+            SmsResultCard(
+                analysis = analysis,
+                provenance = activeProvenance,
+                onInspectUrl = onInspectUrl,
+            )
+            if (onHandoff != null) {
+                ProtectionHandoffBar(unified = unified, onHandoff = onHandoff)
+            }
         }
 
         Spacer(Modifier.height(UyanikSpacing.md))
@@ -341,7 +363,12 @@ fun SmsProtectionScreen(
 }
 
 @Composable
-private fun SmsResultCard(analysis: SmsAnalysisResult) {
+private fun SmsResultCard(
+    analysis: SmsAnalysisResult,
+    provenance: ProtectionProvenance,
+    onInspectUrl: ((ExtractedUrl, ProtectionProvenance) -> Unit)?,
+) {
+    val unified = remember(analysis, provenance) { UnifiedProtectionMapper.fromSms(analysis, provenance) }
     val containerColor = when (analysis.risk) {
         SmsRiskLevel.SAFE -> UyanikColors.SafeGreenSoft
         SmsRiskLevel.SUSPICIOUS -> UyanikColors.CautionAmberSoft
@@ -455,8 +482,9 @@ private fun SmsResultCard(analysis: SmsAnalysisResult) {
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.8.sp,
                 )
-                analysis.reasons.forEachIndexed { idx, reason ->
+                unified.indicators.forEachIndexed { idx, reason ->
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        IndicatorKindTag(kind = reason.kind)
                         Text(
                             text = "• ${reason.title}",
                             style = MaterialTheme.typography.titleMedium,
@@ -468,7 +496,7 @@ private fun SmsResultCard(analysis: SmsAnalysisResult) {
                             color = UyanikColors.MutedSlate,
                         )
                     }
-                    if (idx < analysis.reasons.lastIndex) {
+                    if (idx < unified.indicators.lastIndex) {
                         HorizontalDivider(color = UyanikColors.CardBorder)
                     }
                 }
@@ -477,7 +505,11 @@ private fun SmsResultCard(analysis: SmsAnalysisResult) {
 
         // Extracted URLs (strictly NON-CLICKABLE plain text)
         if (analysis.extractedUrls.isNotEmpty()) {
-            ExtractedUrlsSection(urls = analysis.extractedUrls)
+            ExtractedUrlsSection(
+                urls = analysis.extractedUrls,
+                provenance = provenance,
+                onInspectUrl = onInspectUrl,
+            )
         }
 
         // Recommended Actions
@@ -533,7 +565,11 @@ private fun SmsResultCard(analysis: SmsAnalysisResult) {
 }
 
 @Composable
-private fun ExtractedUrlsSection(urls: List<ExtractedUrl>) {
+private fun ExtractedUrlsSection(
+    urls: List<ExtractedUrl>,
+    provenance: ProtectionProvenance,
+    onInspectUrl: ((ExtractedUrl, ProtectionProvenance) -> Unit)?,
+) {
     Surface(
         shape = UyanikShapes.large,
         color = UyanikColors.CardWhite,
@@ -586,6 +622,24 @@ private fun ExtractedUrlsSection(urls: List<ExtractedUrl>) {
                         style = MaterialTheme.typography.bodyMedium,
                         color = UyanikColors.MutedSlate,
                     )
+                    if (onInspectUrl != null) {
+                        Spacer(Modifier.height(6.dp))
+                        OutlinedButton(
+                            onClick = { onInspectUrl(url, provenance) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp),
+                            shape = UyanikShapes.medium,
+                            border = BorderStroke(1.dp, UyanikColors.TrustNavy),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = UyanikColors.TrustNavy),
+                        ) {
+                            Text(
+                                text = "Bağlantıyı Ayrıntılı İncele",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
                 }
                 if (idx < urls.lastIndex) {
                     HorizontalDivider(color = UyanikColors.CardBorder)
