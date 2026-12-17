@@ -179,8 +179,10 @@ class UyanikEngine:
         esik_yol = next((p for p in esik_adaylar if p.exists()), None)
         if esik_yol:
             ham = json.loads(esik_yol.read_text(encoding="utf-8"))
-            self.esikler = {e: round(float(ham.get(e, 0.5)), 4) for e in ETIKETLER}
+            self._esikler_raw = {e: float(ham.get(e, 0.5)) for e in ETIKETLER}
+            self.esikler = {e: round(self._esikler_raw[e], 4) for e in ETIKETLER}
         else:
+            self._esikler_raw = {e: 0.5 for e in ETIKETLER}
             self.esikler = {e: 0.5 for e in ETIKETLER}
 
         # Tokenizer + siniflandirici yukle (ONNX modunda torch/transformers gerekmez!)
@@ -288,11 +290,13 @@ class UyanikEngine:
                 logits = self._torch_model(**enc).logits.numpy()[0]
         ms = (time.perf_counter() - t0) * 1000.0
         probs = _sigmoid(logits)
-        return {e: round(float(probs[i]), 4) for i, e in enumerate(ETIKETLER)}, round(ms, 1)
+        return {e: float(probs[i]) for i, e in enumerate(ETIKETLER)}, round(ms, 1)
 
     def analyze_text(self, text: str) -> dict:
+        from classifier.wordpiece_ref import basic_tokenize
+
         text = (text or "").strip()
-        if not text:
+        if not text or not basic_tokenize(on_isle(text)):
             probs = {e: 0.0 for e in ETIKETLER}
             return {
                 "text": "",
@@ -304,8 +308,10 @@ class UyanikEngine:
                 "keywords": {"sinyaller": [], "karar": "yesil"},
             }
         with self._lock:
-            probs, bert_ms = self._predict_probs(text)
-        sinyaller = [e for e in ETIKETLER if probs[e] >= self.esikler[e]]
+            raw_probs, bert_ms = self._predict_probs(text)
+        # Parity with Android SignalClassifier: compare raw floats BEFORE rounding for display
+        sinyaller = [e for e in ETIKETLER if raw_probs[e] >= self._esikler_raw[e]]
+        probs = {e: round(raw_probs[e], 4) for e in ETIKETLER}
         karar = iki_kademeli_karar(set(sinyaller))
         kw_set = kw_tahmin(text)
         kw_list = [e for e in ETIKETLER if e in kw_set]

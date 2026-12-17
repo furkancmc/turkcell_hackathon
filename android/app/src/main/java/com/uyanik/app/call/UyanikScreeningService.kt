@@ -21,7 +21,7 @@ class UyanikScreeningService : CallScreeningService() {
                 if (number.isNullOrBlank()) {
                     tracker.markUnknownIncoming(null)
                 } else if (!isInContacts(number)) {
-                    val hash = CallTracker.hashNumber(this, number)
+                    val hash = tracker.hashCallerNumber(number)
                     if (!tracker.isSafeHash(hash)) {
                         tracker.markUnknownIncoming(hash)
                     }

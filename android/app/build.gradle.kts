@@ -13,10 +13,17 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
     buildTypes {
-        release { isMinifyEnabled = false }
+        debug {
+            // Include native x86_64 for Android Studio x86_64 emulators (avoids Berberis ARM64
+            // translation SIGSEGV in libsherpa-onnx-jni.so static constructors during dlopen).
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
+        }
+        release {
+            isMinifyEnabled = false
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -26,10 +33,17 @@ android {
     buildFeatures { compose = true }
     // .onnx dosyalari sikistirilmasin (buyuk model dosyalari assets'ten hizli acilsin)
     androidResources { noCompress += listOf("onnx", "txt", "json") }
-    // Yalnizca ARM hedefleniyor (abiFilters). sherpa "static-link" AAR'inin x86 kopyasi yine de dinamik
-    // libonnxruntime.so getiriyor ve onnxruntime-android ile cakisiyor; x86/x86_64'u paketlemeden cikar.
-    packaging { jniLibs { excludes += listOf("lib/x86/**", "lib/x86_64/**") } }
-    testOptions { unitTests.isReturnDefaultValues = true }
+    // sherpa "static-link" AAR'inin yalnizca 32-bit x86 kopyasi dinamik libonnxruntime.so getirir;
+    // x86_64/arm64-v8a/armeabi-v7a statik gomuludur ve onnxruntime-android ile cakismaz.
+    packaging { jniLibs { excludes += listOf("lib/x86/**") } }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            // Prevents Conscrypt Turkish-locale bug ("Windows".toLowerCase() -> "wındows") in Robolectric
+            it.jvmArgs("-Duser.language=en", "-Duser.country=US")
+        }
+    }
 }
 
 dependencies {
@@ -41,14 +55,18 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
-    // ONNX Runtime Mobile (siniflandirici)
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    // ONNX Runtime Mobile (siniflandirici; 1.22.0+ supports Android 15 16 KB ELF page alignment)
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
     // sherpa-onnx: ORT'yi ARM'da STATIK gomen surum. Normal AAR kendi libonnxruntime.so'sunu getirir ve
     // onnxruntime-android ile "duplicate native library" catismasi yapar (x86 icin yukaridaki excludes). fetch_assets.py indirir.
     implementation(files("libs/sherpa-onnx-static-link-onnxruntime-2.0.3.aar"))
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+    testImplementation("org.robolectric:robolectric:4.13")
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
 }

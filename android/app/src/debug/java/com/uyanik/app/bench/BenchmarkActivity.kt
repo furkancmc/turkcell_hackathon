@@ -11,6 +11,9 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Debug
 import android.os.SystemClock
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,14 +36,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.uyanik.app.ml.Decision
+import com.uyanik.app.ml.LocalAiEngine
 import com.uyanik.app.ml.SignalClassifier
 import com.uyanik.app.ml.WordPieceTokenizer
 import com.uyanik.app.speech.MicRecognizer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.util.Locale
+import java.util.UUID
+import kotlin.coroutines.resume
 
 /**
  * YALNIZCA DEBUG APK: cihaz ici performans olcumu.
@@ -77,6 +87,149 @@ class BenchmarkActivity : ComponentActivity() {
                 }
             }
         }
+        if (intent.getBooleanExtra("verify_slot", false)) {
+            runModelSlotVerification()
+        }
+    }
+
+    /**
+     * Debug-only deterministic non-empty Turkish speech -> ASR -> Classifier -> ASR -> Trim
+     * integration check using Android's offline TTS synthesizer (zero network, zero persisted audio).
+     */
+    private fun runModelSlotVerification() {
+        lifecycleScope.launch {
+            result = ""
+            val json = withContext(Dispatchers.Default) { verifyNonEmptySlotTransitions() }
+            result = json.toString(2)
+            Log.i("SlotVerify", json.toString())
+            status = "Slot doğrulama bitti."
+        }
+    }
+
+    private fun readVmRssKb(): Long = runCatching {
+        File("/proc/self/status").readLines()
+            .firstOrNull { it.startsWith("VmRSS:") }
+            ?.replace(Regex("[^0-9]"), "")
+            ?.toLong() ?: -1L
+    }.getOrDefault(-1L)
+
+    private fun memSnapshot(label: String): JSONObject {
+        val obj = JSONObject()
+            .put("step", label)
+            .put("active_model", LocalAiEngine.shared.activeModel.name)
+            .put("pss_kb", Debug.getPss())
+            .put("vm_rss_kb", readVmRssKb())
+            .put("native_heap_kb", Debug.getNativeHeapAllocatedSize() / 1024L)
+        Log.i("SlotVerify", obj.toString())
+        return obj
+    }
+
+    private suspend fun synthesizeOfflineTurkishWav(phrase: String, outFile: File): Boolean =
+        suspendCancellableCoroutine { cont ->
+            var ttsRef: TextToSpeech? = null
+            ttsRef = TextToSpeech(applicationContext) { status ->
+                val tts = ttsRef
+                if (status != TextToSpeech.SUCCESS || tts == null) {
+                    if (cont.isActive) cont.resume(false)
+                    return@TextToSpeech
+                }
+                val r = tts.setLanguage(Locale("tr", "TR"))
+                if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    tts.shutdown()
+                    if (cont.isActive) cont.resume(false)
+                    return@TextToSpeech
+                }
+                val id = UUID.randomUUID().toString()
+                tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {}
+                    override fun onDone(utteranceId: String?) {
+                        if (utteranceId == id) {
+                            tts.shutdown()
+                            if (cont.isActive) cont.resume(true)
+                        }
+                    }
+                    @Deprecated("Deprecated in Java")
+                    override fun onError(utteranceId: String?) {
+                        if (utteranceId == id) {
+                            tts.shutdown()
+                            if (cont.isActive) cont.resume(false)
+                        }
+                    }
+                })
+                tts.synthesizeToFile(phrase, null, outFile, id)
+            }
+            cont.invokeOnCancellation { runCatching { ttsRef?.shutdown() } }
+        }
+
+    private fun linearResampleTo16k(samples: FloatArray, srcRate: Int): FloatArray {
+        if (srcRate == 16000 || samples.isEmpty()) return samples
+        val ratio = srcRate.toDouble() / 16000.0
+        val outLen = (samples.size / ratio).toInt().coerceAtLeast(1)
+        return FloatArray(outLen) { i ->
+            val srcPos = i * ratio
+            val idx = srcPos.toInt().coerceIn(0, samples.lastIndex)
+            val next = (idx + 1).coerceIn(0, samples.lastIndex)
+            val frac = (srcPos - idx).toFloat()
+            samples[idx] * (1f - frac) + samples[next] * frac
+        }
+    }
+
+    private suspend fun verifyNonEmptySlotTransitions(): JSONObject {
+        val out = JSONObject()
+        val steps = JSONArray()
+        val phrase = "savcıyım dedi parayı güvenli hesaba aktarmamı istedi kimseye söyleme dedi"
+        val tmpWav = File(cacheDir, "verify_slot_tmp.wav")
+        try {
+            setStatus("Offline Türkçe test sesi üretiliyor…")
+            val ok = synthesizeOfflineTurkishWav(phrase, tmpWav)
+            out.put("tts_synthesized", ok)
+            if (!ok || !tmpWav.exists()) {
+                return out.put("error", "Offline tr-TR TTS synthesis unavailable")
+            }
+            val (rawSamples, rate) = BenchUtil.parseWavPcm16Mono(tmpWav.readBytes())
+            val samples16k = linearResampleTo16k(rawSamples, rate)
+            out.put("audio_src_rate", rate).put("audio_sec", BenchUtil.round(samples16k.size / 16000.0))
+
+            LocalAiEngine.shared.releaseIdle()
+            steps.put(memSnapshot("BEFORE_ALL"))
+
+            // 1) ASR #1 (non-empty Turkish speech)
+            setStatus("1/4 ASR (seda-v0.2) çalışıyor…")
+            var t0 = SystemClock.elapsedRealtimeNanos()
+            val text1 = LocalAiEngine.shared.runAsrSamples(this, samples16k)
+            val asr1Ms = BenchUtil.round(msSince(t0), 1)
+            out.put("asr1_ms", asr1Ms).put("asr1_text", text1)
+            steps.put(memSnapshot("AFTER_ASR_1"))
+
+            // 2) Classifier #1 (evicts ASR -> loads clf4 -> classifies non-empty text)
+            setStatus("2/4 Classifier (clf4) çalışıyor (ASR boşaltılıyor)…")
+            t0 = SystemClock.elapsedRealtimeNanos()
+            val (signals, _) = LocalAiEngine.shared.runClassifier(this, text1)
+            val clf1Ms = BenchUtil.round(msSince(t0), 1)
+            val alert = Decision.decide(signals)
+            out.put("clf1_ms", clf1Ms)
+                .put("clf1_alert", alert.name)
+                .put("clf1_signals", JSONArray(signals.sorted()))
+            steps.put(memSnapshot("AFTER_CLF_1"))
+
+            // 3) ASR #2 (evicts Classifier -> reloads ASR -> transcribes again)
+            setStatus("3/4 ASR #2 çalışıyor (Classifier boşaltılıyor)…")
+            t0 = SystemClock.elapsedRealtimeNanos()
+            val text2 = LocalAiEngine.shared.runAsrSamples(this, samples16k)
+            val asr2Ms = BenchUtil.round(msSince(t0), 1)
+            out.put("asr2_ms", asr2Ms).put("asr2_text", text2)
+            steps.put(memSnapshot("AFTER_ASR_2"))
+
+            // 4) Idle trim
+            setStatus("4/4 releaseIdle() çalışıyor…")
+            LocalAiEngine.shared.releaseIdle()
+            steps.put(memSnapshot("AFTER_TRIM"))
+
+            out.put("steps", steps)
+        } finally {
+            runCatching { tmpWav.delete() }
+        }
+        return out
     }
 
     private fun hasWav(): Boolean = assets.list("benchmark")?.contains("ornek.wav") == true
