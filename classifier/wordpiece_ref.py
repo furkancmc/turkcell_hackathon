@@ -11,6 +11,9 @@ from pathlib import Path
 from classifier.common import MAX_LEN, MODEL_ADI, on_isle
 
 
+MAX_INPUT_CHARS = 4096
+
+
 def _punct(c: str) -> bool:
     cp = ord(c)
     if 33 <= cp <= 47 or 58 <= cp <= 64 or 91 <= cp <= 96 or 123 <= cp <= 126:
@@ -55,8 +58,9 @@ def wordpiece(word: str, vocab: dict[str, int]) -> list[str]:
 
 
 def encode(text: str, vocab: dict[str, int], max_len: int = MAX_LEN) -> list[int]:
+    capped = text[:MAX_INPUT_CHARS]
     toks = []
-    for w in basic_tokenize(on_isle(text)):
+    for w in basic_tokenize(on_isle(capped)):
         toks += wordpiece(w, vocab)
     toks = ["[CLS]"] + toks[: max_len - 2] + ["[SEP]"]
     return [vocab[t] for t in toks]

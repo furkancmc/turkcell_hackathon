@@ -48,6 +48,12 @@ ISTISNALAR = [
     ("qwen3.8", "model adi"),
     ("deepseek-v4.1", "model adi"),
     ("3,5 M TL", "yarisma odul havuzu (yarisma duyurusu)"),
+    ("1.22.0", "onnxruntime-android surumu"),
+    ("Faz 2.1", "gelistirme fazi numarasi"),
+    ("Faz 2.2", "gelistirme fazi numarasi"),
+    ("phase-2.2", "dokumantasyon dizin adi"),
+    ("Faz 3.1", "gelistirme fazi numarasi"),
+    ("phase-3.1", "dokumantasyon dizin adi"),
 ]
 
 

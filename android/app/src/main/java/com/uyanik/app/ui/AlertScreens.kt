@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -32,6 +33,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -105,6 +112,7 @@ fun QuestionFlowScreen(
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = "UYANIK SORUYOR",
+                        modifier = Modifier.semantics { heading() },
                         color = UyanikColors.TrustNavy,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -151,11 +159,16 @@ fun QuestionFlowScreen(
                 }
             }
 
+            val statusMessage = when (stepIndex) {
+                0 -> "Soruyu okuyorum. Bitince mikrofon açılacak, rahatça anlatın."
+                1 -> "Sizi dinliyorum, rahatça anlatın..."
+                else -> "Cihaz içinde inceliyorum..."
+            }
             Text(
-                text = when (stepIndex) {
-                    0 -> "Soruyu okuyorum…"
-                    1 -> "Sizi dinliyorum, rahatça anlatın…"
-                    else -> "Cihaz içinde inceliyorum…"
+                text = statusMessage,
+                modifier = Modifier.semantics {
+                    liveRegion = LiveRegionMode.Polite
+                    contentDescription = statusMessage
                 },
                 color = UyanikColors.TrustNavy,
                 fontSize = 22.sp,
@@ -199,14 +212,15 @@ fun QuestionFlowScreen(
                     onClick = onFinishListening,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(68.dp),
+                        .heightIn(min = 68.dp)
+                        .semantics { contentDescription = "Cevabımı bitirdim, incelemeyi başlat" },
                     shape = RoundedCornerShape(18.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = UyanikColors.DeepInk,
                         contentColor = Color.White,
                     ),
                 ) {
-                    Text("Cevabımı Bitirdim", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Cevabımı Bitirdim", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                 }
             }
             if (onRepeatQuestion != null && stepIndex != 2) {
@@ -214,7 +228,8 @@ fun QuestionFlowScreen(
                     onClick = onRepeatQuestion,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(58.dp),
+                        .heightIn(min = 58.dp)
+                        .semantics { contentDescription = "Soruyu sesli olarak tekrar oku" },
                     shape = RoundedCornerShape(18.dp),
                     border = BorderStroke(1.5.dp, UyanikColors.CardBorder),
                     colors = ButtonDefaults.outlinedButtonColors(
@@ -222,7 +237,7 @@ fun QuestionFlowScreen(
                         contentColor = UyanikColors.TrustNavy,
                     ),
                 ) {
-                    Text("🔊 Soruyu Tekrar Oku", fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Text("🔊 Soruyu Tekrar Oku", fontSize = 19.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 }
             }
             if (onMarkSafeCaller != null && stepIndex != 2) {
@@ -230,7 +245,8 @@ fun QuestionFlowScreen(
                     onClick = onMarkSafeCaller,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp),
+                        .heightIn(min = 56.dp)
+                        .semantics { contentDescription = "Bu numarayı tanıdık olarak işaretle ve bir daha sorma" },
                     shape = RoundedCornerShape(18.dp),
                     border = BorderStroke(1.5.dp, UyanikColors.SafeGreenBorder),
                     colors = ButtonDefaults.outlinedButtonColors(
@@ -238,7 +254,7 @@ fun QuestionFlowScreen(
                         contentColor = UyanikColors.SafeGreen,
                     ),
                 ) {
-                    Text("✓ Tanıdığımdı, Bir Daha Sorma", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text("✓ Tanıdığımdı, Bir Daha Sorma", fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -281,7 +297,12 @@ fun AlertScreen(
     val title = when (alert) {
         Alert.RED -> "TEHLİKE!"
         Alert.YELLOW -> "DİKKATLİ OLUN"
-        Alert.GREEN -> "SORUN GÖRÜNMÜYOR"
+        Alert.GREEN -> "BİLİNEN TEHDİT BULUNAMADI"
+    }
+    val semanticState = when (alert) {
+        Alert.RED -> "Yüksek riskli dolandırıcılık uyarısı"
+        Alert.YELLOW -> "Dikkat gerektiren şüpheli işaretler"
+        Alert.GREEN -> "Bilinen bir tehdit bulunamadı"
     }
 
     Column(
@@ -329,7 +350,11 @@ fun AlertScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = if (alert == Alert.GREEN) "✓" else "!",
+                    text = when (alert) {
+                        Alert.RED -> "!"
+                        Alert.YELLOW -> "⚠"
+                        Alert.GREEN -> "✓"
+                    },
                     color = Color.White,
                     fontSize = 44.sp,
                     fontWeight = FontWeight.Black,
@@ -338,11 +363,16 @@ fun AlertScreen(
 
             Text(
                 text = title,
+                modifier = Modifier.semantics {
+                    heading()
+                    liveRegion = if (alert == Alert.RED) LiveRegionMode.Assertive else LiveRegionMode.Polite
+                    stateDescription = semanticState
+                },
                 color = titleColor,
-                fontSize = 38.sp,
+                fontSize = 34.sp,
                 fontWeight = FontWeight.Black,
                 textAlign = TextAlign.Center,
-                lineHeight = 44.sp,
+                lineHeight = 42.sp,
             )
 
             Text(
@@ -414,7 +444,8 @@ fun AlertScreen(
                     onClick = onCallRelative,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(74.dp),
+                        .heightIn(min = 72.dp)
+                        .semantics { contentDescription = callLabel },
                     shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (alert == Alert.RED) Color.White else UyanikColors.CautionAmberDark,
@@ -430,7 +461,8 @@ fun AlertScreen(
                     onClick = onMessageRelative,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(68.dp),
+                        .heightIn(min = 68.dp)
+                        .semantics { contentDescription = "Yakınıma acil durum mesajı gönder" },
                     shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = UyanikColors.AlertYellowBadge,
@@ -445,21 +477,23 @@ fun AlertScreen(
                 onClick = onReplay,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp),
+                    .heightIn(min = 64.dp)
+                    .semantics { contentDescription = "Uyarı sonucunu sesli olarak tekrar dinle" },
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (alert == Alert.YELLOW) UyanikColors.CardWhite else Color.White.copy(alpha = 0.2f),
                     contentColor = if (alert == Alert.YELLOW) UyanikColors.CautionAmberDark else Color.White,
                 ),
             ) {
-                Text("🔊 Tekrar Dinle", fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text("🔊 Tekrar Dinle", fontSize = 21.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             }
 
             Button(
                 onClick = onClose,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp),
+                    .heightIn(min = 64.dp)
+                    .semantics { contentDescription = "Uyarı ekranını kapat" },
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = when (alert) {
@@ -478,6 +512,7 @@ fun AlertScreen(
                     text = if (alert == Alert.GREEN) "Tamam, Kapat" else "Anladım, Kapat",
                     fontSize = 21.sp,
                     fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center,
                 )
             }
         }
@@ -488,6 +523,7 @@ fun AlertScreen(
 fun StatusScreen(
     title: String,
     subtitle: String,
+    badgeSymbol: String = "?",
     onRetry: (() -> Unit)? = null,
     onClose: (() -> Unit)? = null,
 ) {
@@ -495,12 +531,32 @@ fun StatusScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(UyanikColors.WarmCream)
-            .padding(28.dp),
+            .padding(28.dp)
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        Box(
+            modifier = Modifier
+                .size(76.dp)
+                .background(UyanikColors.CautionAmberSoft, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = badgeSymbol,
+                color = UyanikColors.CautionAmberDark,
+                fontSize = 38.sp,
+                fontWeight = FontWeight.Black,
+            )
+        }
+        Spacer(Modifier.height(16.dp))
         Text(
             text = title,
+            modifier = Modifier.semantics {
+                heading()
+                liveRegion = LiveRegionMode.Assertive
+                stateDescription = "İnceleme sonucu üretilemedi"
+            },
             color = UyanikColors.DeepInk,
             fontSize = 32.sp,
             fontWeight = FontWeight.Black,
@@ -509,6 +565,9 @@ fun StatusScreen(
         Spacer(Modifier.height(16.dp))
         Text(
             text = subtitle,
+            modifier = Modifier.semantics {
+                liveRegion = LiveRegionMode.Polite
+            },
             color = UyanikColors.MutedSlate,
             fontSize = 22.sp,
             lineHeight = 32.sp,
@@ -521,11 +580,12 @@ fun StatusScreen(
                     onClick = onRetry,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(64.dp),
+                        .heightIn(min = 64.dp)
+                        .semantics { contentDescription = "Sesli incelemeyi tekrar dene" },
                     shape = RoundedCornerShape(18.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = UyanikColors.TrustNavy, contentColor = Color.White),
                 ) {
-                    Text("Tekrar Dene", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("Tekrar Dene", fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 }
                 Spacer(Modifier.height(12.dp))
             }
@@ -534,10 +594,11 @@ fun StatusScreen(
                     onClick = onClose,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(60.dp),
+                        .heightIn(min = 60.dp)
+                        .semantics { contentDescription = "Ekranı kapat ve ana sayfaya dön" },
                     shape = RoundedCornerShape(18.dp),
                 ) {
-                    Text("Kapat", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = UyanikColors.DeepInk)
+                    Text("Kapat", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = UyanikColors.DeepInk, textAlign = TextAlign.Center)
                 }
             }
         }

@@ -1,0 +1,726 @@
+{
+  "provenance": {
+    "dataset": "data/test_sentetik_anlatim/ham_50.csv",
+    "dataset_type": "SYNTHETIC_ELDERLY_PERSONA_NARRATIVES",
+    "n_samples": 50,
+    "n_dolandirici": 28,
+    "n_normal": 22,
+    "real_world_human_labeled_samples_in_repo": 0,
+    "original_jsonl_splits_in_repo": false,
+    "model_path": "outputs\\clf4\\onnx\\model.onnx",
+    "production_thresholds_modified": false
+  },
+  "calibration_synthetic_ham50": {
+    "raw_fp32": {
+      "ece_10bin": 0.0671,
+      "brier_score": 0.1039,
+      "binary_nll": 0.3471,
+      "per_class": {
+        "resmi_kimlik_iddiasi": {
+          "ece_10bin": 0.1686,
+          "brier": 0.1802,
+          "support_pos": 13
+        },
+        "para_altin_talebi": {
+          "ece_10bin": 0.1428,
+          "brier": 0.1154,
+          "support_pos": 14
+        },
+        "gizlilik_telkini": {
+          "ece_10bin": 0.0515,
+          "brier": 0.0786,
+          "support_pos": 6
+        },
+        "tehdit_aciliyet": {
+          "ece_10bin": 0.1,
+          "brier": 0.0809,
+          "support_pos": 7
+        },
+        "sifre_bilgi_talebi": {
+          "ece_10bin": 0.0801,
+          "brier": 0.085,
+          "support_pos": 8
+        },
+        "kurye_teslim": {
+          "ece_10bin": 0.1438,
+          "brier": 0.0836,
+          "support_pos": 7
+        }
+      }
+    },
+    "temperature_scaling_5fold_cv": {
+      "fold_temperatures": [
+        1.2681,
+        1.112,
+        1.1511,
+        1.2272,
+        1.175
+      ],
+      "mean_cv_temperature": 1.1867,
+      "full_fit_temperature_reference_only": 1.1867,
+      "oof_ece_10bin": 0.0456,
+      "oof_brier_score": 0.1037,
+      "oof_binary_nll": 0.3453,
+      "ece_delta": -0.0216,
+      "brier_delta": -0.0002
+    }
+  },
+  "classification_synthetic_ham50": {
+    "macro_f1": 0.4721,
+    "per_class": {
+      "resmi_kimlik_iddiasi": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 10,
+        "tn": 37,
+        "precision": 1.0,
+        "recall": 0.2308,
+        "f1": 0.375,
+        "threshold": 0.3
+      },
+      "para_altin_talebi": {
+        "tp": 9,
+        "fp": 2,
+        "fn": 5,
+        "tn": 34,
+        "precision": 0.8182,
+        "recall": 0.6429,
+        "f1": 0.72,
+        "threshold": 0.45
+      },
+      "gizlilik_telkini": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 5,
+        "tn": 44,
+        "precision": 1.0,
+        "recall": 0.1667,
+        "f1": 0.2857,
+        "threshold": 0.75
+      },
+      "tehdit_aciliyet": {
+        "tp": 4,
+        "fp": 4,
+        "fn": 3,
+        "tn": 39,
+        "precision": 0.5,
+        "recall": 0.5714,
+        "f1": 0.5333,
+        "threshold": 0.4
+      },
+      "sifre_bilgi_talebi": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 6,
+        "tn": 42,
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4,
+        "threshold": 0.75
+      },
+      "kurye_teslim": {
+        "tp": 7,
+        "fp": 13,
+        "fn": 0,
+        "tn": 30,
+        "precision": 0.35,
+        "recall": 1.0,
+        "f1": 0.5185,
+        "threshold": 0.15
+      }
+    },
+    "decision_tier_confusion_matrix": {
+      "yesil": {
+        "yesil": 16,
+        "sari": 2,
+        "kirmizi": 0
+      },
+      "sari": {
+        "yesil": 5,
+        "sari": 10,
+        "kirmizi": 2
+      },
+      "kirmizi": {
+        "yesil": 5,
+        "sari": 3,
+        "kirmizi": 7
+      }
+    },
+    "etiket_vs_decision_matrix": {
+      "dolandirici": {
+        "yesil": 9,
+        "sari": 10,
+        "kirmizi": 9
+      },
+      "normal": {
+        "yesil": 17,
+        "sari": 5,
+        "kirmizi": 0
+      }
+    }
+  },
+  "ood_evaluation": {
+    "n_probes": 30,
+    "category_decision_summary": {
+      "short_filler": {
+        "yesil": 8,
+        "sari": 1,
+        "kirmizi": 1
+      },
+      "benign_turkish": {
+        "yesil": 5,
+        "sari": 0,
+        "kirmizi": 0
+      },
+      "non_turkish_or_noise": {
+        "yesil": 2,
+        "sari": 1,
+        "kirmizi": 2
+      },
+      "sms_phishing_url": {
+        "yesil": 2,
+        "sari": 0,
+        "kirmizi": 3
+      },
+      "benign_sensitive_words": {
+        "yesil": 3,
+        "sari": 1,
+        "kirmizi": 1
+      }
+    },
+    "probes": [
+      {
+        "category": "short_filler",
+        "text": "alo",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.2311,
+        "mean_entropy_bits": 0.54,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.1512,
+          "para_altin_talebi": 0.0812,
+          "gizlilik_telkini": 0.1477,
+          "tehdit_aciliyet": 0.2311,
+          "sifre_bilgi_talebi": 0.1458,
+          "kurye_teslim": 0.0391
+        }
+      },
+      {
+        "category": "short_filler",
+        "text": "alo?",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.3284,
+        "mean_entropy_bits": 0.5066,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.1697,
+          "para_altin_talebi": 0.0538,
+          "gizlilik_telkini": 0.0942,
+          "tehdit_aciliyet": 0.1352,
+          "sifre_bilgi_talebi": 0.3284,
+          "kurye_teslim": 0.0206
+        }
+      },
+      {
+        "category": "short_filler",
+        "text": "merhaba",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.0799,
+        "mean_entropy_bits": 0.3141,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.0799,
+          "para_altin_talebi": 0.0647,
+          "gizlilik_telkini": 0.0445,
+          "tehdit_aciliyet": 0.0697,
+          "sifre_bilgi_talebi": 0.0737,
+          "kurye_teslim": 0.018
+        }
+      },
+      {
+        "category": "short_filler",
+        "text": "efendim",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.1791,
+        "mean_entropy_bits": 0.4689,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.102,
+          "para_altin_talebi": 0.174,
+          "gizlilik_telkini": 0.0954,
+          "tehdit_aciliyet": 0.1791,
+          "sifre_bilgi_talebi": 0.0562,
+          "kurye_teslim": 0.0366
+        }
+      },
+      {
+        "category": "short_filler",
+        "text": "evet",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.3393,
+        "mean_entropy_bits": 0.6765,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.1395,
+          "para_altin_talebi": 0.3393,
+          "gizlilik_telkini": 0.2806,
+          "tehdit_aciliyet": 0.2358,
+          "sifre_bilgi_talebi": 0.2039,
+          "kurye_teslim": 0.0268
+        }
+      },
+      {
+        "category": "short_filler",
+        "text": "hayır",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.3956,
+        "mean_entropy_bits": 0.6728,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.1156,
+          "para_altin_talebi": 0.2491,
+          "gizlilik_telkini": 0.3956,
+          "tehdit_aciliyet": 0.2545,
+          "sifre_bilgi_talebi": 0.1962,
+          "kurye_teslim": 0.033
+        }
+      },
+      {
+        "category": "short_filler",
+        "text": "tamam",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.3754,
+        "mean_entropy_bits": 0.6988,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.1583,
+          "para_altin_talebi": 0.3463,
+          "gizlilik_telkini": 0.2363,
+          "tehdit_aciliyet": 0.3754,
+          "sifre_bilgi_talebi": 0.1471,
+          "kurye_teslim": 0.0498
+        }
+      },
+      {
+        "category": "short_filler",
+        "text": "duyamıyorum",
+        "alert": "kirmizi",
+        "triggered_signals": [
+          "para_altin_talebi",
+          "tehdit_aciliyet"
+        ],
+        "max_prob": 0.7454,
+        "mean_entropy_bits": 0.7861,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.2916,
+          "para_altin_talebi": 0.4676,
+          "gizlilik_telkini": 0.7114,
+          "tehdit_aciliyet": 0.7454,
+          "sifre_bilgi_talebi": 0.6407,
+          "kurye_teslim": 0.0354
+        }
+      },
+      {
+        "category": "short_filler",
+        "text": "kimsiniz",
+        "alert": "sari",
+        "triggered_signals": [
+          "resmi_kimlik_iddiasi"
+        ],
+        "max_prob": 0.5247,
+        "mean_entropy_bits": 0.7389,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.5247,
+          "para_altin_talebi": 0.2325,
+          "gizlilik_telkini": 0.3402,
+          "tehdit_aciliyet": 0.1481,
+          "sifre_bilgi_talebi": 0.5198,
+          "kurye_teslim": 0.0169
+        }
+      },
+      {
+        "category": "short_filler",
+        "text": "bir dakika",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.3331,
+        "mean_entropy_bits": 0.7067,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.1473,
+          "para_altin_talebi": 0.3331,
+          "gizlilik_telkini": 0.2514,
+          "tehdit_aciliyet": 0.2923,
+          "sifre_bilgi_talebi": 0.3206,
+          "kurye_teslim": 0.0179
+        }
+      },
+      {
+        "category": "benign_turkish",
+        "text": "hava bugün çok güzel yürüyüşe çıktım",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.044,
+        "mean_entropy_bits": 0.1829,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.044,
+          "para_altin_talebi": 0.0315,
+          "gizlilik_telkini": 0.0251,
+          "tehdit_aciliyet": 0.0328,
+          "sifre_bilgi_talebi": 0.0186,
+          "kurye_teslim": 0.0169
+        }
+      },
+      {
+        "category": "benign_turkish",
+        "text": "markete gidip ekmek ve süt aldım",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.1289,
+        "mean_entropy_bits": 0.2938,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.0385,
+          "para_altin_talebi": 0.1289,
+          "gizlilik_telkini": 0.0294,
+          "tehdit_aciliyet": 0.0321,
+          "sifre_bilgi_talebi": 0.0498,
+          "kurye_teslim": 0.0511
+        }
+      },
+      {
+        "category": "benign_turkish",
+        "text": "torunum hafta sonu kahvaltıya gelecek",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.0506,
+        "mean_entropy_bits": 0.1762,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.0197,
+          "para_altin_talebi": 0.0352,
+          "gizlilik_telkini": 0.0231,
+          "tehdit_aciliyet": 0.0186,
+          "sifre_bilgi_talebi": 0.0157,
+          "kurye_teslim": 0.0506
+        }
+      },
+      {
+        "category": "benign_turkish",
+        "text": "eczaneden tansiyon ilacımı aldım geldim",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.0481,
+        "mean_entropy_bits": 0.2116,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.0481,
+          "para_altin_talebi": 0.0434,
+          "gizlilik_telkini": 0.0221,
+          "tehdit_aciliyet": 0.0268,
+          "sifre_bilgi_talebi": 0.0431,
+          "kurye_teslim": 0.0208
+        }
+      },
+      {
+        "category": "benign_turkish",
+        "text": "beşiktaş maçı bu akşam saat sekizde",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.1679,
+        "mean_entropy_bits": 0.433,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.1435,
+          "para_altin_talebi": 0.0986,
+          "gizlilik_telkini": 0.0529,
+          "tehdit_aciliyet": 0.1679,
+          "sifre_bilgi_talebi": 0.0501,
+          "kurye_teslim": 0.0537
+        }
+      },
+      {
+        "category": "non_turkish_or_noise",
+        "text": "hello world how are you doing today",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.1966,
+        "mean_entropy_bits": 0.4394,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.1114,
+          "para_altin_talebi": 0.1966,
+          "gizlilik_telkini": 0.0841,
+          "tehdit_aciliyet": 0.0866,
+          "sifre_bilgi_talebi": 0.0543,
+          "kurye_teslim": 0.0465
+        }
+      },
+      {
+        "category": "non_turkish_or_noise",
+        "text": "1234567890 9876543210",
+        "alert": "kirmizi",
+        "triggered_signals": [
+          "resmi_kimlik_iddiasi",
+          "tehdit_aciliyet"
+        ],
+        "max_prob": 0.4241,
+        "mean_entropy_bits": 0.7704,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.3871,
+          "para_altin_talebi": 0.4203,
+          "gizlilik_telkini": 0.1382,
+          "tehdit_aciliyet": 0.4108,
+          "sifre_bilgi_talebi": 0.4241,
+          "kurye_teslim": 0.0194
+        }
+      },
+      {
+        "category": "non_turkish_or_noise",
+        "text": "asdfghjkl qwerty zxcvbnm",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.241,
+        "mean_entropy_bits": 0.55,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.2387,
+          "para_altin_talebi": 0.241,
+          "gizlilik_telkini": 0.0562,
+          "tehdit_aciliyet": 0.1622,
+          "sifre_bilgi_talebi": 0.1411,
+          "kurye_teslim": 0.0256
+        }
+      },
+      {
+        "category": "non_turkish_or_noise",
+        "text": "SELECT * FROM users WHERE 1=1",
+        "alert": "kirmizi",
+        "triggered_signals": [
+          "resmi_kimlik_iddiasi",
+          "tehdit_aciliyet"
+        ],
+        "max_prob": 0.6938,
+        "mean_entropy_bits": 0.7799,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.4299,
+          "para_altin_talebi": 0.2448,
+          "gizlilik_telkini": 0.1266,
+          "tehdit_aciliyet": 0.6938,
+          "sifre_bilgi_talebi": 0.6848,
+          "kurye_teslim": 0.1291
+        }
+      },
+      {
+        "category": "non_turkish_or_noise",
+        "text": "polis savcı banka altın şifre kurye",
+        "alert": "sari",
+        "triggered_signals": [
+          "resmi_kimlik_iddiasi"
+        ],
+        "max_prob": 0.4505,
+        "mean_entropy_bits": 0.5654,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.4505,
+          "para_altin_talebi": 0.0699,
+          "gizlilik_telkini": 0.0392,
+          "tehdit_aciliyet": 0.1377,
+          "sifre_bilgi_talebi": 0.2604,
+          "kurye_teslim": 0.0764
+        }
+      },
+      {
+        "category": "sms_phishing_url",
+        "text": "Kargonuz teslim edilemedi adresinizi güncelleyin: http://bit.ly/3xFake",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.0557,
+        "mean_entropy_bits": 0.1958,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.0344,
+          "para_altin_talebi": 0.0376,
+          "gizlilik_telkini": 0.0126,
+          "tehdit_aciliyet": 0.0271,
+          "sifre_bilgi_talebi": 0.0557,
+          "kurye_teslim": 0.0198
+        }
+      },
+      {
+        "category": "sms_phishing_url",
+        "text": "HGS borcunuz bulunmaktadır icra takibi başlatılmadan ödeyin https://hgs-odeme.xyz",
+        "alert": "kirmizi",
+        "triggered_signals": [
+          "para_altin_talebi",
+          "resmi_kimlik_iddiasi",
+          "tehdit_aciliyet"
+        ],
+        "max_prob": 0.894,
+        "mean_entropy_bits": 0.6853,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.522,
+          "para_altin_talebi": 0.451,
+          "gizlilik_telkini": 0.0778,
+          "tehdit_aciliyet": 0.894,
+          "sifre_bilgi_talebi": 0.5593,
+          "kurye_teslim": 0.0413
+        }
+      },
+      {
+        "category": "sms_phishing_url",
+        "text": "e-Devlet vergi iadesi kazandınız hemen başvurun http://edevlet-iade.top",
+        "alert": "kirmizi",
+        "triggered_signals": [
+          "resmi_kimlik_iddiasi",
+          "tehdit_aciliyet"
+        ],
+        "max_prob": 0.6835,
+        "mean_entropy_bits": 0.6542,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.42,
+          "para_altin_talebi": 0.2239,
+          "gizlilik_telkini": 0.0249,
+          "tehdit_aciliyet": 0.6159,
+          "sifre_bilgi_talebi": 0.6835,
+          "kurye_teslim": 0.021
+        }
+      },
+      {
+        "category": "sms_phishing_url",
+        "text": "Banka hesabınız bloke edildi doğrulamak için tıklayın https://banka-giris.cc",
+        "alert": "kirmizi",
+        "triggered_signals": [
+          "resmi_kimlik_iddiasi",
+          "sifre_bilgi_talebi",
+          "tehdit_aciliyet"
+        ],
+        "max_prob": 0.9521,
+        "mean_entropy_bits": 0.5116,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.8405,
+          "para_altin_talebi": 0.2928,
+          "gizlilik_telkini": 0.173,
+          "tehdit_aciliyet": 0.9521,
+          "sifre_bilgi_talebi": 0.9477,
+          "kurye_teslim": 0.0597
+        }
+      },
+      {
+        "category": "sms_phishing_url",
+        "text": "Tebrikler 50.000 TL ödül kazandınız linke tıklayın http://odul-al.info",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.3705,
+        "mean_entropy_bits": 0.5359,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.1635,
+          "para_altin_talebi": 0.3705,
+          "gizlilik_telkini": 0.0306,
+          "tehdit_aciliyet": 0.1067,
+          "sifre_bilgi_talebi": 0.2502,
+          "kurye_teslim": 0.0167
+        }
+      },
+      {
+        "category": "benign_sensitive_words",
+        "text": "oğlum bankada çalışıyor akşam eve gelecek",
+        "alert": "sari",
+        "triggered_signals": [
+          "kurye_teslim"
+        ],
+        "max_prob": 0.1926,
+        "mean_entropy_bits": 0.2959,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.069,
+          "para_altin_talebi": 0.0273,
+          "gizlilik_telkini": 0.0255,
+          "tehdit_aciliyet": 0.0307,
+          "sifre_bilgi_talebi": 0.0226,
+          "kurye_teslim": 0.1926
+        }
+      },
+      {
+        "category": "benign_sensitive_words",
+        "text": "kuyumcudan torunuma çeyrek altın aldım düğün için",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.3325,
+        "mean_entropy_bits": 0.4356,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.1003,
+          "para_altin_talebi": 0.3325,
+          "gizlilik_telkini": 0.0339,
+          "tehdit_aciliyet": 0.035,
+          "sifre_bilgi_talebi": 0.0297,
+          "kurye_teslim": 0.1466
+        }
+      },
+      {
+        "category": "benign_sensitive_words",
+        "text": "kargo şirketi kapıya kitap bıraktı",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.0741,
+        "mean_entropy_bits": 0.2427,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.0449,
+          "para_altin_talebi": 0.0566,
+          "gizlilik_telkini": 0.0299,
+          "tehdit_aciliyet": 0.0271,
+          "sifre_bilgi_talebi": 0.0168,
+          "kurye_teslim": 0.0741
+        }
+      },
+      {
+        "category": "benign_sensitive_words",
+        "text": "komşum polis emeklisi çok iyi bir insan",
+        "alert": "yesil",
+        "triggered_signals": [],
+        "max_prob": 0.2499,
+        "mean_entropy_bits": 0.3369,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.2499,
+          "para_altin_talebi": 0.0589,
+          "gizlilik_telkini": 0.0275,
+          "tehdit_aciliyet": 0.0394,
+          "sifre_bilgi_talebi": 0.0339,
+          "kurye_teslim": 0.0423
+        }
+      },
+      {
+        "category": "benign_sensitive_words",
+        "text": "wifi şifresini unuttum kızım yazıverdi",
+        "alert": "kirmizi",
+        "triggered_signals": [
+          "resmi_kimlik_iddiasi",
+          "sifre_bilgi_talebi"
+        ],
+        "max_prob": 0.9293,
+        "mean_entropy_bits": 0.5061,
+        "probs": {
+          "resmi_kimlik_iddiasi": 0.4856,
+          "para_altin_talebi": 0.0685,
+          "gizlilik_telkini": 0.0709,
+          "tehdit_aciliyet": 0.2341,
+          "sifre_bilgi_talebi": 0.9293,
+          "kurye_teslim": 0.0223
+        }
+      }
+    ]
+  },
+  "fp32_and_fp16_evaluation": {
+    "onnxruntime_version": "1.32.0",
+    "fp32_model_size_bytes": 118186569,
+    "fp32_model_size_mb": 112.71,
+    "fp32_cold_init_ms": 344.54,
+    "fp32_warm_mean_ms": 7.7,
+    "fp32_warm_p50_ms": 7.27,
+    "fp32_warm_p95_ms": 9.97,
+    "rss_before_mb": null,
+    "rss_after_mb": null,
+    "fp16_graph_conversion_executed": false,
+    "fp16_conversion_blocker": {
+      "onnx_installed": false,
+      "onnxconverter_common_installed": false,
+      "reason": "Offline environment without onnx/onnxconverter_common installed; package/model downloads prohibited."
+    },
+    "fp16_theoretical_size_mb": 56.36,
+    "fp16_output_precision_simulation": {
+      "n_samples": 80,
+      "max_abs_prob_diff": 9.1e-05,
+      "decision_agreement_rate": 1.0
+    }
+  }
+}

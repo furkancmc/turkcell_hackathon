@@ -1,10 +1,13 @@
 package com.uyanik.app.ui
 
 import android.Manifest
+import android.app.KeyguardManager
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,21 +15,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.ViewModelProvider
 import com.uyanik.app.call.CallTracker
-import com.uyanik.app.ml.Alert
-import com.uyanik.app.ml.Decision
-import com.uyanik.app.ml.SignalClassifier
 import com.uyanik.app.notify.FamilyMessage
 import com.uyanik.app.notify.IntentFamilyNotifier
 import com.uyanik.app.notify.TrustedContactStore
-import com.uyanik.app.speech.MicRecognizer
-import com.uyanik.app.speech.SpeechTts
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * Pure lock-screen privacy helper (unit-testable without Android runtime).
+ */
+object LockScreenGuard {
+    /** Scrubs trusted contact name when device is locked so neither UI nor TTS leaks PII. */
+    fun visibleRelativeName(rawName: String, isDeviceLocked: Boolean): String =
+        if (isDeviceLocked) "" else rawName.trim()
+
+    /** Returns true only when the device is confirmed unlocked. */
+    fun canPerformSensitiveAction(isDeviceLocked: Boolean): Boolean = !isDeviceLocked
+}
 
 /**
  * Sesli kontrol ekrani (iki mod):
@@ -34,128 +39,202 @@ import java.util.concurrent.atomic.AtomicBoolean
  * - Elle danisma (EXTRA_POST_CALL=false): kullanici "Biri Aradi / Suphelendim" butonuna basinca acilir.
  */
 class QuestionActivity : ComponentActivity() {
-    private sealed interface Phase {
-        data object Asking : Phase
-        data object Listening : Phase
-        data object Analyzing : Phase
-        data class Done(val alert: Alert, val signals: Set<String>) : Phase
-        data class Failed(val message: String) : Phase
-    }
 
-    private var phase: Phase by mutableStateOf(Phase.Asking)
-    private var heard by mutableStateOf("")
-    private val stopListening = AtomicBoolean(false)
-    private lateinit var tts: SpeechTts
-    private var job: Job? = null
-    private var isPostCall: Boolean = false
-    private var activeQuestion: String = QUESTION
+    private lateinit var vm: QuestionViewModel
+    private var isLocked by mutableStateOf(false)
 
     private val micPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) start() else phase = Phase.Failed("Mikrofon izni verilmedi. Ayarlardan izin verebilirsiniz.")
+        if (ok) startFlow() else vm.onPermissionDenied()
+    }
+
+    private fun refreshLockState(): Boolean {
+        val km = getSystemService(KeyguardManager::class.java)
+        val locked = km?.isKeyguardLocked == true
+        isLocked = locked
+        return locked
+    }
+
+    /**
+     * SEC-H4: Fail-closed keyguard gate for sensitive actions (whitelist mutation, dialing, SMS).
+     * If device is locked, requests unlock and re-checks `!isKeyguardLocked` before running [action].
+     */
+    private fun runAfterUnlock(action: () -> Unit) {
+        val km = getSystemService(KeyguardManager::class.java)
+        if (km == null || !km.isKeyguardLocked) {
+            isLocked = false
+            action()
+            return
+        }
+        km.requestDismissKeyguard(
+            this,
+            object : KeyguardManager.KeyguardDismissCallback() {
+                override fun onDismissSucceeded() {
+                    // Fail-closed re-check
+                    if (!refreshLockState()) {
+                        action()
+                    }
+                }
+
+                override fun onDismissCancelled() {
+                    refreshLockState()
+                }
+
+                override fun onDismissError() {
+                    refreshLockState()
+                }
+            },
+        )
+    }
+
+    private fun startFlow(forceRestart: Boolean = false) {
+        vm.start(
+            relativeNameForTts = {
+                val trusted = TrustedContactStore(this).load()
+                LockScreenGuard.visibleRelativeName(trusted.name, refreshLockState())
+            },
+            forceRestart = forceRestart,
+        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        tts = SpeechTts(this)
-        isPostCall = intent.getBooleanExtra(EXTRA_POST_CALL, false)
-        activeQuestion = if (isPostCall) QUESTION else MANUAL_QUESTION
+        vm = ViewModelProvider(this)[QuestionViewModel::class.java]
+        refreshLockState()
+        vm.configure(intent.getBooleanExtra(EXTRA_POST_CALL, false))
+
         val tracker = CallTracker(this)
-        val trusted = TrustedContactStore(this).load()
-        val callAction: (() -> Unit)? = if (trusted.isConfigured) {
-            {
-                val uri = Uri.parse("tel:" + Uri.encode(trusted.phone))
-                startActivity(Intent(Intent.ACTION_DIAL, uri))
-            }
-        } else {
-            null
-        }
         val notifier = IntentFamilyNotifier(this)
-        // Yakin numarasi gecerliyse "mesaj gonder" dugmesi gosterilir; mesaji kullanici kendi SMS uygulamasindan yollar
-        val canMessage = FamilyMessage.normalizePhone(trusted.phone) != null
-        val markSafeAction: (() -> Unit)? = if (isPostCall && tracker.lastNumberHash != null) {
-            {
-                job?.cancel()
-                tracker.markLastCallerSafe()
-                finish()
-            }
-        } else {
-            null
-        }
 
         setContent {
             UyanikTheme {
-                when (val p = phase) {
-                    Phase.Asking -> QuestionFlowScreen(
+                val trusted = TrustedContactStore(this).load()
+                val normalizedPhone = FamilyMessage.normalizePhone(trusted.phone)
+                val safeRelativeName = LockScreenGuard.visibleRelativeName(trusted.name, isLocked)
+
+                // SEC-H3: Always validate & normalize phone before ACTION_DIAL and catch ActivityNotFoundException
+                val callAction: (() -> Unit)? = if (normalizedPhone != null) {
+                    {
+                        runAfterUnlock {
+                            val verified = FamilyMessage.normalizePhone(TrustedContactStore(this).load().phone)
+                            if (verified != null) {
+                                try {
+                                    startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(verified))))
+                                } catch (_: ActivityNotFoundException) {
+                                    Toast.makeText(this, "Arama uygulaması bulunamadı.", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    null
+                }
+
+                val canMessage = normalizedPhone != null
+                val markSafeAction: (() -> Unit)? = if (vm.isPostCall && tracker.lastNumberHash != null) {
+                    {
+                        // SEC-H4: Whitelist mutation cannot execute while device is locked
+                        runAfterUnlock {
+                            vm.cancelActiveFlow()
+                            tracker.markLastCallerSafe()
+                            finish()
+                        }
+                    }
+                } else {
+                    null
+                }
+
+                when (val p = vm.phase) {
+                    QuestionViewModel.Phase.Asking -> QuestionFlowScreen(
                         stepIndex = 0,
-                        question = activeQuestion,
+                        question = vm.activeQuestion,
                         heard = "",
                         onMarkSafeCaller = markSafeAction,
                     )
-                    Phase.Listening -> QuestionFlowScreen(
+                    QuestionViewModel.Phase.Listening -> QuestionFlowScreen(
                         stepIndex = 1,
-                        question = activeQuestion,
-                        heard = heard,
-                        onFinishListening = { stopListening.set(true) },
-                        onRepeatQuestion = { lifecycleScope.launch { tts.say(activeQuestion) } },
+                        question = vm.activeQuestion,
+                        heard = vm.heard,
+                        onFinishListening = { vm.finishListening() },
+                        onRepeatQuestion = {
+                            vm.repeatQuestion {
+                                LockScreenGuard.visibleRelativeName(
+                                    TrustedContactStore(this).load().name,
+                                    refreshLockState(),
+                                )
+                            }
+                        },
                         onMarkSafeCaller = markSafeAction,
                     )
-                    Phase.Analyzing -> QuestionFlowScreen(
+                    QuestionViewModel.Phase.Analyzing -> QuestionFlowScreen(
                         stepIndex = 2,
-                        question = activeQuestion,
-                        heard = heard,
+                        question = vm.activeQuestion,
+                        heard = vm.heard,
                     )
-                    is Phase.Done -> AlertScreen(
+                    is QuestionViewModel.Phase.Done -> AlertScreen(
                         alert = p.alert,
                         signals = p.signals,
-                        relativeName = trusted.name,
+                        relativeName = safeRelativeName,
                         onCallRelative = callAction,
-                        onMessageRelative = if (canMessage) ({ notifier.notifyRedAlert(p.signals) }) else null,
+                        onMessageRelative = if (canMessage) {
+                            {
+                                runAfterUnlock {
+                                    if (!notifier.notifyRedAlert(p.signals)) {
+                                        Toast.makeText(this, "Mesaj uygulaması açılamadı.", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            }
+                        } else {
+                            null
+                        },
                         onClose = { finish() },
-                        onReplay = { lifecycleScope.launch { tts.say(spokenText(p.alert, p.signals, trusted.name)) } },
+                        onReplay = {
+                            val name = LockScreenGuard.visibleRelativeName(
+                                TrustedContactStore(this).load().name,
+                                refreshLockState(),
+                            )
+                            vm.replayAlert(p.alert, p.signals, name)
+                        },
                     )
-                    is Phase.Failed -> StatusScreen(
+                    is QuestionViewModel.Phase.Unrecognized -> StatusScreen(
+                        title = "İnceleme Yapılamadı",
+                        subtitle = p.message,
+                        badgeSymbol = "?",
+                        onRetry = { startFlow(forceRestart = true) },
+                        onClose = { finish() },
+                    )
+                    is QuestionViewModel.Phase.Failed -> StatusScreen(
                         title = "Bir sorun oldu",
                         subtitle = p.message,
-                        onRetry = { start() },
+                        badgeSymbol = "!",
+                        onRetry = { startFlow(forceRestart = true) },
                         onClose = { finish() },
                     )
                 }
             }
         }
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) start()
-        else micPermission.launch(Manifest.permission.RECORD_AUDIO)
-    }
 
-    private fun start() {
-        if (job?.isActive == true) return
-        val trusted = TrustedContactStore(this).load()
-        stopListening.set(false)
-        heard = ""
-        job = lifecycleScope.launch {
-            try {
-                phase = Phase.Asking
-                tts.say(activeQuestion) // soruyu oku, bitince mikrofonu ac (kendi sesini duymasin)
-                phase = Phase.Listening
-                MicRecognizer(this@QuestionActivity).use { mic ->
-                    heard = mic.listen(shouldStop = { stopListening.get() }) { heard = it }
-                }
-                phase = Phase.Analyzing
-                val signals = withContext(Dispatchers.Default) {
-                    SignalClassifier(this@QuestionActivity).use { it.classify(heard).first }
-                }
-                val alert = Decision.decide(signals)
-                phase = Phase.Done(alert, signals)
-                tts.say(spokenText(alert, signals, trusted.name))
-            } catch (e: Exception) {
-                phase = Phase.Failed("Model dosyaları bulunamadı ya da çalışmadı: ${e.message}")
-            }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            startFlow()
+        } else {
+            micPermission.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
 
-    override fun onDestroy() {
-        job?.cancel()
-        tts.shutdown()
-        super.onDestroy()
+    override fun onResume() {
+        super.onResume()
+        refreshLockState()
+    }
+
+    /** Handles singleTop re-delivery (e.g. a new post-call full-screen notification arriving). */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        refreshLockState()
+        val postCall = intent.getBooleanExtra(EXTRA_POST_CALL, false)
+        vm.configure(postCall, forceRestart = true)
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            startFlow(forceRestart = true)
+        }
     }
 
     companion object {
