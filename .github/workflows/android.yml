@@ -2,7 +2,7 @@ name: Android
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/uyanik-v2-foundation]
     paths: ["android/**", "setup_demo.py", "asr/download_models.py", ".github/workflows/android.yml"]
   pull_request:
     paths: ["android/**", "setup_demo.py", "asr/download_models.py", ".github/workflows/android.yml"]
@@ -48,6 +48,14 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Robolectric Maven önbelleği
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-m2-${{ runner.os }}-${{ hashFiles('android/app/build.gradle.kts') }}
+          restore-keys: |
+            robolectric-m2-${{ runner.os }}-
+
       - name: Birim testleri ve debug APK
         working-directory: android
         run: ./gradlew testDebugUnitTest assembleDebug --stacktrace
@@ -69,5 +77,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: junit-raporlari
-          path: android/app/build/reports/tests/
+          path: |
+            android/app/build/reports/tests/
+            android/app/build/test-results/
           if-no-files-found: ignore

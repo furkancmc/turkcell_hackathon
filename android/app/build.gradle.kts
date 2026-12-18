@@ -4,6 +4,15 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val robolectricRuntime by configurations.creating {
+    isTransitive = false
+}
+
+val prepareRobolectricDependencies by tasks.registering(Sync::class) {
+    from(robolectricRuntime)
+    into(layout.buildDirectory.dir("robolectric-deps"))
+}
+
 android {
     namespace = "com.uyanik.app"
     compileSdk = 35
@@ -42,6 +51,14 @@ android {
         unitTests.all {
             // Prevents Conscrypt Turkish-locale bug ("Windows".toLowerCase() -> "wındows") in Robolectric
             it.jvmArgs("-Duser.language=en", "-Duser.country=US")
+            // Resolve Robolectric Android SDK JAR via Gradle (cached + retried) instead of
+            // Robolectric's uncached, zero-retry runtime HttpURLConnection (MavenArtifactFetcher).
+            it.dependsOn(prepareRobolectricDependencies)
+            it.systemProperty(
+                "robolectric.dependency.dir",
+                layout.buildDirectory.dir("robolectric-deps").get().asFile.absolutePath,
+            )
+            it.systemProperty("robolectric.offline", "true")
         }
     }
 }
@@ -67,6 +84,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
     testImplementation("org.robolectric:robolectric:4.13")
+    robolectricRuntime("org.robolectric:android-all-instrumented:14-robolectric-10818077-i6")
     testImplementation("androidx.test:core:1.6.1")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
 }
