@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -81,60 +82,10 @@ fun SettingsPrivacyScreen(
     val needsRecovery = contactLoad.status == ContactStorageStatus.NEEDS_RECOVERY
     val fullyReady = hasPermissions && hasCallScreeningRole
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(UyanikColors.WarmCream)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
-    ) {
-        // Back Row
-        Row(
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .clickable(onClick = onBack)
-                .semantics {
-                    role = Role.Button
-                    contentDescription = "Koruma ekranına geri dön"
-                }
-                .padding(end = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = UyanikIcons.ArrowBack,
-                contentDescription = null,
-                tint = UyanikColors.TrustNavy,
-                modifier = Modifier.size(22.dp),
-            )
-            Text(
-                text = "Koruma Ekranına Dön",
-                color = UyanikColors.TrustNavy,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
-        }
-
-        // Header
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = "SİSTEM VE GİZLİLİK",
-                color = UyanikColors.TrustNavy,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp,
-            )
-            Text(
-                text = "Ayarlar ve Gizlilik",
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineLarge,
-                color = UyanikColors.DeepInk,
-            )
-            Text(
-                text = "Çağrı koruma izinleri, şifreli veri yönetimi ve KVKK kontrolleri.",
+    CockpitPage(Modifier.navigationBarsPadding(), header = { UyanikCockpitHeader("AYARLAR VE GİZLİLİK", back = onBack) }) {
+        Column {
+                Text(
+                    text = "Çağrı koruma izinleri, şifreli veri yönetimi ve KVKK kontrolleri.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = UyanikColors.MutedSlate,
             )
@@ -170,15 +121,34 @@ fun SettingsPrivacyScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = UyanikColors.MutedSlate,
                     )
+                    Text("Çağrı sonrası kontrol eşiği", fontWeight = FontWeight.Bold)
+                    var seconds by remember(localRefresh) { mutableStateOf(tracker.minSeconds) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf(30, 45, 60).forEach { value ->
+                            val active = seconds == value
+                            Surface(
+                                selected = active,
+                                onClick = { tracker.minSeconds = value; seconds = value },
+                                modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                                shape = UyanikShapes.small,
+                                color = if (active) UyanikColors.TrustNavy else UyanikColors.CardWhite,
+                                border = BorderStroke(1.dp, UyanikColors.TrustNavy),
+                            ) {
+                                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(8.dp)) {
+                                    Text("$value sn", color = if (active) UyanikColors.CardWhite else UyanikColors.TrustNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
                     OutlinedButton(
                         onClick = onRequestPermissions,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 54.dp),
+                            .heightIn(min = 58.dp),
                         shape = UyanikShapes.medium,
                     ) {
                         Text(
-                            text = if (hasPermissions) "✓ 1) Mikrofon ve Rehber İzinleri Verildi" else "1) Gerekli İzinleri Ver",
+                            text = if (hasPermissions) "1) Mikrofon ve Rehber İzinleri Verildi" else "1) Gerekli İzinleri Ver",
                             color = if (hasPermissions) UyanikColors.SafeGreen else UyanikColors.TrustNavy,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
@@ -188,11 +158,11 @@ fun SettingsPrivacyScreen(
                         onClick = onRequestCallScreeningRole,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 54.dp),
+                            .heightIn(min = 58.dp),
                         shape = UyanikShapes.medium,
                     ) {
                         Text(
-                            text = if (hasCallScreeningRole) "✓ 2) Arama Filtreleme Rolü Verildi" else "2) Arama Filtreleme Rolünü Ver",
+                            text = if (hasCallScreeningRole) "2) Arama Filtreleme Rolü Verildi" else "2) Arama Filtreleme Rolünü Ver",
                             color = if (hasCallScreeningRole) UyanikColors.SafeGreen else UyanikColors.TrustNavy,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
@@ -201,6 +171,7 @@ fun SettingsPrivacyScreen(
                     val safeHashCount = remember(localRefresh) { tracker.safeHashCount }
                     if (safeHashCount > 0) {
                         TextButton(
+                            shape = UyanikShapes.medium,
                             onClick = {
                                 tracker.clearSafeHashes()
                                 localRefresh++
@@ -262,7 +233,7 @@ fun SettingsPrivacyScreen(
                             privacyBannerIsError = !ok
                             onStateMutated()
                         },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),
                         shape = UyanikShapes.medium,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = UyanikColors.DangerRed,
@@ -292,7 +263,7 @@ fun SettingsPrivacyScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier.stripe(UyanikColors.DangerRed, top = true).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
@@ -333,7 +304,7 @@ fun SettingsPrivacyScreen(
                         onClick = { deleteDialog = true },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 54.dp)
+                            .heightIn(min = 58.dp)
                             .semantics { contentDescription = "Tüm yerel kişisel verileri kalıcı olarak sil" },
                         shape = UyanikShapes.medium,
                         border = BorderStroke(1.5.dp, UyanikColors.DangerRed),
@@ -385,6 +356,7 @@ fun SettingsPrivacyScreen(
 
     if (deleteDialog) {
         AlertDialog(
+            shape = UyanikShapes.large,
             onDismissRequest = { deleteDialog = false },
             title = {
                 Text("Tüm Yerel Verileri Sil", style = MaterialTheme.typography.titleLarge, color = UyanikColors.DeepInk)
@@ -404,7 +376,7 @@ fun SettingsPrivacyScreen(
                         contactLoad = contactStore.loadWithStatus()
                         localRefresh++
                         if (result.succeeded) {
-                            privacyBanner = "✓ Tüm yerel kişisel verileriniz silindi."
+                            privacyBanner = "Tüm yerel kişisel verileriniz silindi."
                             privacyBannerIsError = false
                         } else {
                             privacyBanner = "Yerel verilerin bir kısmı silinemedi. Lütfen tekrar deneyin."

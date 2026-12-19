@@ -29,7 +29,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -221,6 +220,7 @@ fun AcademyScreen(
 
     if (showResetDialog) {
         AlertDialog(
+            shape = UyanikShapes.large,
             onDismissRequest = { if (!isResetting) showResetDialog = false },
             containerColor = UyanikColors.CardWhite,
             titleContentColor = UyanikColors.DeepInk,
@@ -277,6 +277,7 @@ fun AcademyScreen(
             },
             dismissButton = {
                 TextButton(
+                    shape = UyanikShapes.medium,
                     onClick = { if (!isResetting) showResetDialog = false },
                     enabled = !isResetting,
                     modifier = Modifier.heightIn(min = 48.dp),
@@ -382,29 +383,8 @@ private fun AcademyHomeView(
     }
     val hasAnyProgress = summary.completedCount > 0 || summary.inProgressCount > 0
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(UyanikColors.WarmCream)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
-    ) {
-        // 1. Editorial Header
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = "ÖĞRENME REHBERİ",
-                color = UyanikColors.TrustNavy,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp,
-            )
-            Text(
-                text = "Uyanık Akademi",
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineLarge,
-                color = UyanikColors.DeepInk,
-            )
+    CockpitPage(modifier, header = { UyanikCockpitHeader("UYANIK AKADEMİ") }) {
+        Column {
             Text(
                 text = "Dolandırıcılık yöntemlerini tanıyın, kendinizi korumayı öğrenin.",
                 style = MaterialTheme.typography.bodyLarge,
@@ -452,14 +432,7 @@ private fun AcademyHomeView(
                         softWrap = false,
                     )
                 }
-                LinearProgressIndicator(
-                    progress = { summary.fraction },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp),
-                    color = UyanikColors.SafeGreen,
-                    trackColor = UyanikColors.SafeGreenSoft,
-                )
+                AcademyProgressBar(summary.fraction)
                 val completedCategories = categorySummaries.values.count { it.isComplete }
                 Text(
                     text = "Tamamlanan: ${summary.completedCount}/${summary.totalCount}  •  Devam eden: ${summary.inProgressCount}  •  Kategori: $completedCategories/${AcademyCategory.entries.size}",
@@ -503,6 +476,7 @@ private fun AcademyHomeView(
                         fontWeight = FontWeight.SemiBold,
                     )
                     TextButton(
+                        shape = UyanikShapes.medium,
                         onClick = onDismissResetFeedback,
                         modifier = Modifier.heightIn(min = 48.dp),
                         colors = ButtonDefaults.textButtonColors(
@@ -686,12 +660,7 @@ private fun AcademyHomeView(
                                 modifier = Modifier.size(44.dp),
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = cat.icon(),
-                                        contentDescription = null,
-                                        tint = if (catProg.isComplete) UyanikColors.SafeGreen else UyanikColors.TrustNavy,
-                                        modifier = Modifier.size(22.dp),
-                                    )
+                                    ModuleNumber(idx)
                                 }
                             }
                             Column(
@@ -709,14 +678,7 @@ private fun AcademyHomeView(
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = UyanikColors.MutedSlate,
                                 )
-                                LinearProgressIndicator(
-                                    progress = { catProg.fraction },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(6.dp),
-                                    color = if (catProg.isComplete) UyanikColors.SafeGreen else UyanikColors.TrustNavy,
-                                    trackColor = if (catProg.isComplete) UyanikColors.SafeGreenSoft else UyanikColors.NeutralSlateSoft,
-                                )
+                                AcademyProgressBar(catProg.fraction)
                                 Text(
                                     text = "${catProg.completedCount}/${catProg.totalCount} tamamlandı • %${catProg.percent} • $statusLabel",
                                     color = statusColor,
@@ -785,15 +747,7 @@ private fun AcademyCategoryView(
             ?: CategoryProgressSummary(category.name, 0, 0, lessons.size)
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(UyanikColors.WarmCream)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        BackNavRow(label = "Akademi", onBack = onBack)
+    CockpitPage(modifier, header = { UyanikCockpitHeader("UYANIK AKADEMİ", back = onBack) }) {
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
@@ -815,14 +769,7 @@ private fun AcademyCategoryView(
                 color = UyanikColors.MutedSlate,
             )
             Spacer(Modifier.height(4.dp))
-            LinearProgressIndicator(
-                progress = { catProg.fraction },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp),
-                color = if (catProg.isComplete) UyanikColors.SafeGreen else UyanikColors.TrustNavy,
-                trackColor = if (catProg.isComplete) UyanikColors.SafeGreenSoft else UyanikColors.NeutralSlateSoft,
-            )
+            AcademyProgressBar(catProg.fraction)
             Text(
                 text = "${catProg.completedCount}/${catProg.totalCount} eğitim tamamlandı • %${catProg.percent}",
                 style = MaterialTheme.typography.bodyMedium,
@@ -869,6 +816,7 @@ private fun AcademyCategoryView(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        ModuleNumber(idx)
                         Column(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -965,23 +913,12 @@ private fun AcademyLessonView(
         speakJob = null
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(UyanikColors.WarmCream)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
+    CockpitPage(modifier, header = { UyanikCockpitHeader("UYANIK AKADEMİ", back = { speakJob?.cancel(); onBack() }) }) {
         BackHandler {
             speakJob?.cancel()
             onBack()
         }
 
-        BackNavRow(label = lesson.category.title, onBack = {
-            speakJob?.cancel()
-            onBack()
-        })
 
         // Lesson Editorial Title
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1333,7 +1270,7 @@ private fun AcademyLessonView(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 52.dp),
+                            .heightIn(min = 60.dp),
                         shape = UyanikShapes.medium,
                     ) {
                         Text(
@@ -1352,30 +1289,8 @@ private fun AcademyLessonView(
 }
 
 @Composable
-private fun BackNavRow(label: String, onBack: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .heightIn(min = 48.dp)
-            .clickable(onClick = onBack)
-            .semantics {
-                role = Role.Button
-                contentDescription = "Geri dön: $label"
-            }
-            .padding(end = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = UyanikIcons.ArrowBack,
-            contentDescription = null,
-            tint = UyanikColors.TrustNavy,
-            modifier = Modifier.size(22.dp),
-        )
-        Text(
-            text = label,
-            color = UyanikColors.TrustNavy,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-        )
+private fun AcademyProgressBar(fraction: Float) {
+    Box(Modifier.fillMaxWidth().height(10.dp).background(UyanikColors.NeutralSlateSoft, UyanikShapes.small)) {
+        Box(Modifier.fillMaxWidth(fraction).height(10.dp).background(UyanikColors.BrandAmber, UyanikShapes.small))
     }
 }

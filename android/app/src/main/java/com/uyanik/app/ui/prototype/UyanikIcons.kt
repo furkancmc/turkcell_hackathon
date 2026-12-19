@@ -289,7 +289,7 @@ object UyanikIcons {
             path(
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 2.2f,
-                strokeLineCap = StrokeCap.Round,
+                strokeLineCap = StrokeCap.Square,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
                 moveTo(9f, 6f)
@@ -353,7 +353,7 @@ object UyanikIcons {
             path(
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1.8f,
-                strokeLineCap = StrokeCap.Round,
+                strokeLineCap = StrokeCap.Square,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
                 moveTo(12f, 2f)
@@ -456,7 +456,7 @@ object UyanikIcons {
             path(
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 2.2f,
-                strokeLineCap = StrokeCap.Round,
+                strokeLineCap = StrokeCap.Square,
                 strokeLineJoin = StrokeJoin.Round,
             ) {
                 moveTo(15f, 6f)

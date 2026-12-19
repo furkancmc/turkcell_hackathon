@@ -359,6 +359,7 @@ fun AssistantScreen(
             .fillMaxSize()
             .background(UyanikColors.WarmCream),
     ) {
+        UyanikCockpitHeader("UYANIK ASİSTAN")
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -367,23 +368,9 @@ fun AssistantScreen(
                 .padding(horizontal = 20.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            // 1. Calm Editorial Header
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = "ÇEVRİMDIŞI YEREL YARDIMCI",
-                    color = UyanikColors.TrustNavy,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp,
-                )
-                Text(
-                    text = "Uyanık Asistan",
-                    modifier = Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = UyanikColors.DeepInk,
-                )
-                Text(
-                    text = "Aklınıza takılan bir konuda size yardımcı olayım.",
+            Column {
+                    Text(
+                        text = "Aklınıza takılan bir konuda size yardımcı olayım.",
                     style = MaterialTheme.typography.bodyLarge,
                     color = UyanikColors.MutedSlate,
                 )
@@ -441,6 +428,7 @@ fun AssistantScreen(
                     )
                     if (currentActiveModel != ActiveModel.NONE && !isAnalyzingText && !isReleasingModel) {
                         TextButton(
+                            shape = UyanikShapes.medium,
                             onClick = {
                                 isReleasingModel = true
                                 scope.launch {
@@ -495,7 +483,7 @@ fun AssistantScreen(
                             onClick = { onLaunchVoiceAssistant() },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = 52.dp),
+                                .heightIn(min = 60.dp),
                             shape = UyanikShapes.medium,
                         ) {
                             Text("Tekrar Dene", fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -526,6 +514,8 @@ fun AssistantScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = 56.dp)
+                                        .background(UyanikColors.CardWhite, UyanikShapes.medium)
+                                        .stripe(if (idx % 2 == 0) UyanikColors.TrustNavy else UyanikColors.BrandAmber, 3)
                                         .clickable(enabled = !isAnalyzingText) {
                                             submitLocalText(prompt)
                                         }
@@ -580,6 +570,7 @@ fun AssistantScreen(
                             letterSpacing = 0.8.sp,
                         )
                         TextButton(
+                            shape = UyanikShapes.medium,
                             onClick = { messages.clear() },
                             enabled = !isAnalyzingText,
                             modifier = Modifier.heightIn(min = 48.dp),
@@ -712,6 +703,7 @@ private fun StructuredProtectionExplanationCard(
                 )
                 if (onClose != null) {
                     TextButton(
+                        shape = UyanikShapes.medium,
                         onClick = onClose,
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {
