@@ -31,6 +31,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -92,21 +94,21 @@ fun ProtectPrototypeScreen(
     // All protection routes, shared texts, recent events, and safety contexts stay transient in memory.
     var protectRoute by remember { mutableStateOf<ProtectionRoute>(ProtectionRoute.Home) }
     var activeSharedSms by remember { mutableStateOf<String?>(null) }
-    var activeSharedNonce by remember { mutableStateOf(0) }
-    var lastHandledNonce by remember { mutableStateOf(0) }
-    var lastHandledVoiceNonce by remember { mutableStateOf(0) }
-    var urlPrefillNonce by remember { mutableStateOf(0) }
+    var activeSharedNonce by remember { mutableIntStateOf(0) }
+    var lastHandledNonce by remember { mutableIntStateOf(0) }
+    var lastHandledVoiceNonce by remember { mutableIntStateOf(0) }
+    var urlPrefillNonce by remember { mutableIntStateOf(0) }
     // Transient, in-memory-only recent analysis events (strictly non-PII, never persisted)
     var recentEvents by remember { mutableStateOf<List<RecentProtectionEvent>>(emptyList()) }
     var lastIndicatorCodes by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var nextEventId by remember { mutableStateOf(1L) }
+    var nextEventId by remember { mutableLongStateOf(1L) }
     var previewOverride by remember { mutableStateOf<PrototypeSecurityState?>(null) }
 
     // Transient cross-domain handoff payloads (never persisted or saved in rememberSaveable)
     var assistantContextSummary by remember { mutableStateOf<RedactedProtectionSummary?>(null) }
-    var assistantContextNonce by remember { mutableStateOf(0) }
+    var assistantContextNonce by remember { mutableIntStateOf(0) }
     var pendingAcademyLessonId by remember { mutableStateOf<String?>(null) }
-    var pendingAcademyLessonNonce by remember { mutableStateOf(0) }
+    var pendingAcademyLessonNonce by remember { mutableIntStateOf(0) }
     var familyHelpCategory by remember { mutableStateOf<UnifiedRiskCategory?>(null) }
     var familyHelpSource by remember { mutableStateOf<ProtectionSource?>(null) }
 
@@ -208,6 +210,7 @@ fun ProtectPrototypeScreen(
 
     Scaffold(
         containerColor = UyanikColors.WarmCream,
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0,0,0,0),
         bottomBar = {
             UyanikBottomNavigation(
                 selectedTab = selectedTab,
@@ -271,9 +274,7 @@ fun ProtectPrototypeScreen(
             PrototypeTab.KORUMA -> ProtectHomeContent(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(UyanikColors.WarmCream)
-                    .padding(horizontal = 20.dp, vertical = 18.dp)
-                    .verticalScroll(rememberScrollState()),
+                    .background(UyanikColors.WarmCream),
                 securityState = computedSecurityState,
                 guidanceCards = guidanceCards,
                 recentEvents = recentEvents,
@@ -337,6 +338,7 @@ fun ProtectPrototypeScreen(
 
     if (infoDialogTitle != null && infoDialogBody != null) {
         AlertDialog(
+            shape = UyanikShapes.large,
             onDismissRequest = {
                 infoDialogTitle = null
                 infoDialogBody = null
@@ -397,150 +399,12 @@ private fun ProtectHomeContent(
     onUrlAction: () -> Unit,
     onHelpAction: () -> Unit,
 ) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(22.dp),
-    ) {
-        // A. Editorial Header
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(
-                        text = "UYANIK",
-                        color = UyanikColors.TrustNavy,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.4.sp,
-                    )
-                    Text(
-                        text = "Merhaba!",
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = UyanikColors.DeepInk,
-                    )
-                }
-                Row(
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .clickable(onClick = onOpenSettings)
-                        .semantics {
-                            role = Role.Button
-                            contentDescription = "Kurulum ve gizlilik ayarlarını aç"
-                        }
-                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = UyanikIcons.Settings,
-                        contentDescription = null,
-                        tint = UyanikColors.TrustNavy,
-                        modifier = Modifier.size(22.dp),
-                    )
-                    Text(
-                        text = "Ayarlar",
-                        color = UyanikColors.TrustNavy,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
-            }
-            Text(
-                text = "Bugün güvendesiniz demek için değil, birlikte dikkatli olmak için buradayız.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = UyanikColors.MutedSlate,
-            )
-            OfflineStatusPill()
-        }
-
-        // B. Grounded Security Status Panel (Supports all 4 visual states)
-        SecurityStatusCard(
-            state = securityState,
-            onCyclePreviewState = onCycleSecurityState,
-        )
-
-        // C. Main Actions (Single unified editorial surface with hairline dividers)
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                text = "NE YAPMAK İSTERSİNİZ?",
-                modifier = Modifier.semantics { heading() },
-                color = UyanikColors.MutedSlate,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.8.sp,
-            )
-            Surface(
-                shape = UyanikShapes.large,
-                color = UyanikColors.CardWhite,
-                border = BorderStroke(1.dp, UyanikColors.CardBorder),
-            ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    PrimaryActionCard(
-                        title = "Çağrı Koruması",
-                        description = "Şüpheli bir telefon görüşmesini sesli olarak inceleyin.",
-                        icon = UyanikIcons.Phone,
-                        accentColor = UyanikColors.TrustNavy,
-                        softBg = UyanikColors.TrustNavySoft,
-                        contentDesc = "Çağrı koruması. Şüpheli bir telefon görüşmesini sesli olarak inceleyin.",
-                        onClick = onCallAction,
-                    )
-                    HorizontalDivider(
-                        thickness = 1.dp,
-                        color = UyanikColors.CardBorder,
-                        modifier = Modifier.padding(horizontal = 18.dp),
-                    )
-                    PrimaryActionCard(
-                        title = "Mesaj Kontrolü",
-                        description = "Size gelen şüpheli bir SMS'i cihaz içinde kontrol edin.",
-                        icon = UyanikIcons.Message,
-                        accentColor = UyanikColors.CautionAmberDark,
-                        softBg = UyanikColors.CautionAmberSoft,
-                        contentDesc = "Mesaj kontrolü. Size gelen şüpheli bir SMS'i cihaz içinde kontrol edin.",
-                        onClick = onMessageAction,
-                    )
-                    HorizontalDivider(
-                        thickness = 1.dp,
-                        color = UyanikColors.CardBorder,
-                        modifier = Modifier.padding(horizontal = 18.dp),
-                    )
-                    PrimaryActionCard(
-                        title = "Bağlantı Kontrolü",
-                        description = "Tıklamadan önce şüpheli bir internet adresini inceleyin.",
-                        icon = UyanikIcons.Globe,
-                        accentColor = UyanikColors.TrustNavy,
-                        softBg = UyanikColors.TrustNavySoft,
-                        contentDesc = "Bağlantı kontrolü. Tıklamadan önce şüpheli bir internet adresini inceleyin.",
-                        onClick = onUrlAction,
-                    )
-                    HorizontalDivider(
-                        thickness = 1.dp,
-                        color = UyanikColors.CardBorder,
-                        modifier = Modifier.padding(horizontal = 18.dp),
-                    )
-                    PrimaryActionCard(
-                        title = "Yardım İstiyorum",
-                        description = "Güvendiğiniz birinden yardım isteyin.",
-                        icon = UyanikIcons.HelpHeart,
-                        accentColor = UyanikColors.SafeGreen,
-                        softBg = UyanikColors.SafeGreenSoft,
-                        contentDesc = "Yardım istiyorum. Güvendiğiniz birinden yardım isteyin.",
-                        onClick = onHelpAction,
-                    )
-                }
-            }
-        }
-
+    CockpitPage(modifier, header = { UyanikCockpitHeader("UYANIK KORUMA", settings = onOpenSettings) { OfflineStatusPill() } }) {
+        VoiceHero(onCallAction)
+        CockpitModuleRow(0,"Mesaj (SMS) Tarayıcı","Size gelen şüpheli bir kısa mesajı cihaz içinde kontrol edin.",onMessageAction)
+        CockpitModuleRow(1,"Bağlantı (URL) Kalkanı","Tıklamadan önce şüpheli bir internet adresini denetleyin.",onUrlAction)
+        SecurityStatusCard(state = securityState, onCyclePreviewState = onCycleSecurityState)
+        CockpitModuleRow(2,"Yardım İstiyorum","Güvendiğiniz birinden yardım isteyin.",onHelpAction)
         // C2. Contextual Safety Guidance (Deterministic, strictly non-PII, transient)
         if (guidanceCards.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

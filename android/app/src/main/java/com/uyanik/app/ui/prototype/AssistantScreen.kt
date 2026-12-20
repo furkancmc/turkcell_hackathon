@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -28,6 +29,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -38,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,7 +66,10 @@ import androidx.compose.ui.unit.sp
 import com.uyanik.app.ml.ActiveModel
 import com.uyanik.app.ml.Alert
 import com.uyanik.app.ml.Decision
+import com.uyanik.app.ml.LocalAiDiagnosticEvent
+import com.uyanik.app.ml.LocalAiDiagnostics
 import com.uyanik.app.ml.LocalAiEngine
+import com.uyanik.app.ml.ModelIdleCoordinator
 import com.uyanik.app.safety.GuidanceKind
 import com.uyanik.app.safety.GuidanceOrigin
 import com.uyanik.app.safety.RedactedProtectionSummary
@@ -208,6 +214,7 @@ fun AssistantScreen(
     var inputText by remember { mutableStateOf("") }
     var voiceUiState by remember { mutableStateOf(AssistantVoiceUiState.IDLE) }
     var isAnalyzingText by remember { mutableStateOf(false) }
+    var isPreparingFirstRunModel by remember { mutableStateOf(false) }
     var isReleasingModel by remember { mutableStateOf(false) }
     var currentActiveModel by remember { mutableStateOf(LocalAiEngine.shared.activeModel) }
     var modelStatusText by remember {
@@ -223,7 +230,7 @@ fun AssistantScreen(
         modelStatusText = modelAvailabilityLabelTr(currentActiveModel, LocalAiEngine.shared.isDisposed)
     }
     val messages = remember { mutableStateListOf<AssistantMessage>() }
-    var nextId by remember { mutableStateOf(1) }
+    var nextId by remember { mutableIntStateOf(1) }
 
     LaunchedEffect(contextNonce) {
         if (contextNonce > 0 && contextSummary != null) {
@@ -306,13 +313,21 @@ fun AssistantScreen(
         }
 
         isAnalyzingText = true
+        isPreparingFirstRunModel = !java.io.File(context.noBackupFilesDir, "ml_cache/model.onnx").exists()
         voiceUiState = AssistantVoiceUiState.PROCESSING
+        ModelIdleCoordinator.shared.notifyActive()
         scope.launch {
+            val t0 = System.currentTimeMillis()
             val outcome = withContext(Dispatchers.Default) {
                 try {
                     val (signals, _) = LocalAiEngine.shared.runClassifier(context, cleaned)
                     val alert = Decision.decide(signals)
                     val formatted = formatLocalAnalysisReply(alert, signals)
+                    LocalAiDiagnostics.record(
+                        event = LocalAiDiagnosticEvent.CLASSIFIER_RUN_SUCCESS,
+                        model = ActiveModel.CLASSIFIER,
+                        durationMs = System.currentTimeMillis() - t0,
+                    )
                     AssistantMessage(
                         id = 0,
                         fromUser = false,
@@ -323,6 +338,11 @@ fun AssistantScreen(
                         kind = GuidanceKind.MODEL_CLASSIFIER,
                     ) to (alert to signals)
                 } catch (_: Exception) {
+                    LocalAiDiagnostics.record(
+                        event = LocalAiDiagnosticEvent.CLASSIFIER_RUN_FAILURE,
+                        model = LocalAiEngine.shared.activeModel,
+                        durationMs = System.currentTimeMillis() - t0,
+                    )
                     // Honest inference failure: never emit misleading preview/safe verdict.
                     AssistantMessage(
                         id = 0,
@@ -348,8 +368,10 @@ fun AssistantScreen(
                 currentActiveModel,
                 LocalAiEngine.shared.isDisposed,
             )
+            isPreparingFirstRunModel = false
             isAnalyzingText = false
             voiceUiState = AssistantVoiceUiState.IDLE
+            ModelIdleCoordinator.shared.scheduleIdleRelease()
             scrollState.animateScrollTo(scrollState.maxValue)
         }
     }
@@ -357,8 +379,10 @@ fun AssistantScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(UyanikColors.WarmCream),
+            .background(UyanikColors.WarmCream)
+            .imePadding(),
     ) {
+        UyanikCockpitHeader("UYANIK ASİSTAN")
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -367,23 +391,9 @@ fun AssistantScreen(
                 .padding(horizontal = 20.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            // 1. Calm Editorial Header
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = "ÇEVRİMDIŞI YEREL YARDIMCI",
-                    color = UyanikColors.TrustNavy,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp,
-                )
-                Text(
-                    text = "Uyanık Asistan",
-                    modifier = Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = UyanikColors.DeepInk,
-                )
-                Text(
-                    text = "Aklınıza takılan bir konuda size yardımcı olayım.",
+            Column {
+                    Text(
+                        text = "Aklınıza takılan bir konuda size yardımcı olayım.",
                     style = MaterialTheme.typography.bodyLarge,
                     color = UyanikColors.MutedSlate,
                 )
@@ -441,10 +451,17 @@ fun AssistantScreen(
                     )
                     if (currentActiveModel != ActiveModel.NONE && !isAnalyzingText && !isReleasingModel) {
                         TextButton(
+                            shape = UyanikShapes.medium,
                             onClick = {
                                 isReleasingModel = true
+                                ModelIdleCoordinator.shared.cancelPending()
                                 scope.launch {
+                                    val prev = currentActiveModel
                                     LocalAiEngine.shared.releaseIdle()
+                                    LocalAiDiagnostics.record(
+                                        event = LocalAiDiagnosticEvent.MANUAL_RELEASE,
+                                        model = prev,
+                                    )
                                     currentActiveModel = LocalAiEngine.shared.activeModel
                                     modelStatusText = modelAvailabilityLabelTr(
                                         currentActiveModel,
@@ -495,7 +512,7 @@ fun AssistantScreen(
                             onClick = { onLaunchVoiceAssistant() },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = 52.dp),
+                                .heightIn(min = 60.dp),
                             shape = UyanikShapes.medium,
                         ) {
                             Text("Tekrar Dene", fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -526,6 +543,8 @@ fun AssistantScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = 56.dp)
+                                        .background(UyanikColors.CardWhite, UyanikShapes.medium)
+                                        .stripe(if (idx % 2 == 0) UyanikColors.TrustNavy else UyanikColors.BrandAmber, 3)
                                         .clickable(enabled = !isAnalyzingText) {
                                             submitLocalText(prompt)
                                         }
@@ -580,6 +599,7 @@ fun AssistantScreen(
                             letterSpacing = 0.8.sp,
                         )
                         TextButton(
+                            shape = UyanikShapes.medium,
                             onClick = { messages.clear() },
                             enabled = !isAnalyzingText,
                             modifier = Modifier.heightIn(min = 48.dp),
@@ -599,13 +619,30 @@ fun AssistantScreen(
                         )
                     }
                     if (isAnalyzingText) {
-                        Text(
-                            text = "Cihaz içinde inceliyorum...",
-                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = UyanikColors.TrustNavy,
-                            fontWeight = FontWeight.SemiBold,
-                        )
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .semantics { liveRegion = LiveRegionMode.Polite },
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                text = if (isPreparingFirstRunModel) {
+                                    "Yerel model ilk kez hazırlanıyor, lütfen bekleyin..."
+                                } else {
+                                    "Cihaz içinde inceliyorum..."
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = UyanikColors.TrustNavy,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            if (isPreparingFirstRunModel) {
+                                LinearProgressIndicator(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    color = UyanikColors.TrustNavy,
+                                    trackColor = UyanikColors.TrustNavySoft,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -712,6 +749,7 @@ private fun StructuredProtectionExplanationCard(
                 )
                 if (onClose != null) {
                     TextButton(
+                        shape = UyanikShapes.medium,
                         onClick = onClose,
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {

@@ -12,41 +12,38 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/**
- * Uyanık V2 "Sakin Güven" Editorial Personal Security Palette.
- *
- * Distinctive warm linen canvas (#F4F1EA) + deep maritime petroleum-teal (#0D3B46) + charcoal ink (#102027, >15:1 WCAG AAA).
- * All existing token names are preserved for 100% compatibility with AlertScreens and QuestionActivity.
- * Token architecture inspired by Now in Android (Apache-2.0) and Tamagui (MIT).
- */
 object UyanikColors {
-    val WarmCream = Color(0xFFF4F1EA)
-    val CardWhite = Color(0xFFFCFBF8)
-    val CardBorder = Color(0xFFDDD7CB)
-    val DeepInk = Color(0xFF102027)
-    val MutedSlate = Color(0xFF4B5B63)
+    val TrustNavyDark = Color(0xFF0F2957)
+    val BrandAmber = Color(0xFFD97706)
+    val BrandAmberBright = Color(0xFFF59E0B)
+    val CanvasIce = Color(0xFFF5F7FB)
+    val WarmCream = Color(0xFFF5F7FB)
+    val CardWhite = Color(0xFFFFFFFF)
+    val CardBorder = Color(0xFFD8E1F0)
+    val DeepInk = Color(0xFF0F172A)
+    val MutedSlate = Color(0xFF475569)
 
-    val TrustNavy = Color(0xFF0D3B46)
-    val TrustNavySoft = Color(0xFFE4EFF2)
+    val TrustNavy = Color(0xFF163A7A)
+    val TrustNavySoft = Color(0xFFE8EFFC)
 
-    val SafeGreen = Color(0xFF1D5C3A)
-    val SafeGreenSoft = Color(0xFFE9F3EC)
-    val SafeGreenBorder = Color(0xFFBBD7C4)
-    val SafeGreenInk = Color(0xFF144229)
+    val SafeGreen = Color(0xFF157347)
+    val SafeGreenSoft = Color(0xFFE8F6EE)
+    val SafeGreenBorder = Color(0xFF97D5B2)
+    val SafeGreenInk = Color(0xFF0F5132)
 
-    val CautionAmber = Color(0xFFB7791F)
-    val CautionAmberDark = Color(0xFF9A5B0A)
-    val CautionAmberSoft = Color(0xFFFBF2DF)
-    val CautionAmberBorder = Color(0xFFE7CC97)
+    val CautionAmber = Color(0xFFD97706)
+    val CautionAmberDark = Color(0xFFB45309)
+    val CautionAmberSoft = Color(0xFFFEF3C7)
+    val CautionAmberBorder = Color(0xFFF59E0B)
 
-    val DangerRed = Color(0xFF9E2A2B)
-    val DangerRedSoft = Color(0xFFFCECEB)
-    val DangerRedBorder = Color(0xFFE7B8B7)
-    val DangerRedDarkOverlay = Color(0x47000000)
-    val AlertYellowBadge = Color(0xFFFDE047)
+    val DangerRed = Color(0xFFB91C1C)
+    val DangerRedSoft = Color(0xFFFEE2E2)
+    val DangerRedBorder = Color(0xFFF87171)
+    val DangerRedDarkOverlay = Color(0x33000000)
+    val AlertYellowBadge = Color(0xFFF59E0B)
 
-    val NeutralSlateSoft = Color(0xFFEAE5DC)
-    val NeutralSlateBorder = Color(0xFFD2CBC0)
+    val NeutralSlateSoft = Color(0xFFEEF2F7)
+    val NeutralSlateBorder = Color(0xFFCBD5E1)
 }
 
 /** Typed spacing scale inspired by Tamagui / Now in Android design tokens. */
@@ -62,6 +59,7 @@ object UyanikSpacing {
 
 /** Editorial 65+ readable typography scale (inherits LocalContentColor cleanly). */
 val UyanikTypography = Typography(
+    labelSmall = TextStyle(fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold),
     headlineLarge = TextStyle(
         fontSize = 31.sp,
         lineHeight = 39.sp,
@@ -104,10 +102,11 @@ val UyanikTypography = Typography(
 
 /** Restrained architectural radii — avoids generic oversized pill/bubble styling. */
 val UyanikShapes = Shapes(
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(20.dp),
+    extraSmall = RoundedCornerShape(3.dp),
+    small = RoundedCornerShape(4.dp),
+    medium = RoundedCornerShape(6.dp),
+    large = RoundedCornerShape(8.dp),
+    extraLarge = RoundedCornerShape(8.dp),
 )
 
 private val UyanikColorScheme = lightColorScheme(

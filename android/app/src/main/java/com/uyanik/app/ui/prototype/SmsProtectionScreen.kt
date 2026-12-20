@@ -27,9 +27,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -62,6 +65,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.uyanik.app.protection.ProtectionProvenance
@@ -90,6 +94,7 @@ fun SmsProtectionScreen(
 ) {
     val context = LocalContext.current
     val keyboard = LocalSoftwareKeyboardController.current
+    val scrollState = rememberScrollState()
 
     // Transient in-memory state only (never rememberSaveable for raw SMS content)
     var senderText by remember { mutableStateOf("") }
@@ -98,6 +103,26 @@ fun SmsProtectionScreen(
     var activeProvenance by remember { mutableStateOf(ProtectionProvenance.MANUAL_INPUT) }
     var pasteNotice by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<SmsAnalysisResult?>(null) }
+
+    fun runSmsAnalysis() {
+        keyboard?.hide()
+        val computed = SmsAnalyzer.analyze(
+            SmsInput(
+                sender = senderText,
+                body = bodyText,
+                fromExternalShare = fromExternalShare,
+            )
+        )
+        result = computed
+        onAnalysisComplete?.invoke(computed, activeProvenance)
+    }
+
+    // Auto-scroll to result card so landscape tablets see the verdict above the fold immediately.
+    LaunchedEffect(result) {
+        if (result != null) {
+            scrollState.animateScrollTo(scrollState.maxValue)
+        }
+    }
 
     // Pre-fill ONLY when a new ACTION_SEND share arrives; never auto-score or auto-open URLs.
     LaunchedEffect(sharedSmsNonce) {
@@ -111,56 +136,12 @@ fun SmsProtectionScreen(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(UyanikColors.WarmCream)
-            .padding(horizontal = UyanikSpacing.xl, vertical = UyanikSpacing.lg)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(UyanikSpacing.xl),
+    CockpitPage(
+        modifier = modifier,
+        header = { UyanikCockpitHeader("MESAJ (SMS) TARAYICI", back = onBack) },
+        scrollState = scrollState,
     ) {
-        // Back navigation row
-        Row(
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .clickable(onClick = onBack)
-                .semantics {
-                    role = Role.Button
-                    contentDescription = "Koruma ekranına dön"
-                }
-                .padding(vertical = 6.dp, horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Icon(
-                imageVector = UyanikIcons.ArrowBack,
-                contentDescription = null,
-                tint = UyanikColors.TrustNavy,
-                modifier = Modifier.size(22.dp),
-            )
-            Text(
-                text = "Koruma Ekranına Dön",
-                color = UyanikColors.TrustNavy,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-
-        // Header
-        Column(verticalArrangement = Arrangement.spacedBy(UyanikSpacing.sm)) {
-            Text(
-                text = "UYANIK · MESAJ KORUMASI",
-                color = UyanikColors.TrustNavy,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.2.sp,
-            )
-            Text(
-                text = "Bir Mesaj Geldi",
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineLarge,
-                color = UyanikColors.DeepInk,
-            )
+        Column {
             Text(
                 text = "Şüphelendiğiniz SMS'i buraya yapıştırın. Mesajınız yalnızca cihaz içinde incelenir, kaydedilmez ve internete gönderilmez.",
                 style = MaterialTheme.typography.bodyLarge,
@@ -208,6 +189,7 @@ fun SmsProtectionScreen(
                 verticalArrangement = Arrangement.spacedBy(UyanikSpacing.lg),
             ) {
                 OutlinedTextField(
+                    shape = UyanikShapes.medium,
                     value = senderText,
                     onValueChange = { next ->
                         senderText = SmsNormalizer.safeTruncate(next, SmsNormalizer.MAX_SENDER_LENGTH)
@@ -226,6 +208,7 @@ fun SmsProtectionScreen(
                 )
 
                 OutlinedTextField(
+                    shape = UyanikShapes.medium,
                     value = bodyText,
                     onValueChange = { next ->
                         bodyText = SmsNormalizer.safeTruncate(next, SmsNormalizer.MAX_LENGTH)
@@ -235,6 +218,8 @@ fun SmsProtectionScreen(
                     placeholder = { Text("Gelen SMS'in tamamını buraya yazın veya yapıştırın...") },
                     minLines = 4,
                     maxLines = 8,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { runSmsAnalysis() }),
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = UyanikColors.TrustNavy,
@@ -289,21 +274,10 @@ fun SmsProtectionScreen(
 
                 // Primary Analyze & Clear buttons
                 Button(
-                    onClick = {
-                        keyboard?.hide()
-                        val computed = SmsAnalyzer.analyze(
-                            SmsInput(
-                                sender = senderText,
-                                body = bodyText,
-                                fromExternalShare = fromExternalShare,
-                            )
-                        )
-                        result = computed
-                        onAnalysisComplete?.invoke(computed, activeProvenance)
-                    },
+                    onClick = { runSmsAnalysis() },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 52.dp),
+                        .heightIn(min = 60.dp),
                     shape = UyanikShapes.medium,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = UyanikColors.TrustNavy,
@@ -404,11 +378,14 @@ private fun SmsResultCard(
                     stateDescription = analysis.risk.accessibleStateTr
                 },
             shape = UyanikShapes.large,
-            color = containerColor,
+            color = UyanikColors.CardWhite,
             border = BorderStroke(1.dp, borderColor),
         ) {
             Column(
-                modifier = Modifier.padding(UyanikSpacing.xl),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .stripe(accentColor, 5, true)
+                    .padding(UyanikSpacing.xl),
                 verticalArrangement = Arrangement.spacedBy(UyanikSpacing.md),
             ) {
                 Row(
@@ -434,6 +411,7 @@ private fun SmsResultCard(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
+                            modifier = Modifier.background(containerColor, UyanikShapes.small).padding(4.dp),
                             text = "${analysis.risk.badgeTr} · ${analysis.confidenceLabel}",
                             color = accentColor,
                             fontSize = 12.sp,
@@ -572,12 +550,12 @@ private fun ExtractedUrlsSection(
 ) {
     Surface(
         shape = UyanikShapes.large,
-        color = UyanikColors.CardWhite,
+        color = UyanikColors.CautionAmberSoft,
         border = BorderStroke(1.dp, UyanikColors.CardBorder),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(UyanikSpacing.xl),
+            modifier = Modifier.stripe(UyanikColors.BrandAmber).padding(UyanikSpacing.xl),
             verticalArrangement = Arrangement.spacedBy(UyanikSpacing.md),
         ) {
             Row(

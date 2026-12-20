@@ -1,4 +1,5 @@
 package com.uyanik.app.ui
+import androidx.activity.enableEdgeToEdge
 
 import android.Manifest
 import android.app.KeyguardManager
@@ -101,6 +102,7 @@ class QuestionActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(statusBarStyle = androidx.activity.SystemBarStyle.dark(0xFF163A7A.toInt()))
         vm = ViewModelProvider(this)[QuestionViewModel::class.java]
         refreshLockState()
         vm.configure(intent.getBooleanExtra(EXTRA_POST_CALL, false))

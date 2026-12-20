@@ -6,6 +6,12 @@
  */
 package com.uyanik.app.ui.prototype
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -57,12 +63,6 @@ fun SecurityStatusCard(
     onCyclePreviewState: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    val containerColor = when (state) {
-        PrototypeSecurityState.NO_KNOWN_THREAT -> UyanikColors.SafeGreenSoft
-        PrototypeSecurityState.WARNING -> UyanikColors.CautionAmberSoft
-        PrototypeSecurityState.HIGH_RISK -> UyanikColors.DangerRedSoft
-        PrototypeSecurityState.NOT_ANALYZED -> UyanikColors.NeutralSlateSoft
-    }
     val borderColor = when (state) {
         PrototypeSecurityState.NO_KNOWN_THREAT -> UyanikColors.SafeGreenBorder
         PrototypeSecurityState.WARNING -> UyanikColors.CautionAmberBorder
@@ -84,13 +84,13 @@ fun SecurityStatusCard(
                 stateDescription = state.accessibleStateDesc
             },
         shape = UyanikShapes.large,
-        color = containerColor,
+        color = UyanikColors.CardWhite,
         border = BorderStroke(1.dp, borderColor),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 20.dp),
+                .stripe(accentColor).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
@@ -313,7 +313,7 @@ fun UyanikBottomNavigation(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.navigationBarsPadding()) {
-            HorizontalDivider(thickness = 1.dp, color = UyanikColors.CardBorder)
+            HorizontalDivider(thickness = 1.dp, color = UyanikColors.NeutralSlateBorder)
             if (!useAdaptiveGrid) {
                 Row(
                     modifier = Modifier
@@ -366,11 +366,11 @@ private fun NavTabCell(
     modifier: Modifier = Modifier,
 ) {
     val tint = if (isSelected) UyanikColors.TrustNavy else UyanikColors.MutedSlate
-    val bg = if (isSelected) UyanikColors.TrustNavySoft.copy(alpha = 0.55f) else Color.Transparent
+    val bg = if (isSelected) UyanikColors.TrustNavySoft else Color.Transparent
 
     Column(
         modifier = modifier
-            .background(bg)
+            .padding(3.dp).background(bg, UyanikShapes.medium).border(1.dp, tint.copy(alpha = if (isSelected) .35f else 0f), UyanikShapes.medium).stripe(if (isSelected) UyanikColors.BrandAmber else Color.Transparent, top = true, width = 2.5f)
             .clickable(onClick = onClick)
             .heightIn(min = if (compactVertical) 48.dp else 64.dp)
             .semantics {
@@ -383,12 +383,6 @@ private fun NavTabCell(
         verticalArrangement = Arrangement.Center,
     ) {
         if (!compactVertical) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(0.5f)
-                    .height(2.5.dp)
-                    .background(if (isSelected) UyanikColors.TrustNavy else Color.Transparent),
-            )
             Column(
                 modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -405,8 +399,6 @@ private fun NavTabCell(
                     color = tint,
                     fontSize = 13.sp,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    maxLines = 1,
-                    softWrap = false,
                     overflow = TextOverflow.Clip,
                 )
             }
@@ -427,10 +419,133 @@ private fun NavTabCell(
                     color = tint,
                     fontSize = 13.sp,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    maxLines = 1,
-                    softWrap = false,
                 )
             }
         }
+    }
+}
+
+internal fun Modifier.stripe(color: Color, thickness: Int = 4, top: Boolean = false, width: Float = thickness.toFloat()) = drawBehind {
+    val w = width.dp.toPx()
+    drawRect(color, size = if (top) size.copy(height = w) else size.copy(width = w))
+}
+@Composable
+fun UyanikCockpitHeader(title: String, back: (() -> Unit)? = null, settings: (() -> Unit)? = null, status: @Composable () -> Unit = { OfflineStatusPill() }) {
+    Column(Modifier.fillMaxWidth().background(UyanikColors.TrustNavy).statusBarsPadding().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (back == null) Box(Modifier.size(10.dp).background(UyanikColors.BrandAmberBright, UyanikShapes.extraSmall))
+            else Icon(UyanikIcons.ArrowBack, "Geri", Modifier.size(48.dp).background(Color.White.copy(.12f), UyanikShapes.small).clickable(onClick = back).padding(12.dp), tint = Color.White)
+            Text(title, Modifier.weight(1f).semantics { heading() }, Color.White, 17.sp, fontWeight = FontWeight.Bold)
+            if (settings != null) {
+                Row(
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .background(Color.White.copy(.12f), UyanikShapes.small)
+                        .border(1.dp, Color.White.copy(.22f), UyanikShapes.small)
+                        .clickable(onClick = settings)
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = "Ayarlar ve Gizlilik"
+                        }
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(UyanikIcons.Settings, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    Text("Ayarlar", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(UyanikColors.TrustNavyDark, androidx.compose.foundation.shape.RoundedCornerShape(5.dp))
+                .border(1.dp, Color.White.copy(.15f), androidx.compose.foundation.shape.RoundedCornerShape(5.dp))
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(Modifier.size(8.dp).background(UyanikColors.SafeGreenBorder, UyanikShapes.extraSmall))
+                Text("3 Katmanlı Koruma Hazır", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
+            status()
+        }
+    }
+}
+@Composable
+internal fun ModuleNumber(index: Int) {
+    Box(Modifier.sizeIn(minWidth = 38.dp, minHeight = 38.dp).background(UyanikColors.TrustNavySoft, UyanikShapes.small), contentAlignment = Alignment.Center) {
+        Text((index + 1).toString().padStart(2, '0'), color = UyanikColors.TrustNavy, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontWeight = FontWeight.Bold)
+    }
+}
+@Composable
+fun CockpitModuleRow(index: Int, title: String, detail: String, action: () -> Unit) {
+    Surface(onClick = action, shape = UyanikShapes.large, color = Color.White, border = BorderStroke(1.dp, UyanikColors.CardBorder)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 76.dp)
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            ModuleNumber(index)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = UyanikColors.DeepInk, fontWeight = FontWeight.Bold)
+                Text(detail, style = MaterialTheme.typography.bodyMedium, color = UyanikColors.MutedSlate)
+            }
+            Text(
+                text = "İNCELE",
+                modifier = Modifier.background(UyanikColors.TrustNavySoft, UyanikShapes.small).padding(horizontal = 10.dp, vertical = 6.dp),
+                color = UyanikColors.TrustNavy,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun VoiceHero(start: () -> Unit) {
+    Surface(shape = UyanikShapes.large, color = Color.White, border = BorderStroke(1.dp, UyanikColors.NeutralSlateBorder)) {
+        Column(Modifier.stripe(UyanikColors.TrustNavy).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("SESLİ ÇAĞRI ANALİZİ", Modifier.weight(1f).padding(end = 8.dp), UyanikColors.TrustNavy, 13.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    text = "CİHAZ İÇİ YAPAY ZEKÂ",
+                    modifier = Modifier.background(UyanikColors.CautionAmberSoft, UyanikShapes.small).padding(horizontal = 8.dp, vertical = 4.dp),
+                    color = UyanikColors.CautionAmberDark,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Text("Şüpheli bir telefon mu geldi?", style = MaterialTheme.typography.headlineMedium, color = UyanikColors.DeepInk, modifier = Modifier.semantics { heading() })
+            Text("Arayanın ne söylediğini 10 saniye sesli anlatın; dolandırıcılık işaretlerini hemen kontrol edelim.", style = MaterialTheme.typography.bodyLarge, color = UyanikColors.MutedSlate)
+            Surface(onClick = start, shape = UyanikShapes.medium, color = UyanikColors.TrustNavy) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(UyanikIcons.Mic, null, tint = Color.White, modifier = Modifier.size(24.dp))
+                    Text("Sesli Anlat (10 sn)", Modifier.weight(1f), Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text("BAŞLAT", Modifier.background(UyanikColors.BrandAmberBright, UyanikShapes.small).padding(horizontal = 10.dp, vertical = 6.dp), UyanikColors.DeepInk, 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun CockpitPage(
+    modifier: Modifier,
+    header: @Composable () -> Unit,
+    scrollState: ScrollState = rememberScrollState(),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier.fillMaxSize().background(UyanikColors.CanvasIce).imePadding().verticalScroll(scrollState)) {
+        header()
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
     }
 }

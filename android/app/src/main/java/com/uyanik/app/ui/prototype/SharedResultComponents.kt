@@ -84,7 +84,7 @@ fun ResponsiveContentContainer(
 /** Quiet, honest indicator confirming offline-only on-device operation. */
 @Composable
 fun OfflineStatusPill(
-    labelTr: String = "Çevrimdışı cihaz içi koruma • İnternet izni yok",
+    labelTr: String = "%100 Çevrimdışı",
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -126,7 +126,7 @@ fun IndicatorKindTag(kind: IndicatorKind, modifier: Modifier = Modifier) {
         Text(
             text = kind.labelTr.toTurkishUpper(),
             color = fg,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.5.sp,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -150,7 +150,7 @@ fun RecentProtectionEventRow(event: RecentProtectionEvent, modifier: Modifier = 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) {}
+            .stripe(tint).semantics(mergeDescendants = true) {}
             .padding(horizontal = 18.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -219,7 +219,7 @@ fun GuidanceOriginAndKindRow(
             Text(
                 text = origin.labelTr.toTurkishUpper(),
                 color = UyanikColors.MutedSlate,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -233,7 +233,7 @@ fun GuidanceOriginAndKindRow(
             Text(
                 text = kind.labelTr.toTurkishUpper(),
                 color = kindFg,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -255,7 +255,7 @@ fun SafetyGuidanceCardView(
         border = BorderStroke(1.dp, UyanikColors.CardBorder),
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
+            modifier = Modifier.stripe(UyanikColors.TrustNavy).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             GuidanceOriginAndKindRow(origin = card.origin, kind = card.kind)
@@ -333,7 +333,7 @@ fun ProtectionHandoffBar(
         border = BorderStroke(1.dp, UyanikColors.CardBorder),
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
+            modifier = Modifier.stripe(UyanikColors.TrustNavy).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(

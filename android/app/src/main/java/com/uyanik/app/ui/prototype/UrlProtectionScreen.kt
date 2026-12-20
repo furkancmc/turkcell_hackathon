@@ -27,9 +27,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -62,6 +65,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.uyanik.app.protection.ProtectionProvenance
@@ -88,6 +92,7 @@ fun UrlProtectionScreen(
 ) {
     val context = LocalContext.current
     val keyboard = LocalSoftwareKeyboardController.current
+    val scrollState = rememberScrollState()
 
     // Transient in-memory state only (never rememberSaveable for user-entered URLs)
     var urlText by remember { mutableStateOf("") }
@@ -95,6 +100,20 @@ fun UrlProtectionScreen(
     var activeOriginNote by remember { mutableStateOf<String?>(null) }
     var pasteNotice by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<UrlAnalysisResult?>(null) }
+
+    fun runUrlAnalysis() {
+        keyboard?.hide()
+        val computed = UrlAnalyzer.analyze(urlText)
+        result = computed
+        onAnalysisComplete?.invoke(computed, activeProvenance, activeOriginNote)
+    }
+
+    // Auto-scroll to result card so landscape tablets see the verdict above the fold immediately.
+    LaunchedEffect(result) {
+        if (result != null) {
+            scrollState.animateScrollTo(scrollState.maxValue)
+        }
+    }
 
     // Pre-fill ONLY when routed from SMS or another internal source; never auto-score or auto-open.
     LaunchedEffect(prefillNonce) {
@@ -107,56 +126,12 @@ fun UrlProtectionScreen(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(UyanikColors.WarmCream)
-            .padding(horizontal = UyanikSpacing.xl, vertical = UyanikSpacing.lg)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(UyanikSpacing.xl),
+    CockpitPage(
+        modifier = modifier,
+        header = { UyanikCockpitHeader("BAĞLANTI (URL) KALKANI", back = onBack) },
+        scrollState = scrollState,
     ) {
-        // Back navigation row
-        Row(
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .clickable(onClick = onBack)
-                .semantics {
-                    role = Role.Button
-                    contentDescription = "Koruma ekranına dön"
-                }
-                .padding(vertical = 6.dp, horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Icon(
-                imageVector = UyanikIcons.ArrowBack,
-                contentDescription = null,
-                tint = UyanikColors.TrustNavy,
-                modifier = Modifier.size(22.dp),
-            )
-            Text(
-                text = "Koruma Ekranına Dön",
-                color = UyanikColors.TrustNavy,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-
-        // Header
-        Column(verticalArrangement = Arrangement.spacedBy(UyanikSpacing.sm)) {
-            Text(
-                text = "UYANIK · BAĞLANTI KORUMASI",
-                color = UyanikColors.TrustNavy,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.2.sp,
-            )
-            Text(
-                text = "Bir Bağlantı Kontrol Et",
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineLarge,
-                color = UyanikColors.DeepInk,
-            )
+        Column {
             Text(
                 text = "Tıklamadan önce şüphelendiğiniz internet adresini buraya yapıştırın. Bağlantı kesinlikle açılmaz; yalnızca cihaz içinde incelenir.",
                 style = MaterialTheme.typography.bodyLarge,
@@ -230,6 +205,7 @@ fun UrlProtectionScreen(
                 verticalArrangement = Arrangement.spacedBy(UyanikSpacing.lg),
             ) {
                 OutlinedTextField(
+                    shape = UyanikShapes.medium,
                     value = urlText,
                     onValueChange = { next ->
                         urlText = UrlNormalizer.safeTruncate(next, UrlNormalizer.MAX_URL_LENGTH)
@@ -239,6 +215,8 @@ fun UrlProtectionScreen(
                     placeholder = { Text("Örn. https://ornek-site.com") },
                     minLines = 2,
                     maxLines = 4,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { runUrlAnalysis() }),
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = UyanikColors.TrustNavy,
@@ -292,15 +270,10 @@ fun UrlProtectionScreen(
                 }
 
                 Button(
-                    onClick = {
-                        keyboard?.hide()
-                        val computed = UrlAnalyzer.analyze(urlText)
-                        result = computed
-                        onAnalysisComplete?.invoke(computed, activeProvenance, activeOriginNote)
-                    },
+                    onClick = { runUrlAnalysis() },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 52.dp),
+                        .heightIn(min = 60.dp),
                     shape = UyanikShapes.medium,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = UyanikColors.TrustNavy,
@@ -398,11 +371,14 @@ private fun UrlResultCard(
                     stateDescription = analysis.risk.accessibleStateTr
                 },
             shape = UyanikShapes.large,
-            color = containerColor,
+            color = UyanikColors.CardWhite,
             border = BorderStroke(1.dp, borderColor),
         ) {
             Column(
-                modifier = Modifier.padding(UyanikSpacing.xl),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .stripe(accentColor, 5, true)
+                    .padding(UyanikSpacing.xl),
                 verticalArrangement = Arrangement.spacedBy(UyanikSpacing.md),
             ) {
                 Row(
@@ -428,6 +404,7 @@ private fun UrlResultCard(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
+                            modifier = Modifier.background(containerColor, UyanikShapes.small).padding(4.dp),
                             text = "${analysis.risk.badgeTr} · ${analysis.riskBandLabel}",
                             color = accentColor,
                             fontSize = 12.sp,
