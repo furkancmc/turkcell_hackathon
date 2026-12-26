@@ -31,6 +31,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -92,21 +94,21 @@ fun ProtectPrototypeScreen(
     // All protection routes, shared texts, recent events, and safety contexts stay transient in memory.
     var protectRoute by remember { mutableStateOf<ProtectionRoute>(ProtectionRoute.Home) }
     var activeSharedSms by remember { mutableStateOf<String?>(null) }
-    var activeSharedNonce by remember { mutableStateOf(0) }
-    var lastHandledNonce by remember { mutableStateOf(0) }
-    var lastHandledVoiceNonce by remember { mutableStateOf(0) }
-    var urlPrefillNonce by remember { mutableStateOf(0) }
+    var activeSharedNonce by remember { mutableIntStateOf(0) }
+    var lastHandledNonce by remember { mutableIntStateOf(0) }
+    var lastHandledVoiceNonce by remember { mutableIntStateOf(0) }
+    var urlPrefillNonce by remember { mutableIntStateOf(0) }
     // Transient, in-memory-only recent analysis events (strictly non-PII, never persisted)
     var recentEvents by remember { mutableStateOf<List<RecentProtectionEvent>>(emptyList()) }
     var lastIndicatorCodes by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var nextEventId by remember { mutableStateOf(1L) }
+    var nextEventId by remember { mutableLongStateOf(1L) }
     var previewOverride by remember { mutableStateOf<PrototypeSecurityState?>(null) }
 
     // Transient cross-domain handoff payloads (never persisted or saved in rememberSaveable)
     var assistantContextSummary by remember { mutableStateOf<RedactedProtectionSummary?>(null) }
-    var assistantContextNonce by remember { mutableStateOf(0) }
+    var assistantContextNonce by remember { mutableIntStateOf(0) }
     var pendingAcademyLessonId by remember { mutableStateOf<String?>(null) }
-    var pendingAcademyLessonNonce by remember { mutableStateOf(0) }
+    var pendingAcademyLessonNonce by remember { mutableIntStateOf(0) }
     var familyHelpCategory by remember { mutableStateOf<UnifiedRiskCategory?>(null) }
     var familyHelpSource by remember { mutableStateOf<ProtectionSource?>(null) }
 

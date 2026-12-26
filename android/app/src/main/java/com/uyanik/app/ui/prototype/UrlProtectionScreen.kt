@@ -27,9 +27,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -62,6 +65,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.uyanik.app.protection.ProtectionProvenance
@@ -88,6 +92,7 @@ fun UrlProtectionScreen(
 ) {
     val context = LocalContext.current
     val keyboard = LocalSoftwareKeyboardController.current
+    val scrollState = rememberScrollState()
 
     // Transient in-memory state only (never rememberSaveable for user-entered URLs)
     var urlText by remember { mutableStateOf("") }
@@ -95,6 +100,20 @@ fun UrlProtectionScreen(
     var activeOriginNote by remember { mutableStateOf<String?>(null) }
     var pasteNotice by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<UrlAnalysisResult?>(null) }
+
+    fun runUrlAnalysis() {
+        keyboard?.hide()
+        val computed = UrlAnalyzer.analyze(urlText)
+        result = computed
+        onAnalysisComplete?.invoke(computed, activeProvenance, activeOriginNote)
+    }
+
+    // Auto-scroll to result card so landscape tablets see the verdict above the fold immediately.
+    LaunchedEffect(result) {
+        if (result != null) {
+            scrollState.animateScrollTo(scrollState.maxValue)
+        }
+    }
 
     // Pre-fill ONLY when routed from SMS or another internal source; never auto-score or auto-open.
     LaunchedEffect(prefillNonce) {
@@ -107,7 +126,11 @@ fun UrlProtectionScreen(
         }
     }
 
-    CockpitPage(modifier, header = { UyanikCockpitHeader("BAĞLANTI (URL) KALKANI", back = onBack) }) {
+    CockpitPage(
+        modifier = modifier,
+        header = { UyanikCockpitHeader("BAĞLANTI (URL) KALKANI", back = onBack) },
+        scrollState = scrollState,
+    ) {
         Column {
             Text(
                 text = "Tıklamadan önce şüphelendiğiniz internet adresini buraya yapıştırın. Bağlantı kesinlikle açılmaz; yalnızca cihaz içinde incelenir.",
@@ -192,6 +215,8 @@ fun UrlProtectionScreen(
                     placeholder = { Text("Örn. https://ornek-site.com") },
                     minLines = 2,
                     maxLines = 4,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { runUrlAnalysis() }),
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = UyanikColors.TrustNavy,
@@ -245,12 +270,7 @@ fun UrlProtectionScreen(
                 }
 
                 Button(
-                    onClick = {
-                        keyboard?.hide()
-                        val computed = UrlAnalyzer.analyze(urlText)
-                        result = computed
-                        onAnalysisComplete?.invoke(computed, activeProvenance, activeOriginNote)
-                    },
+                    onClick = { runUrlAnalysis() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 60.dp),

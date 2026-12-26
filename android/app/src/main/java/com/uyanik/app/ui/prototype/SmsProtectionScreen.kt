@@ -27,9 +27,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -62,6 +65,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.uyanik.app.protection.ProtectionProvenance
@@ -90,6 +94,7 @@ fun SmsProtectionScreen(
 ) {
     val context = LocalContext.current
     val keyboard = LocalSoftwareKeyboardController.current
+    val scrollState = rememberScrollState()
 
     // Transient in-memory state only (never rememberSaveable for raw SMS content)
     var senderText by remember { mutableStateOf("") }
@@ -98,6 +103,26 @@ fun SmsProtectionScreen(
     var activeProvenance by remember { mutableStateOf(ProtectionProvenance.MANUAL_INPUT) }
     var pasteNotice by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<SmsAnalysisResult?>(null) }
+
+    fun runSmsAnalysis() {
+        keyboard?.hide()
+        val computed = SmsAnalyzer.analyze(
+            SmsInput(
+                sender = senderText,
+                body = bodyText,
+                fromExternalShare = fromExternalShare,
+            )
+        )
+        result = computed
+        onAnalysisComplete?.invoke(computed, activeProvenance)
+    }
+
+    // Auto-scroll to result card so landscape tablets see the verdict above the fold immediately.
+    LaunchedEffect(result) {
+        if (result != null) {
+            scrollState.animateScrollTo(scrollState.maxValue)
+        }
+    }
 
     // Pre-fill ONLY when a new ACTION_SEND share arrives; never auto-score or auto-open URLs.
     LaunchedEffect(sharedSmsNonce) {
@@ -111,7 +136,11 @@ fun SmsProtectionScreen(
         }
     }
 
-    CockpitPage(modifier, header = { UyanikCockpitHeader("MESAJ (SMS) TARAYICI", back = onBack) }) {
+    CockpitPage(
+        modifier = modifier,
+        header = { UyanikCockpitHeader("MESAJ (SMS) TARAYICI", back = onBack) },
+        scrollState = scrollState,
+    ) {
         Column {
             Text(
                 text = "Şüphelendiğiniz SMS'i buraya yapıştırın. Mesajınız yalnızca cihaz içinde incelenir, kaydedilmez ve internete gönderilmez.",
@@ -189,6 +218,8 @@ fun SmsProtectionScreen(
                     placeholder = { Text("Gelen SMS'in tamamını buraya yazın veya yapıştırın...") },
                     minLines = 4,
                     maxLines = 8,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { runSmsAnalysis() }),
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = UyanikColors.TrustNavy,
@@ -243,18 +274,7 @@ fun SmsProtectionScreen(
 
                 // Primary Analyze & Clear buttons
                 Button(
-                    onClick = {
-                        keyboard?.hide()
-                        val computed = SmsAnalyzer.analyze(
-                            SmsInput(
-                                sender = senderText,
-                                body = bodyText,
-                                fromExternalShare = fromExternalShare,
-                            )
-                        )
-                        result = computed
-                        onAnalysisComplete?.invoke(computed, activeProvenance)
-                    },
+                    onClick = { runSmsAnalysis() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 60.dp),

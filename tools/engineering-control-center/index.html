@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UYANIK V2 — Mühendislik Kontrol Merkezi</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <p class="eyebrow" data-i18n="eyebrow">YERELE ÖZEL GELİŞTİRİCİ PANELİ · TELEMETRİ YOK · KULLANICI VERİSİ YOK</p>
+        <h1 data-i18n="pageTitle">UYANIK V2 — Mühendislik Kontrol Merkezi</h1>
+      </div>
+      <div class="topbar-controls">
+        <div class="lang-switch" role="group" aria-label="Dil / Language">
+          <button type="button" class="lang-btn active" data-lang="tr" aria-pressed="true">TR</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <div class="topbar-meta" id="header-meta" data-i18n="loadingMetrics">Metrikler yükleniyor…</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="load-error" class="banner banner-error hidden" role="alert"></div>
+
+    <!-- 1. Release Overview -->
+    <section class="section" id="sec-overview">
+      <div class="section-head">
+        <h2 data-i18n="sec1Title">1. Sürüm Özeti</h2>
+        <span class="badge badge-info" id="release-target-badge" data-i18n="releaseTarget">Sürüm 4.1</span>
+      </div>
+      <div class="kpi-grid" id="overview-kpis"></div>
+    </section>
+
+    <!-- 2. Build & Test Status -->
+    <section class="section" id="sec-build">
+      <div class="section-head">
+        <h2 data-i18n="sec2Title">2. Derleme ve Test Durumu</h2>
+        <span class="meta-note" id="junit-meta"></span>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3 data-i18n="unitTestsCard">Android Birim Testleri (Yerel)</h3>
+          <div id="junit-summary"></div>
+          <details class="details-block">
+            <summary data-i18n="showSuites">Test paketi dökümünü göster</summary>
+            <div id="junit-suites"></div>
+          </details>
+        </div>
+        <div class="card">
+          <h3 data-i18n="lintCiCard">Android Lint ve Tarihsel CI</h3>
+          <div id="lint-summary"></div>
+          <hr class="divider" />
+          <div id="ci-summary"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Performance & Hardware Validation -->
+    <section class="section" id="sec-perf">
+      <div class="section-head">
+        <h2 data-i18n="sec3Title">3. Performans ve Fiziksel Donanım Durumu</h2>
+        <span class="badge badge-warn" data-i18n="phase21Badge">Faz 2.1: DONANIM KISITLARIYLA GEÇTİ</span>
+      </div>
+      <div class="card">
+        <h3 data-i18n="liveDeviceCard">Bağlı Fiziksel Cihaz (ADB)</h3>
+        <div id="live-device"></div>
+      </div>
+      <div class="card mt-16" id="v41-device-card">
+        <h3 data-i18n="v41DeviceCard">Güncel Sürüm 4.1 Fiziksel Cihaz Ölçümleri</h3>
+        <div id="v41-device-measurements"></div>
+      </div>
+      <div class="two-col mt-16">
+        <div class="card">
+          <h3 data-i18n="histPerfCard">Tarihsel SM-X207 ARM64 Ölçümleri</h3>
+          <p class="hint" data-i18n="histPerfHint">Açıkça TARİHSEL olarak işaretlenmiştir (SM-X207 üzerinde V4.0 debug APK). Yeniden çalıştırılmadıkça güncel ölçüm sayılmaz.</p>
+          <div id="historical-perf"></div>
+        </div>
+        <div class="card">
+          <h3 data-i18n="blockersCard">Donanım ve İmzalama Engelleri</h3>
+          <div id="hardware-blockers"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Local AI Lifecycle & Hygiene -->
+    <section class="section" id="sec-ai">
+      <div class="section-head">
+        <h2 data-i18n="sec4Title">4. Yerel Yapay Zekâ Çalışma Zamanı ve Bellek Hijyeni</h2>
+        <span class="meta-note" id="ai-meta"></span>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3 data-i18n="aiModelsCard">Cihaz İçi Modeller (Çevrimdışı Öncelikli)</h3>
+          <div id="ai-models"></div>
+        </div>
+        <div class="card">
+          <h3 data-i18n="aiV41Card">Sürüm 4.1 Sertleştirmeleri (WS1)</h3>
+          <ul class="clean-list" id="ai-improvements"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Release Artifacts -->
+    <section class="section" id="sec-artifacts">
+      <div class="section-head">
+        <h2 data-i18n="sec5Title">5. Sürüm Çıktıları (APK / AAB)</h2>
+        <span class="meta-note" data-i18n="artifactsMeta">Yerel Gradle çıktılarından boyut, SHA-256 ve derleme zamanı</span>
+      </div>
+      <div class="card">
+        <div id="artifacts-table"></div>
+      </div>
+    </section>
+
+    <!-- 6. Engineering Activity -->
+    <section class="section" id="sec-git">
+      <div class="section-head">
+        <h2 data-i18n="sec6Title">6. Mühendislik Etkinliği (Git)</h2>
+        <span class="meta-note" id="git-meta"></span>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3 data-i18n="recentCommitsCard">Son Commit Kayıtları</h3>
+          <div id="git-commits"></div>
+        </div>
+        <div class="card">
+          <h3 data-i18n="dirtyFilesCard">Yerel Commit Edilmemiş Değişiklikler</h3>
+          <div id="git-dirty"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Security & Privacy Boundaries -->
+    <section class="section" id="sec-security">
+      <div class="section-head">
+        <h2 data-i18n="sec7Title">7. Güvenlik ve Gizlilik Sınırları</h2>
+        <span class="meta-note" id="manifest-meta"></span>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3 data-i18n="manifestPermsCard">Manifest İzinleri</h3>
+          <div id="manifest-perms"></div>
+          <h3 class="mt-16" data-i18n="privacyCard">Gizlilik Güvenceleri</h3>
+          <ul class="clean-list" id="privacy-guarantees"></ul>
+        </div>
+        <div class="card">
+          <h3 data-i18n="protectedCard">Korunan Bileşenler (V4.1'de Dokunulmadı)</h3>
+          <ul class="clean-list" id="protected-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. EVREN Specialist Reviews & Reports -->
+    <section class="section" id="sec-evren">
+      <div class="section-head">
+        <h2 data-i18n="sec8Title">8. EVREN Uzman İncelemeleri ve Sürüm 4.1 Raporları</h2>
+        <span class="meta-note" id="evren-meta"></span>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3 data-i18n="evrenCard">EVREN İncelemeleri</h3>
+          <div id="evren-reviews"></div>
+        </div>
+        <div class="card">
+          <h3 data-i18n="reportsCard">Belgeler ve Raporlar</h3>
+          <ul class="clean-list" id="report-links"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      <span data-i18n="footerPrefix">UYANIK V2 Mühendislik Kontrol Merkezi · Yerel statik panel · Veriyi yenilemek için:</span>
+      <code>python tools/engineering-control-center/collect_metrics.py</code>
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

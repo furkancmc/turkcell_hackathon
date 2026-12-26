@@ -6,6 +6,7 @@
  */
 package com.uyanik.app.ui.prototype
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
@@ -540,9 +541,10 @@ internal fun VoiceHero(start: () -> Unit) {
 internal fun CockpitPage(
     modifier: Modifier,
     header: @Composable () -> Unit,
+    scrollState: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.fillMaxSize().background(UyanikColors.CanvasIce).verticalScroll(rememberScrollState())) {
+    Column(modifier.fillMaxSize().background(UyanikColors.CanvasIce).imePadding().verticalScroll(scrollState)) {
         header()
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
     }
