@@ -1,4 +1,6 @@
-# Uyanık — Turkcell YTL Sunum Akışı (8 Slayt) ve 3 Dakikalık Demo Video Senaryosu
+# Uyanık — Turkcell YTL Sunum Akışı (8 Slayt) ve Demo Video Akışı
+
+> **Hazır Video:** [docs/video/uyanik_demo.mp4](video/uyanik_demo.mp4) (`1920×1080`, H.264, ~1 dk 24 sn) · **Türkçe Altyazı:** [docs/video/uyanik_demo.srt](video/uyanik_demo.srt)
 
 ---
 
@@ -17,29 +19,24 @@
 
 ---
 
-## Bölüm B: 3 Dakikalık Demo Video Çekim Senaryosu
+## Bölüm B: Demo Video Akışı (`docs/video/uyanik_demo.mp4`, ~1 dk 24 sn)
 
-> **Kural:** Konsept/animasyon sahneleri köşede **"Konsept Gösterim"** etiketiyle, gerçek ekran kayıtları **"Canlı Çevrimdışı Sistem"** etiketiyle açıkça ayrılır.
+> **Kural:** Konsept/animasyon sahneleri **"Konsept Gösterim"**, telefon önizleme ekranları **"Arayüz Önizlemesi"**, canlı çıkarım kayıtları **"Gerçek Model"** etiketiyle açıkça ayrılır.
 
-### 0:00 – 0:35 | Problem & Konsept Açılış *(Konsept Gösterim)*
-- **Görüntü:** 75 yaşında bir kullanıcının telefonu bilinmeyen numaradan çalıyor; *"Kendimi savcı olarak tanıtıyorum, kimseye söyleme, hattı kapatma..."*
-- **Seslendirme:** *"Her gün yüzlerce yaşlımız telefonda panikle yönlendirilerek birikimini kaybediyor. Peki çağrıyı gizlice dinlemeden, tek bir byte internete göndermeden onları nasıl koruruz?"*
+### 0:00 – 0:11 | Problem *(Konsept Gösterim)*
+- **Görsel:** Sade yüksek kontrastlı animasyon: *"Arayan savcı olduğunu söylüyor. Kimseye söyleme diyor."*
+- **Seslendirme:** *"Arayan savcı olduğunu söylüyor. Kimseye söyleme diyor. Panik anında yaşlılarımız yalnız bırakılıyor."*
 
-### 0:35 – 1:15 | 3 Katmanlı Koruma Akışı *(Canlı Ekran — `demo.app` Sol Telefon Paneli)*
-1. **`Ana` ekranı:** Koruma kalkanı + güvenilir yakın (*Oğlum Ahmet*) + dev *"Biri Aradı / Şüphelendim"* butonu gösterilir.
-2. **`4dk` ekranı:** Dolandırıcı hattı kapatmadığında 4. dakikada çıkan sakin hatırlatma şeridi gösterilir (*"ses dinlenmeden"*).
-3. **`Tetik` ekranı:** 45+ sn yabancı görüşme bitince çıkan ekran ve *"Tanıdığımdı, Bir Daha Sorma"* beyaz liste seçeneği vurgulanır.
+### 0:11 – 0:25 | Telefon Paneli *(Arayüz Önizlemesi)*
+- `Ana` ekranı (3 katmanlı koruma kalkanı), `4 dk` ekranı (hatta tutma hatırlatması) ve `Tetik` ekranı (45+ sn yabancı arama sonrası kontrol).
 
-### 1:15 – 2:25 | Canlı Çevrimdışı Yapay Zekâ Demosu *(Canlı Çevrimdışı Sistem — `python -m demo.app`)*
-1. **İnternet kapalı (Uçak modu / Wi-Fi kapalı göstergesi)** ekranda gösterilir.
-2. **Senaryo 1 — Kaçamak / Yarım Ağız (Kurye + Altın):** Tıklanır veya mikrofondan bizzat okunur:
-   - *"yok uşağum bi şey yok da devlet işidir dediler ağız açma dediler az sonra bi arkadaş uğrayacakmış emanetleri poşete koyuverdim"*
-   - **Vurgu:** Sağ panelde **Anahtar Kelime (Regex) → YEŞİL (kaçırdı!)**, **Uyanık BERT → KIRMIZI (yakaladı!)**. Solda tam ekran Kırmızı uyarı + **"AHMET'İ HEMEN ARA"** + **"YAKINIMA MESAJ GÖNDER"** düğmesi (tek dokunuşla hazır SMS; otomatik bildirim Faz 2).
-3. **Senaryo 2 — Zor Negatif (Gerçek Banka):**
-   - *"bankadan aradılar yenilenen maaş kartım şubeye gelmiş şifre falan sormadılar"*
-   - **Vurgu:** Regex *"şifre"* kelimesine takılıp yanlış alarm verirken Uyanık BERT olumsuz bağlamı anlayıp **YEŞİL** verir.
-4. **Canlı Mikrofon Konuşması:** Ekip üyesi mikrofona *"savcıyım dedi parayı güvenli hesaba aktar kimseye söyleme"* diye konuşur → gerçek `seda-v0.2` yazıya döker → gerçek ONNX model milisaniyeler içinde KIRMIZI karar verir.
+### 0:25 – 1:04 | Canlı Çevrimdışı Yapay Zekâ Demosu *(Gerçek Model — `ONNX fp32` + `seda-v0.2`)*
+1. **Sahte savcı (serbest metin):** `"savcıyım dedi parayı güvenli hesaba aktar kimseye söyleme"` → **KIRMIZI**.
+2. **Yarım ağız / kaçamak (`"yok uşağum"` senaryosu):** Anahtar kelime **YEŞİL** (kaçırdı), Uyanık BERT **SARI** (yakaladı).
+3. **Gerçek banka kartı senaryosu:** Anahtar kelime *"şifre"* kelimesine takılıp **SARI** verirken Uyanık BERT bağlamı anlayıp **YEŞİL** der.
 
-### 2:25 – 3:00 | Sonuçlar, Dürüst Sınırlar & Turkcell Vizyonu
-- `01_bert_vs_regex.svg` ve `02_model_gelisimi.svg` gösterilir (`clf4` ONNX, ASR: `test` %94,2 / `test_model` %96,1 dolandırıcı yakalama; yanlış alarm %6,3 / %0,0; 0 KB internet).
-- **Kapanış:** *"Uyanık bugün cihaz içinde çalışan, yarın Turkcell Ailem ve BiP ile milyonlarca aileye 0 TL bulut maliyetiyle ulaşabilecek bir dijital kalkan."*
+### 1:04 – 1:15 | Sonuç *(Sentetik test verisi)*
+- *"Görülmemiş senaryolarda yakalama %94,2, yanlış alarm %6,3"* (anahtar kelime yönteminde yanlış alarm %66,7).
+
+### 1:15 – 1:24 | Kapanış
+- *"Uyanık. Çağrıyı dinlemez, yaşlıyı yalnız bırakmaz. Ekip Emocanlar."*

@@ -46,6 +46,8 @@ python -m demo.app --open
 
 ![Uyanık Canlı Masaüstü Demo Arayüzü](docs/gorseller/canli_demo.png)
 
+**Demo Videosu (1920×1080, 1 dk 24 sn):** [docs/video/uyanik_demo.mp4](docs/video/uyanik_demo.mp4) · **Türkçe Altyazı:** [docs/video/uyanik_demo.srt](docs/video/uyanik_demo.srt)
+
 ---
 
 ## 1. Problem ve 3 Katmanlı Koruma Mimarisi
@@ -283,7 +285,8 @@ python -m eval.plot_results --tag clf4
 | [scripts/](scripts/) | Sentetik ses pipeline'ı: TTS → telefon kanalı → `seda-v0.2` ([README_pipeline.md](README_pipeline.md)) |
 | [eval/](eval/) | `benchmark.py`, `multiseed.py`, `train_clf4.py`, `error_analysis.py`, `plot_results.py`, `eval/sonuc/*.json`, `eval/grafikler/*.svg` |
 | [docs/BASVURU_TASLAGI.md](docs/BASVURU_TASLAGI.md) | Turkcell YTL 5 değerlendirme kriterine göre başvuru raporu, iş modeli ve en sert 10 jüri sorusu |
-| [docs/SUNUM_VE_VIDEO_SENARYOSU.md](docs/SUNUM_VE_VIDEO_SENARYOSU.md) | 8 slaytlık final sunum akışı ve 3 dakikalık demo video çekim senaryosu |
+| [docs/SUNUM_VE_VIDEO_SENARYOSU.md](docs/SUNUM_VE_VIDEO_SENARYOSU.md) | 8 slaytlık final sunum akışı ve demo video akışı |
+| [docs/video/](docs/video/) | 1920×1080 Türkçe canlı demo videosu (`uyanik_demo.mp4`, 1 dk 24 sn) ve altyazısı (`uyanik_demo.srt`) |
 | [docs/basvuru_metinleri.md](docs/basvuru_metinleri.md) → [docs/basvuru-dokumani-dolu.docx](docs/basvuru-dokumani-dolu.docx) | Resmî başvuru formunun metin kaynağı ve doldurulmuş hali (`python scripts/basvuru_doldur.py`; sayılar JSON'dan, karakter sınırları denetlenir; eksikler: [BASVURU_KONTROL_LISTESI.md](docs/BASVURU_KONTROL_LISTESI.md)) |
 | [docs/PAZAR_VE_REKABET.md](docs/PAZAR_VE_REKABET.md) | Kaynaklı pazar ve rekabet analizi (TÜİK, Adalet Bakanlığı, Google/Samsung/Truecaller, operatör ve banka çözümleri), TAM/SAM, gelir modelleri |
 | [docs/kullanici_dogrulama/](docs/kullanici_dogrulama/) | Gerçek kullanıcı doğrulama kiti: KVKK onam formu, görüşme rehberi, ses testi protokolü, değerlendirme betiği, sonuç şablonu |

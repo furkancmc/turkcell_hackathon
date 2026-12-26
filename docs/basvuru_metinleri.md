@@ -15,139 +15,172 @@ Boş satır = yeni paragraf. "- " ile başlayan satır = madde.
 -->
 
 ## proje_adi
-Uyanık: 65+ Yaş İçin Cihaz Üzerinde Çalışan Türkçe Telefon Dolandırıcılığı Koruması
+Uyanık: Yaşlılar İçin Çağrıyı Dinlemeyen Dolandırıcılık Koruması
 
 ## proje_sahibi
-[DOLDURULACAK: Ad Soyad (Takım Kaptanı), Ad Soyad, Ad Soyad]
+Emocanlar: Furkan Camcıoğlu (Takım Kaptanı), Cemal Yasa, Özkan Şimşek
 
 ## ekip
-- [DOLDURULACAK: Üye 1 — ad-soyad, üniversite/bölüm/sınıf. Görev: yapay zekâ ve veri hattı (sentetik veri, konuşma tanıma, sınıflandırıcı eğitimi ve değerlendirme)]
-- [DOLDURULACAK: Üye 2 — ad-soyad, üniversite/bölüm/sınıf. Görev: Android uygulaması ve 65+ erişilebilir arayüz]
-- [DOLDURULACAK: Üye 3 — ad-soyad, üniversite/bölüm/sınıf. Görev: ürün, kullanıcı araştırması, iş geliştirme ve proje yönetimi]
+Emocanlar, Gazi Üniversitesi Yönetim Bilişim Sistemleri 3. sınıfta okuyan üç kişilik bir ekiptir. Bölümümüz yazılım ile işletmeyi birlikte öğrettiği için ürünü teknik ve ticari yönüyle ele alıyoruz.
 
-Akademik danışman: [DOLDURULACAK: ad-soyad, unvan, bölüm, destek kapsamı]. Projeye ayrılan süre: [DOLDURULACAK: kişi başı haftalık saat].
+- Furkan Camcıoğlu (Takım Kaptanı): Türkçe veri seti, yapay zekâ modelinin eğitimi ve ölçümü, proje yönetimi.
+- Cemal Yasa: Android uygulaması, çağrı koruması, güvenlik ve cihaz testleri.
+- Özkan Şimşek: 65+ kullanıcıya uygun arayüz tasarımı, pazar araştırması ve iş geliştirme.
 
-Mevcut yetkinlikler: Python (PyTorch, ONNX Runtime, sherpa-onnx), Türkçe doğal dil işleme, ses işleme, Kotlin/Jetpack Compose ve GitHub Actions ile sürekli entegrasyon. Uçtan uca çalışan prototip ve ölçüm altyapısı bu yetkinliklerle kuruldu.
+Yetkinlikler: Python, PyTorch, ONNX, Türkçe doğal dil işleme, Kotlin/Jetpack Compose, otomatik test ve arayüz tasarımı. Bunlarla çalışan bir masaüstü demo ve Android prototipi geliştirdik. Kodlamada yapay zekâ asistanlarından da yararlandık.
 
-Eksik yetkinlikler: yaşlı kullanıcılarla saha araştırması, KVKK/hukuk danışmanlığı, operatör ve banka tarafında iş geliştirme. Bunları akademik danışman, rızalı kullanıcı görüşmeleri ve program mentorluğuyla kapatmayı hedefliyoruz. Geliştirmede yapay zekâ kodlama asistanından yararlanıldı; tasarım kararlarını ve deneyleri ekip yürüttü.
+Zaman: Kişi başı haftada 6 saat, toplam 18 saat. İşleri haftalık hedeflerle takip ediyoruz.
+
+Eksiklerimiz: KVKK hukuku, yaşlılarla saha araştırması ve operatör satış deneyimi. Şu an danışmanımız yok. Bu alanlarda üniversitemizden ve yarışma sürecindeki uzmanlardan destek almayı hedefliyoruz.
 
 ## kisa_ozet
-Uyanık, 65 yaş üstü bireyleri kendini polis, savcı, banka ya da operatör görevlisi olarak tanıtan telefon dolandırıcılarına karşı koruyan bir Android uygulamasıdır. Android canlı çağrı sesini 3. parti uygulamalara kapattığı için Uyanık çağrıyı dinlemez; üç katmanla çalışır: rehber dışı görüşme 4 dakikayı geçince sakin hatırlatma, istenen an "Biri aradı" danışmanı ve uzun yabancı aramadan sonra sesli kontrol sorusu.
+Telefon dolandırıcıları kendini polis, savcı veya bankacı olarak tanıtıyor, "kimseye söyleme" diyerek yaşlıyı yalnız bırakıyor. Numara engelleme sistemleri, sıradan bir yerli hattan arayan dolandırıcıyı durduramıyor.
 
-Yaşlının sesli anlatımı telefonda Türkçe konuşma tanımayla yazıya dökülür; Türkçe BERT tabanlı sınıflandırıcı 6 dolandırıcılık sinyalini arar ve sonucu Yeşil/Sarı/Kırmızı gösterir. Kırmızıda yakın tek dokunuşla aranır ya da hazır SMS gönderilir. Ses kaydedilmez, uygulamanın internet izni yoktur.
+Uyanık, 65 yaş üstü kişileri bu anda koruyan bir Android uygulamasıdır. Çağrıyı dinlemez. Yabancı bir görüşme uzayınca uyarır, görüşme bitince "Sizden para ya da bilgi istedi mi?" diye sorar. Yaşlı olanı kendi sesiyle anlatır; telefondaki Türkçe yapay zekâ dolandırıcılık işaretlerini bulur ve Yeşil, Sarı ya da Kırmızı sonuç verir. Kırmızıda yakınını tek dokunuşla arar.
 
-Aşama: çalışan masaüstü demo ve CI'da derlenip test edilen Android prototipi. Metrikler sentetik veride ölçüldü; gerçek kullanıcı testi sırada.
+Ses kaydedilmez, internete hiçbir veri gitmez.
+
+Aşama: Masaüstü demo ve Android prototipi çalışıyor. Sentetik testte görülmemiş senaryolarda dolandırıcılık anlatımlarının %94,2'si yakalandı; ilk küçük gerçek ses testinde (4 kayıt) de 2 dolandırıcılık anlatımı yakalandı, yanlış alarm çıkmadı.
+
+Temel fayda: Yaşlı, parasını vermeden önce durur ve güvendiği birine ulaşır.
 
 ## problem
-Problem: Dolandırıcılar kendini polis, savcı, jandarma, banka ya da operatör görevlisi olarak tanıtıp "hesabınız soruşturmada", "altınları kapıdaki görevliye verin", "gelen kodu okuyun" diyerek özellikle yaşlıları hedefliyor. Görüşme çoğu zaman uzun sürer, yaşlı "kimseye söyleme" telkiniyle yalnız bırakılır ve para çoğunlukla aynı gün el değiştirir.
+Problem: Arayan kişi "Adınız terör soruşturmasına karıştı, altınları görevliye teslim edin, kimseye söylemeyin" der. Yaşlı korkar, telefonu kapatamaz ve kimseye danışamadan parasını verir.
 
-Kanıt: Türkiye'de 65+ nüfus 2025'te 9,58 milyona ulaştı (toplam nüfusun %11,1'i; 5 yılda %20,5 artış, TÜİK İstatistiklerle Yaşlılar 2025). Açılan dolandırıcılık dosyası 2023'te yaklaşık 119,9 bin iken 2024'te yaklaşık 169 bine çıktı (%41 artış, Adalet Bakanlığı Adalet İstatistikleri 2024; tüm dolandırıcılık türleri). EGM tüm abonelere sahte polis/savcı uyarısı gönderdi; 2026'da 20 ilde bu yöntemle çalışan bir şebekede 66 tutuklama yapıldı. Yöntem ve yaş kırılımlı resmî veri bulunamadı. [DOLDURULACAK: kullanıcı görüşmelerinden doğrulanmış bulgular, katılımcı sayısı]
+Kanıt: Emniyet Genel Müdürlüğü verisine göre 2020-2023 arasında 63.021 kişi telefonla dolandırıldı. Yıllık mağdur sayısı 11.048'den 20.166'ya çıkarak %82,5 arttı. Mağdurların 5.844'ü 65 yaş üstüydü; 2023'te 52 yaş üstü 4.664 mağdur vardı (Çalışkan, 2025, Adli Bilimler ve Suç Araştırmaları Dergisi). Bunlar yalnız bildirilen olaylardır.
 
-Kullanıcı ve müşteri: Kullanıcı 65+ yaştaki kişidir. Uygulamayı çoğunlukla bir yakın kurar ve ödemeye karar verir; kurumsal müşteri operatör ya da bankadır. Bu varsayım görüşmelerde sınanacak.
+Neden yaşlılar? Aynı çalışma, ileri yaşta birikimin, yalnızlığın ve çevreden uyarı gelmemesinin riski artırdığını; mağdurların olayı çevresine anlatmadığını belirtiyor. Türkiye'de 65+ nüfus 9,58 milyona ulaştı ve beş yılda %20,5 arttı (TÜİK, 2025).
 
-Alternatifler ve eksikleri: Numara kara listeleri ve spam uygulamaları yeni ya da taklit numaraları geç yakalar. Bankaların "bu arama bizden" doğrulaması yalnız o bankanın aramasını doğrular. Operatörlerin numara taklidi engellemesi yurt dışı kaynaklı sahte numarayı keser, yerli hatla yapılan aramayı kesmez. Google Pixel'deki görüşme içi dolandırıcılık tespiti Türkiye'de ve Türkçede yok. Çağrıyı dinlemeye çalışan 3. parti uygulamalar Android 10+ kısıtı, mağaza politikaları ve KVKK nedeniyle sürdürülemez.
+Kullanıcı: Akıllı telefon kullanan, sık sık yalnız kalan 65+ birey. Örnek: 72 yaşında, tek yaşayan, çocukları başka şehirde olan emekli.
 
-Kaynak linkleri: github.com/furkancmc/turkcell_hackathon/blob/main/docs/PAZAR_VE_REKABET.md
+Müşteri: Kullanıcıdan farklıdır. Hizmeti, anne babasını korumak isteyen yetişkin çocuk seçer ve öder; satış kanalı operatördür.
+
+Bugünkü çözümler:
+- Operatör engeli, yurt dışından gelen sahte yerli numarayı keser; gerçek yerli hattan arayanı kesemez.
+- Numara engelleme uygulamaları yeni numarayı tanımaz.
+- Banka doğrulaması yalnız o bankanın aramasını doğrular.
+- Google'ın görüşme içi tespiti yalnız Pixel'de çalışır, Türkiye'de sunulmaz.
+
+Hiçbiri yaşlıya tam o anda "Bu bir tuzak olabilir, önce yakınını ara" demez.
 
 ## cozum
-Ne yapar: Uyanık, çağrı sesine erişmeden üç katmanlı koruma sunar.
-- Katman 1, görüşme içi: Rehber dışı bir görüşme 4 dakikayı geçince ekranda "Polis, savcı, banka para ya da şifre istemez" hatırlatması; 6 dakikada "Yakınına haber ver" düğmeli bildirim.
-- Katman 2, "Biri aradı" danışmanı: Ana ekrandaki büyük düğmeye basan yaşlı, olanı 10 saniye sesli anlatır.
-- Katman 3, çağrı sonrası: Yalnız gelen, rehber dışı, güvenli listede olmayan ve 45 saniyeyi geçen aramalardan sonra sesli soru sorulur. "Tanıdığımdı" diyen numara bir daha sorulmaz.
+Uyanık, dolandırıcının yalnız bıraktığı yaşlının yanına güvenilir bir ses koyar. Üç adımda çalışır:
 
-Anlatım telefonda yazıya dökülür ve 6 sinyal aranır: resmî kimlik iddiası, para/altın talebi, şifre/bilgi talebi, tehdit/aciliyet, gizlilik telkini, kurye teslimi. Sinyal yoksa Yeşil, sinyal varsa Sarı (yalnız yaşlıya hatırlatma), en az iki güçlü sinyal ya da bir güçlü sinyal artı gizlilik telkini varsa Kırmızı. Kırmızıda tam ekran sesli uyarı ile "Hemen ara" ve "Yakınıma mesaj gönder" düğmeleri çıkar.
+- Görüşme sürerken: Rehberde olmayan biriyle konuşma 4 dakikayı geçince "Polis, savcı, banka para istemez" uyarısı çıkar. 6. dakikada yakınına haber verme düğmesi gelir.
+- Şüphe duyunca: Yaşlı büyük "Biri Aradı" düğmesine basar ve olanı 10 saniyede sesli anlatır.
+- Görüşme bitince: 45 saniyeden uzun yabancı aramalardan sonra uygulama sesli soru sorar. "Tanıdığımdı" denilen numara bir daha sorulmaz.
 
-Somut fayda: Yaşlı, parayı vermeden önce güvendiği birine ulaşır. Yakın yalnız Kırmızıda devreye girer, alarm yorgunluğu oluşmaz.
+Yapay zekâ anlatımda altı işaret arar: resmî kimlik iddiası, para veya altın talebi, şifre isteme, tehdit, gizlilik telkini ve kurye. Sonucu renkle ve sesle, nedeniyle birlikte açıklar. Kırmızıda "Yakınımı ara" ve "Hazır mesaj gönder" düğmeleri açılır. Şüpheli SMS ve bağlantılar da aynı uygulamada kontrol edilir.
 
-En önemli 3 özgün yön:
-- Çağrıyı dinlemeden koruma: Android'in 3. parti kısıtına takılmayan, yaşlının kendi anlatımına dayanan tasarım.
-- Tamamen cihaz üzerinde Türkçe yapay zekâ: Ses buluta gitmez, internet gerekmez, kullanıcı başına bulut çıkarım maliyeti yoktur.
-- Bağlamı anlayan karar: Meşru banka ve kargo aramalarında anahtar kelime yöntemi normal aramaların {{y1:regex_test_fa}}'inde yanlış alarm verirken modelimizde bu oran {{y1:fp32_test_fa}} (görülmemiş senaryo testi).
+Somut fayda: Dolandırıcının kurduğu "kimseye söyleme" baskısı, para verilmeden önce kırılır.
 
-Taklit edilmesini zorlaştıranlar: 60–85 yaş, 14 yöre ağzı ve "yarım ağız" (kaçamak) anlatımları içeren Türkçe sentetik veri hattı; telefon kanalı ve konuşma tanıma hatalarıyla eğitilmiş sınıflandırıcı; ölçüme dayalı model seçimi ve yaşlıya özel arayüz akışı. Patent/fikrî mülkiyet: [DOLDURULACAK: danışmanla değerlendirilecek].
+Üç özgün yönümüz:
+- Çağrıyı dinlemeden koruma: Android, görüşme sesini diğer uygulamalara kapatır. Biz sesi değil, yaşlının kendi anlatımını kullanarak bu engeli gizlilik avantajına çevirdik.
+- Tamamı telefonda çalışan Türkçe yapay zekâ: İnternet gerekmez, ses dışarı çıkmaz.
+- Kelimeyi değil anlamı değerlendirme: "Bankadan aradılar, şifre sormadılar" cümlesinde kelime arayan yöntem alarm verir, Uyanık vermez. Testte yanlış alarm %66,7'den %6,3'e indi.
+
+Taklit edilmesini zorlaştıranlar: 14 yöre ağzı, 60-85 yaş konuşması ve çekinerek anlatma örnekleri içeren Türkçe veri setimiz; telefon sesi ve yazıya dökme hatalarıyla eğitilmiş modelimiz; yaşlıya özel soru ve uyarı akışımız.
+
+Fikrî mülkiyet: Çağrı sesine erişmeden, görüşme bilgisi ile kullanıcı anlatımını birleştiren risk değerlendirme yöntemi için patent ön araştırması yapacağız. Veri seti, yazılım ve marka ayrıca korunabilir.
 
 ## teknik
-Akış (girdi–işlem–çıktı):
-- Girdi: çağrı durumu (süre, yön, rehberde olup olmadığı; ses değil) ve yaşlının çağrı sonrası sesli anlatımı.
-- İşlem: (1) Akışlı Türkçe konuşma tanıma: seda-v0.2 Zipformer, sherpa-onnx, CPU. (2) Çok etiketli sinyal sınıflandırıcı: turkish-small-bert-uncased ince ayarı, ONNX fp32 ({{o1:fp32_mb}} MB). (3) Kural tabanlı, açıklanabilir iki kademeli karar.
-- Çıktı: Yeşil/Sarı/Kırmızı ekran, sesli yönlendirme, yakını arama ya da hazır SMS.
+Girdi: Çağrının süresi, yönü ve numaranın rehberde olup olmadığı; yaşlının sesli anlatımı; isterse şüpheli mesaj veya bağlantı.
 
-Platform: Kotlin, Jetpack Compose (Android 10+), ONNX Runtime Android; Python ile veri ve eğitim hattı; internetsiz masaüstü demo (Python yerel web sunucusu). Dış API entegrasyonu yoktur.
+İşlem:
+- Türkçe konuşma tanıma (seda-v0.2, sherpa-onnx) anlatımı telefonda yazıya döker.
+- Türkçe BERT modelimiz (ONNX, 118 MB) metinde altı dolandırıcılık işaretini arar.
+- Açık kurallar rengi belirler: işaret yoksa Yeşil, varsa Sarı; iki güçlü işaret ya da bir güçlü işaretle gizlilik telkini varsa Kırmızı.
 
-Model ve sonuçlar (sentetik veri, telefon kanalı, konuşma tanıma çıktısı üzerinde): 1099 kayıtlık veri, eğitimde görülmemiş senaryo ailesi (test) ve görülmemiş metin üretici (test_model) bölmeleriyle sızıntısız ayrıldı. Sentetik seslerde konuşma tanıma hata oranı (WER) ortalama {{y1:wer_ort}}. 3 tohumlu sonuçlar, görülmemiş senaryo testinde: dolandırıcı yakalama {{ms:ms_test_dolrec}}, Kırmızı yakalama {{ms:ms_test_kirmrec}}; görülmemiş üreticide yanlış alarm {{ms:ms_tm_fa}}. Yaşlı bilgi saklamaya çalıştığında (yarım ağız) yakalama {{y1:yarim_test_dolrec}}'e düşüyor; zayıf nokta olarak izleniyor. int8 nicemleme {{o1:int8_kazanc_mb}} MB kazandırırken F1'i {{o1:int8_f1_kaybi_puan}} puan düşürdüğü için fp32 seçildi. Geliştirme bilgisayarında çıkarım ~{{o1:fp32_ms_ornek}} ms/örnek; telefon ölçümü sırada.
+Çıktı: Renkli ve sesli sonuç, bulunan işaretler, yapılacak adım, yakını arama ve hazır mesaj.
 
-İnsan kontrolü ve hatalı çıktı: Model karar vermez, öneri sunar; son adımı (arama, SMS) yaşlı atar. Sarı yalnız yaşlıya hatırlatır. Kırmızı kuralı açık ve denetlenebilir. Yanlış alarm "Tanıdığımdı" düğmesiyle kapatılır.
+Kullanıcı akışı: Uyarı veya düğme, sesli anlatım, sonuç, yakına ulaşma. Arayüzde büyük yazı, 48 dp ve üzeri düğmeler, ekran okuyucu desteği ve renge ek metin var.
 
-KVKK ve güvenlik: Uygulamanın internet, arama kaydı okuma ve erişilebilirlik izni yoktur. Ses yalnız bellekte işlenir, diske yazılmaz. Numaralar cihaza özel tuzla SHA-256 özeti olarak tutulur. SMS'i kullanıcı kendisi gönderir.
+Teknoloji: Android 10+, Kotlin, Jetpack Compose, ONNX Runtime; eğitim tarafında Python ve PyTorch. Özel sensör veya donanım gerekmez. Dış API yoktur.
 
-Ölçeklenebilirlik: Çıkarım telefonda yapıldığı için kullanıcı sayısı arttıkça bulut maliyeti artmaz.
+Veri: 1.099 sentetik anlatım ve 4,58 saat telefon kalitesinde ses ürettik. Modeli, eğitimde hiç görmediği senaryolarla sınadık.
 
-Riskler ve önlemler: Gerçek yaşlı sesinde başarı düşebilir (rızalı gerçek ses testi kiti hazır). Debug APK büyük ({{o1:apk_debug_mb}} MB; mimari bölme ve model küçültme planlı). seda-v0.2 CC-BY-SA lisanslı (ticari aşamada Apache-2.0 alternatif).
+İnsan kontrolü: Model karar vermez, uyarır. Aramayı ve mesajı her zaman kullanıcı başlatır. Boş veya anlaşılmayan ses "güvenli" sayılmaz, tekrar sorulur. Yanlış alarmda "Tanıdığımdı" düğmesi vardır. Yeşil sonuç kesin güvence olarak sunulmaz.
 
-Kod ve belgeler: github.com/furkancmc/turkcell_hackathon (Apache-2.0; README, metrik kayıtları, CI, mimari).
+Güvenlik ve KVKK:
+- Uygulamanın internet, arama kaydı, SMS okuma ve erişilebilirlik izni yoktur.
+- Ses yalnız bellekte işlenir, diske yazılmaz.
+- Yakın bilgisi AES-256 ile şifrelenir; numaralar geri döndürülemeyen özet olarak tutulur.
+- Kullanıcı tüm verisini tek yerden silebilir.
 
-## pazar
-Hedef: Türkiye; 65+ yaş kullanıcı, karar veren ve ödeyen yakın, kurumsal müşteri olarak operatör ve banka.
-
-Pazar büyüklüğü (kaba, varsayımları açık):
-- TAM: Türkiye'deki 65+ nüfus, 9,58 milyon (TÜİK 2025).
-- SAM: 65–74 yaşta (%62,9), internet kullanan (%53,2; bültenden teyit edilecek) ve Android kullanan (~%76,8, StatCounter Ekim 2026) kişiler, yaklaşık 2,5 milyon. 75+ yaş dahil edilmediği için alt sınırdır.
-- SOM: [DOLDURULACAK: pilot ve kanal ortaklığı verisiyle hesaplanacak; dönüşüm oranı uydurulmadı]
-
-Rakipler ve konumlanma:
-- Google Pixel dolandırıcılık tespiti: görüşmeyi cihazda analiz eder, ancak yalnız Pixel'de ve Türkiye listede yok.
-- Samsung sesli oltalama uyarısı: ilk sürüm yalnız Güney Kore'de.
-- Truecaller: Türkiye'de spam numara engeller, içeriğe bakmaz; yapay ses tespiti Türkiye'de yok.
-- Banka arama doğrulaması (Garanti BBVA, İş Bankası): yalnız kendi aramasını doğrular.
-- Operatör numara taklidi engeli (Turkcell, BTK destekli): taklit numarayı keser, konuşma içeriğine bakmaz.
-Uyanık bunların yerine geçmez, eksik katmanı tamamlar: her Android'de, Türkçe, içerik odaklı, buluta ses göndermeyen ve yaşlıya özel. Bu niteliklerde bir tüketici çözümüne rastlamadık.
-
-Gelir modeli:
-- Operatör ek hizmeti: Turkcell paketine "yaşlı koruma" eklentisi, faturaya yansır. Faz 3'te ağ tarafında açık rızalı canlı analiz.
-- Banka ve sigorta ortaklığı: banka, müşterisine ücretsiz sunar; dolandırıcılık zararını ve itibar riskini azaltır.
-- Aile aboneliği: temel koruma ücretsiz; çoklu yakın, bildirim ve aylık özet ücretli.
-- Kamu ve belediye sosyal hizmetleri.
-Fiyat: [DOLDURULACAK: görüşmelerde "makul" bulunan aralık].
-
-Maliyetler: Çıkarım cihazda olduğu için ana maliyetler geliştirme, destek ve kullanıcı edinme.
-
-İlk müşteriler ve kanal: Turkcell ile pilot; belediye yaşlı hizmetleri ve huzurevleri üzerinden kurulum günleri; yakınlara yönelik "annenin telefonuna kur" iletişimi.
-
-Kaynak linkleri: github.com/furkancmc/turkcell_hackathon/blob/main/docs/PAZAR_VE_REKABET.md
-
-## gelisim
-Mevcut aşama (çalışan prototip):
-- Sentetik veri ve ses hattı ({{o2:ses_toplam_saat}} saat telefon kanalı sesi), eğitilmiş ve çok tohumlu doğrulanmış sınıflandırıcı, ONNX dönüşümü.
-- İnternetsiz masaüstü canlı demo.
-- Android uygulaması: 3 katman, Yeşil/Sarı/Kırmızı ekranlar, yakını arama ve hazır SMS. GitHub Actions'ta derleniyor, birim testleri geçiyor, debug APK üretiliyor.
-- Metriklerin tek kaynağı JSON kayıtları; belgelerdeki her sayı otomatik denetleniyor.
-
-Tamamlanmayanlar: fiziksel telefonda test ve süre/bellek ölçümü (ölçüm ekranı hazır), otomatik arka plan yakın bildirimi (Faz 2), gerçek kullanıcı testi.
-
-Testler ve sonuçlar (sentetik): görülmemiş senaryo testinde dolandırıcı yakalama {{ms:ms_test_dolrec}}, yanlış alarm {{y1:fp32_test_fa}} (anahtar kelime yöntemi {{y1:regex_test_fa}}). Yeni senaryo holdout'unda (telekom, e-Devlet, icra) dolandırıcı yakalama {{y0:yeni_dolrec}}, yanlış alarm {{y0:yeni_fa}}.
-
-Kullanıcı görüşmeleri ve gerçek ses testi: KVKK onam formu, görüşme rehberi, ses testi protokolü ve değerlendirme betiği hazır. Sonuçlar: [DOLDURULACAK: katılımcı sayısı, gerçek seste WER, yakalama, yanlış alarm, ana bulgular].
-
-KPI ve hedefler:
-- Gerçek seste dolandırıcı yakalama: mevcut [DOLDURULACAK], hedef [DOLDURULACAK].
-- Normal aramada yanlış alarm: mevcut [DOLDURULACAK], hedef [DOLDURULACAK].
-- Çağrı sonrası soruya yanıt verme oranı (temel varsayım): [DOLDURULACAK].
-- Telefonda karar süresi ve bellek: [DOLDURULACAK: eval/cihaz_olcum].
-- Pilotta yaşlı ve yakın memnuniyeti: [DOLDURULACAK].
-
-## yol_haritasi
-İş paketleri ve kilometre taşları:
-- İP1, 15 Ocak 2027'ye kadar: rızalı gerçek ses testi ve görüşmeler, fiziksel cihaz ölçümü, danışman onayı. Sorumlu: [DOLDURULACAK]
-- İP2, Şubat–Mart 2027: gerçek veriyle ince ayar, APK küçültme, Apache-2.0 lisanslı konuşma tanıma modeline geçiş. Sorumlu: [DOLDURULACAK]
-- İP3, Mart–Nisan 2027: 65+ pilot grubuyla kullanılabilirlik testi, otomatik yakın bildirimi (Faz 2). Sorumlu: [DOLDURULACAK]
-- İP4, Mayıs 2027 final: canlı demo ve iş modeli sunumu.
-
-Dönem sonu hedefi: pilotla doğrulanmış, Play Store'a hazır sürüm ve operatör pilotu için teknik dosya.
+Ölçeklenebilirlik: Hesaplama telefonda yapıldığı için kullanıcı arttıkça yapay zekâ sunucu maliyeti artmaz. Sonraki aşamada aynı model, açık rızayla operatör altyapısına uyarlanabilir.
 
 Riskler ve önlemler:
-- Gerçek seste başarı düşük çıkabilir → gerçek veriyle ince ayar, karar eşiklerinin yeniden ayarı.
-- Yaşlı çağrı sonrası soruya yanıt vermeyebilir → görüşmeyle erken sınama, eşik ve metin uyarlaması.
-- Lisans → Apache-2.0 alternatif model.
-- APK boyutu ve eski cihaz performansı → mimariye göre bölme, model küçültme, ölçüm ekranı.
-- Ekip zamanı → iş paketlerine net sorumlu ve haftalık takip.
-- Pazar ve iş birliği → operatör, banka ve belediye kanallarıyla paralel görüşme.
+- Gerçek yaşlı sesinde başarı düşebilir: Onamlı ses testi yapıp modeli iyileştireceğiz.
+- Düşük bellekli cihazda yavaşlık: Modeller aynı anda bellekte tutulmaz; önceden yükleme ve küçültme yapacağız.
+- Uygulama boyutu (sıkıştırılmış APK 255 MB): Cihaz tipine göre ayrı paket ve küçük model kullanacağız.
+- Üretici farkları: Samsung, Xiaomi ve Pixel telefonlarda çağrı testi yapacağız.
+- Konuşma modelinin lisansı (CC-BY-SA): Ticari sürümde Apache-2.0 lisanslı modele geçeceğiz.
+
+Kod, mimari ve test kayıtları: https://github.com/furkancmc/turkcell_hackathon
+
+## pazar
+Hedef sektör telekomünikasyon ve dijital güvenlik, ilk coğrafya Türkiye'dir. Kullanıcı 65+ birey, ödeyen çoğunlukla yetişkin çocuğu, satış ortağı operatördür.
+
+Pazar büyüklüğü:
+- TAM: Türkiye'deki 9,58 milyon 65+ kişi (TÜİK, 2025).
+- SAM: 65-74 yaşında, internet ve Android kullanan yaklaşık 2,5 milyon kişi. TÜİK yaş ve internet oranları ile StatCounter Android payından hesapladık.
+- SOM: İlk yıl hedefimiz SAM'in %1'i, yani 25.000 abone.
+
+Rakipler ve farkımız:
+- Operatör engelleri numaranın sahte olup olmadığına bakar; biz anlatılan olaya bakarız. Birbirini tamamlar.
+- Truecaller benzeri uygulamalar bilinen numarayı işaretler; biz ilk kez arayan numarada da çalışırız.
+- Google Pixel ve Japonya'daki Sharp yaşlı telefonu görüşmeyi inceler; belirli cihaz ve ülkelerle sınırlıdır. Uyanık Android 10+ telefonları hedefler ve Türkçedir.
+- Dolaylı rakipler banka doğrulaması ve kamu uyarılarıdır; kişiye o anda özel yönlendirme yapmazlar.
+Araştırmamızda yaşlıya özel, Türkçe ve telefonda çalışan benzer bir ürüne rastlamadık.
+
+İş modeli: Temel uyarı ücretsiz kalır. Aile paketi (birden çok yakın, uzaktan kurulum desteği, aylık güvenlik özeti) operatör faturasına eklenen aylık abonelik olur. Çalışma fiyatımız 49 TL; Turkcell Dijital Güvenlik Plus'ın 55 TL'lik fiyatını referans aldık (ön görüşmelerde yakınlar 40-75 TL bandını makul buldu) ve pilotta sınayacağız. 25.000 abonede yıllık brüt gelir yaklaşık 14,7 milyon TL olur; operatör payı bu tutardan düşülür. İkinci gelir kapısı, müşterisini korumak isteyen banka ve sigorta şirketlerine lisanstır.
+
+Temel maliyetler: Geliştirme, cihaz testi, kullanıcı desteği, hukuk ve tanıtım. Yapay zekâ telefonda çalıştığı için kullanım başına bulut ücreti yoktur.
+
+İlk müşteriler: 20 aileyle pilot, ardından belediyelerin yaşlı merkezlerinde kurulum günleri. Yetişkin çocuklara "Annenin telefonuna kur" mesajıyla ulaşacağız.
+
+Dağıtım: Google Play, operatör mağazaları ve dijital kanalları. Turkcell için değer: ağdaki sahte numara korumasını yaşlıya ve ailesine ulaşan görünür bir hizmetle tamamlamak.
+
+## gelisim
+Aşama: Çalışan prototip (MVP).
+
+Tamamlananlar:
+- Türkçe veri seti, konuşma tanıma hattı ve eğitilmiş yapay zekâ modeli.
+- İnternetsiz çalışan masaüstü demo.
+- Android uygulaması: çağrı uyarıları, sesli danışman, SMS ve bağlantı kontrolü, güvenilir yakın ve eğitim bölümü.
+
+Test sonuçları (sentetik veri, sesin yazıya dökülmüş hâli, modelin görmediği 167 örnek):
+- Dolandırıcılık yakalama: %94,2; yanlış alarm: %6,3 (kelime arayan yöntemde yanlış alarm %66,7, yakalama %97,1).
+- Ortalama konuşma tanıma kelime hatası (WER): %9,71.
+- Android'de 149 otomatik testin tamamı geçti. Samsung Galaxy Tab A8 tablette en yüksek bellek kullanımı ~372 MB oldu.
+
+İlk gerçek ses testi ve ön görüşmeler (küçük örneklem):
+- Ses testi (2 katılımcı, 4 kayıt; Galaxy A14, Redmi 12): ortalama WER %6,82; dolandırıcılık yakalama %100 (2/2; biri Kırmızı, biri "resmi→resim" yazım hatasından Sarı), yanlış alarm %0 (0/2), makro F1 0,889 (referans metinde 1,000).
+- Ön görüşmeler (5 yaşlı [65-84 yaş], 3 yakın): tamamı kurulumu yakınının yapacağını belirtti. 4/5 yaşlı şüpheli arama yaşamış; 3/5 telefon kulağındayken 4. dk ekran uyarısını göremeyeceğini söyledi (sesli/titreşimli uyarı ihtiyacı). Yakınların 3/3'ü bildirim istiyor, 40-75 TL/ay bandını makul buluyor ve açık izin bilgisi bekliyor.
+
+Henüz tamamlanmayanlar: SIM kartlı telefonda canlı çağrı testi, genişletilmiş 65+ pilot ve otomatik yakın bildirimi. Küçük başlangıç örneklemini genel saha başarısı olarak sunmuyoruz.
+
+Pilot planı: 10 yaşlıdan 120 ses örneği ve ardından 20 aileyle dört haftalık pilot.
+
+Pilot hedefleri (KPI):
+- Gerçek seste yakalama: ≥%85; normal aramada yanlış alarm: ≤%10.
+- Çağrı sonrası soruya yanıt: ≥%60; sonuç süresi: ≤5 sn.
+- Yardımsız kullanım: ≥%80; 4. hafta devam eden aile: ≥%70.
+
+## yol_haritasi
+İş paketleri:
+- Ocak-Şubat 2027, gerçek dünya testi: SIM kartlı üç telefonda çağrı denemesi (Cemal), 10 yaşlıyla ses testi ve görüşme (Özkan). Çıktı: ilk saha raporu.
+- Şubat-Mart 2027, iyileştirme: Gerçek sonuçlara göre modelin ayarlanması ve küçültülmesi (Furkan), arayüzün sadeleştirilmesi (Özkan).
+- Mart-Nisan 2027, pilot: 20 aileyle dört hafta kullanım, fiyat ve memnuniyet ölçümü (Özkan, Cemal).
+- Mayıs 2027, final: Canlı demo, pilot sonuçları ve operatör iş birliği dosyası (tüm ekip).
+- Haziran-Eylül 2027, pazara çıkış: Google Play kapalı testi, ardından operatör ve belediye kanalı.
+
+Dönem sonu hedefi: Gerçek kullanıcılarla sınanmış, kapalı teste hazır sürüm (THS 6-7).
+
+Riskler ve önlemler:
+- Kullanıcı: Yaşlı soruya cevap vermezse görüşme içi uyarı ve yakına ulaşma öne çıkarılır.
+- Teknik: Gerçek seste başarı düşerse yeni örnekle eğitim yapılır, eşikler ayarlanır.
+- Zaman ve ekip: Haftalık takip yapılır; öncelik çağrı korumasıdır, ek özellikler ertelenir.
+- Bütçe: Açık kaynak araçlar ve mevcut cihazlar kullanılır; ödül önce test cihazı ve hukuka ayrılır.
+- Yasal: Pilot öncesi KVKK metinleri uzmana inceletilir, onamsız veri alınmaz.
+- Pazar: Operatör anlaşması gecikirse Google Play ve belediyelerle ilerlenir.
