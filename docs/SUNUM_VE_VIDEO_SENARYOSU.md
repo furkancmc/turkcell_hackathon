@@ -1,6 +1,6 @@
 # Uyanık — Turkcell YTL Sunum Akışı (8 Slayt) ve Demo Video Akışı
 
-> **Hazır Video:** [docs/video/uyanik_demo.mp4](video/uyanik_demo.mp4) (`1920×1080`, H.264, ~1 dk 24 sn) · **Türkçe Altyazı:** [docs/video/uyanik_demo.srt](video/uyanik_demo.srt)
+> **Hazır Video:** [docs/video/uyanik_demo.mp4](video/uyanik_demo.mp4) (`1920×1080`, H.264, 1 dk) · **Türkçe Altyazı:** [docs/video/uyanik_demo.srt](video/uyanik_demo.srt)
 
 ---
 
@@ -19,24 +19,22 @@
 
 ---
 
-## Bölüm B: Demo Video Akışı (`docs/video/uyanik_demo.mp4`, ~1 dk 24 sn)
+## Bölüm B: Demo Video Akışı (`docs/video/uyanik_demo.mp4`, 1 dk)
 
-> **Kural:** Konsept/animasyon sahneleri **"Konsept Gösterim"**, telefon önizleme ekranları **"Arayüz Önizlemesi"**, canlı çıkarım kayıtları **"Gerçek Model"** etiketiyle açıkça ayrılır.
+> **Kural:** Konsept/animasyon sahneleri **"Konsept Gösterim"**, telefon arayüzü **"Arayüz Önizlemesi"**, gerçek sesli model analizi **"Gerçek Model • seda-v0.2 + ONNX fp32"** etiketiyle açıkça ayrılır.
 
-### 0:00 – 0:11 | Problem *(Konsept Gösterim)*
-- **Görsel:** Sade yüksek kontrastlı animasyon: *"Arayan savcı olduğunu söylüyor. Kimseye söyleme diyor."*
-- **Seslendirme:** *"Arayan savcı olduğunu söylüyor. Kimseye söyleme diyor. Panik anında yaşlılarımız yalnız bırakılıyor."*
+### 0:00 – 0:09 | Problem *(Konsept Gösterim)*
+- Modern telefon arayüzüyle gelen bilinmeyen arama ve `"Arayan savcı olduğunu söylüyor. Kimseye söyleme diyor."`
 
-### 0:11 – 0:25 | Telefon Paneli *(Arayüz Önizlemesi)*
-- `Ana` ekranı (3 katmanlı koruma kalkanı), `4 dk` ekranı (hatta tutma hatırlatması) ve `Tetik` ekranı (45+ sn yabancı arama sonrası kontrol).
+### 0:09 – 0:18 | 3 Katmanlı Koruma *(Arayüz Önizlemesi)*
+- 4 dk görüşme içi hatırlatma ve çağrı sonrası sesli kontrol ekranı (`Ses Kaydedilmez`, `İnternet İzni Yok`).
 
-### 0:25 – 1:04 | Canlı Çevrimdışı Yapay Zekâ Demosu *(Gerçek Model — `ONNX fp32` + `seda-v0.2`)*
-1. **Sahte savcı (serbest metin):** `"savcıyım dedi parayı güvenli hesaba aktar kimseye söyleme"` → **KIRMIZI**.
-2. **Yarım ağız / kaçamak (`"yok uşağum"` senaryosu):** Anahtar kelime **YEŞİL** (kaçırdı), Uyanık BERT **SARI** (yakaladı).
-3. **Gerçek banka kartı senaryosu:** Anahtar kelime *"şifre"* kelimesine takılıp **SARI** verirken Uyanık BERT bağlamı anlayıp **YEŞİL** der.
+### 0:18 – 0:43 | Canlı Sesli Örnek Senaryo *(Gerçek Model — `seda-v0.2` + `ONNX fp32`)*
+- Tıklama olmadan doğrudan **sesli konuşma örneği** oynatılır: *"Evladım, kendini savcı diye tanıttı. Adın soruşturmaya karışmış, hemen parayı güvenli hesaba aktar, sakın kimseye söyleme dedi."*
+- Gerçek `seda-v0.2` yazıya döker → gerçek `clf4 ONNX fp32` **4 dolandırıcılık işaretini** (`Resmi Kimlik`, `Para/Altın`, `Gizlilik`, `Tehdit/Aciliyet`) tespit eder → **KIRMIZI** uyarı ve *"Güvenilir Yakınımı Ara"* ekranı gösterilir.
 
-### 1:04 – 1:15 | Sonuç *(Sentetik test verisi)*
+### 0:43 – 0:53 | Sonuç *(Sentetik test verisi)*
 - *"Görülmemiş senaryolarda yakalama %94,2, yanlış alarm %6,3"* (anahtar kelime yönteminde yanlış alarm %66,7).
 
-### 1:15 – 1:24 | Kapanış
+### 0:53 – 1:00 | Kapanış
 - *"Uyanık. Çağrıyı dinlemez, yaşlıyı yalnız bırakmaz. Ekip Emocanlar."*

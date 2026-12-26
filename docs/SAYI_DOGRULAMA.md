@@ -3,7 +3,7 @@
 > Bu dosya `python scripts/sayi_dogrula.py` ile **otomatik üretilir**; elle düzenlemeyin.
 > Belgelerdeki her ondalık sayı ve yüzde `eval/sonuc/*.json` değerleriyle (gösterilen hassasiyette, yarım yukarı yuvarlamayla) karşılaştırılır. *uretildi*: tablo betikle JSON'dan yazıldı; *dogru*: eşleşen JSON yolu verildi; *metrik degil*: sürüm, URL, parametre vb.
 
-**Özet:** dogru: 94, metrik degil: 80, uretildi: 162
+**Özet:** dogru: 94, metrik degil: 82, uretildi: 162
 
 | Sayı | Konum | Kaynak | Durum | Bağlam |
 |---|---|---|---|---|
@@ -334,10 +334,12 @@
 | %1,6 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:15 | fp32_test_kirm_fa = clf4_onnx_fp32_kiyas.json: test.asr.bert.yanlis_alarm_kirmizi<br>ms_tm_dolrec_std = clf4_multiseed.json: ozet.test_model.asr.recall_dolandirici.std | dogru | …bunu **%6,3**'e (Kırmızı %1,6) indirir. \| eval/grafik… |
 | 4,58 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:16 | ses_toplam_saat = ses_ozet.json: sure.toplam_saat | dogru | …ıklılık** \| 1099 kayıt / 4,58 saat telefon-kanalı ASR … |
 | %9,71 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:16 | wer_ort = ses_ozet.json: wer_genel.ort | dogru | …kanalı ASR (ortalama WER %9,71). Görülmemiş senaryo ve … |
-| 0.2 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:33 | model adi | metrik degil | …l — ONNX fp32 + seda-v0.2)*… |
-| %94,2 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:39 | fp32_test_dolrec = clf4_onnx_fp32_kiyas.json: test.asr.bert.recall_dolandirici | dogru | …iş senaryolarda yakalama %94,2, yanlış alarm %6,3"* (an… |
-| %6,3 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:39 | fp32_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.bert.yanlis_alarm_orani | dogru | …lama %94,2, yanlış alarm %6,3"* (anahtar kelime yöntem… |
-| %66,7 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:39 | regex_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.keywords.yanlis_alarm_orani<br>yarim_test_kirmrec = clf4_dilim.json: yarim_agiz.test.asr.yarim_agiz.bert.kirmizi_recall | dogru | … yönteminde yanlış alarm %66,7).… |
+| 0.2 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:24 | model adi | metrik degil | … **"Gerçek Model • seda-v0.2 + ONNX fp32"** etiketiyl… |
+| 0.2 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:32 | model adi | metrik degil | … *(Gerçek Model — seda-v0.2 + ONNX fp32)*… |
+| 0.2 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:34 | model adi | metrik degil | …- Gerçek seda-v0.2 yazıya döker → gerçek … |
+| %94,2 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:37 | fp32_test_dolrec = clf4_onnx_fp32_kiyas.json: test.asr.bert.recall_dolandirici | dogru | …iş senaryolarda yakalama %94,2, yanlış alarm %6,3"* (an… |
+| %6,3 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:37 | fp32_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.bert.yanlis_alarm_orani | dogru | …lama %94,2, yanlış alarm %6,3"* (anahtar kelime yöntem… |
+| %66,7 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:37 | regex_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.keywords.yanlis_alarm_orani<br>yarim_test_kirmrec = clf4_dilim.json: yarim_agiz.test.asr.yarim_agiz.bert.kirmizi_recall | dogru | … yönteminde yanlış alarm %66,7).… |
 | 0.2 | android/README.md:11 | model adi | metrik degil | …on → sherpa-onnx (seda-v0.2) akışlı ASR → ONNX Runt… |
 | 0.2 | android/README.md:20 | model adi | metrik degil | …ad_models --models seda-v0.2… |
 | 0.2 | android/README.md:30 | model adi | metrik degil | …- Lisans: seda-v0.2 CC-BY-SA-4.0 (atıf + ayn… |
