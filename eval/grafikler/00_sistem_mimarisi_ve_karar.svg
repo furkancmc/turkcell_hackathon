@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 395" width="920" height="395" role="img" aria-label="Uyanık — Cihaz İçi 3 Katmanlı Koruma ve Karar Mimarisi">
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+    </style>
+  </defs>
+  <rect width="920" height="395" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="28" y="36" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" font-weight="800" fill="#0F172A">Uyanık — Cihaz İçi 3 Katmanlı Koruma ve Karar Mimarisi</text>
+  <text x="28" y="56" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" fill="#475569">Android 10+ kısıtlarına ve KVKK ilkelerine tam uyumlu, sıfır bulut maliyetli Türkçe yapay zekâ hattı</text>
+  <rect x="24" y="74" width="246" height="282" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.4"/>
+  <text x="40" y="98" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="800" fill="#0F4C81">1. Tetikleme Katmanları</text>
+  <rect x="36" y="110" width="222" height="52" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="46" y="127" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="800" fill="#92400E">Katman 1 • Görüşme İçi</text>
+  <text x="46" y="142" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" fill="#0F172A">Yabancı arama ≥4 dk: sakin uyarı</text>
+  <text x="46" y="155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9.5" fill="#475569">6. dk: tek dokunuşla yakına SMS</text>
+  <rect x="36" y="170" width="222" height="52" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="46" y="187" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="800" fill="#1E40AF">Katman 2 • Tek Tuş Danışman</text>
+  <text x="46" y="202" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" fill="#0F172A">“Biri Aradı / Şüphelendim” butonu</text>
+  <text x="46" y="215" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9.5" fill="#475569">10 sn sesli anlatım → anında analiz</text>
+  <rect x="36" y="230" width="222" height="52" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.2"/>
+  <text x="46" y="247" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="800" fill="#166534">Katman 3 • Çağrı Sonrası</text>
+  <text x="46" y="262" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" fill="#0F172A">Yabancı + güvenli listede yok + ≥45 sn</text>
+  <text x="46" y="275" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9.5" fill="#475569">Sesli soru + HMAC güvenli beyaz liste</text>
+  <rect x="36" y="290" width="222" height="52" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="46" y="307" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="800" fill="#334155">Ek Kalkan • SMS &amp; URL + Akademi</text>
+  <text x="46" y="322" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" fill="#0F172A">Panodan/paylaşımla sıfır izinli tarama</text>
+  <text x="46" y="335" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9.5" fill="#475569">Tıklanamaz önizleme + mini güvenlik dersi</text>
+  <line x1="270" y1="215" x2="296" y2="215" stroke="#0F4C81" stroke-width="2.2"/>
+  <polygon points="296,215 288,210 288,220" fill="#0F4C81"/>
+  <rect x="300" y="74" width="316" height="282" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.6" stroke-dasharray="6,4"/>
+  <rect x="316" y="86" width="284" height="24" rx="12" fill="#0F4C81"/>
+  <text x="458" y="102" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF">%100 CİHAZ İÇİ • 0 KB AĞ • SES DİSKE YAZILMAZ</text>
+  <rect x="316" y="120" width="284" height="46" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+  <text x="328" y="139" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#0F172A">RAM Ses Tamponu + VoiceInputGuard</text>
+  <text x="328" y="155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" fill="#475569">Yalnızca bellekte FloatArray; sessiz/boş ses koruması</text>
+  <line x1="458" y1="166" x2="458" y2="177" stroke="#0F4C81" stroke-width="1.8"/>
+  <polygon points="458,177 454,171 462,171" fill="#0F4C81"/>
+  <rect x="316" y="177" width="284" height="46" rx="10" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.3"/>
+  <text x="328" y="196" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#0F4C81">Akışlı Türkçe ASR — seda-v0.2</text>
+  <text x="328" y="212" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" fill="#475569">sherpa-onnx int8 CPU • Türkçe normalizasyon</text>
+  <line x1="458" y1="223" x2="458" y2="234" stroke="#0F4C81" stroke-width="1.8"/>
+  <polygon points="458,234 454,228 462,228" fill="#0F4C81"/>
+  <rect x="316" y="234" width="284" height="46" rx="10" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text x="328" y="253" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#2563EB">Çok Etiketli BERT — clf4 ONNX fp32</text>
+  <text x="328" y="269" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" fill="#475569">118,2 MB • MAX_LEN=192 • ~3,0 ms/örnek (PC CPU)</text>
+  <line x1="458" y1="280" x2="458" y2="291" stroke="#0F4C81" stroke-width="1.8"/>
+  <polygon points="458,291 454,285 462,285" fill="#0F4C81"/>
+  <rect x="316" y="291" width="284" height="46" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="328" y="310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#0F172A">6 Sinyal Kalibre Eşikleme + ModelSlot</text>
+  <text x="328" y="326" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" fill="#475569">4 güçlü + 2 destekleyici sinyal • LRU=1 (tepe 371,7 MB RSS)</text>
+  <line x1="616" y1="215" x2="642" y2="215" stroke="#0F4C81" stroke-width="2.2"/>
+  <polygon points="642,215 634,210 634,220" fill="#0F4C81"/>
+  <rect x="646" y="74" width="250" height="282" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.4"/>
+  <text x="662" y="98" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="800" fill="#0F172A">3. İki Kademeli Karar Motoru</text>
+  <rect x="658" y="112" width="226" height="66" rx="11" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.6"/>
+  <text x="670" y="132" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#15803D">YEŞİL — Sorun Görünmüyor</text>
+  <text x="670" y="149" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="700" fill="#0F172A">Koşul: Hiçbir sinyal eşiği aşmadı</text>
+  <text x="670" y="165" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9.8" fill="#475569">Sakin sesli onay; yakını rahatsız etmez</text>
+  <rect x="658" y="190" width="226" height="66" rx="11" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
+  <text x="670" y="210" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#B45309">SARI — Dikkatli Olun</text>
+  <text x="670" y="227" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="700" fill="#0F172A">Koşul: ≥1 sinyal (Kırmızı kuralı altı)</text>
+  <text x="670" y="243" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9.8" fill="#475569">Yalnız kullanıcıya sesli/görsel uyarı</text>
+  <rect x="658" y="268" width="226" height="66" rx="11" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
+  <text x="670" y="288" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#991B1B">KIRMIZI — Acil Dolandırıcılık!</text>
+  <text x="670" y="305" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="700" fill="#0F172A">Koşul: ≥2 güçlü VEYA 1 güçlü + gizlilik</text>
+  <text x="670" y="321" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9.8" fill="#475569">Tam ekran uyarı + tek tuş Yakını Ara/SMS</text>
+  <text x="28" y="381" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" fill="#475569">Android Manifest güvencesi: INTERNET, READ_CALL_LOG, READ_SMS, SEND_SMS ve ACCESSIBILITY_SERVICE izinleri bulunmaz (ManifestSecurityTest).</text>
+</svg>
