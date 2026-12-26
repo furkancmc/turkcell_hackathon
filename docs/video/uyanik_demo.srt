@@ -1,0 +1,63 @@
+1
+00:00:00,350 --> 00:00:03,554
+Arayan savcı olduğunu söylüyor.
+
+2
+00:00:03,554 --> 00:00:05,828
+Kimseye söyleme diyor.
+
+3
+00:00:05,828 --> 00:00:10,630
+Panik anında yaşlılarımız yalnız bırakılıyor.
+
+4
+00:00:11,680 --> 00:00:13,857
+Uyanık çağrıyı dinlemez.
+
+5
+00:00:13,857 --> 00:00:17,757
+Dördüncü dakikada ekranda hatırlatma çıkar;
+
+6
+00:00:17,757 --> 00:00:22,170
+uzun yabancı aramadan sonra sesli olarak sorar.
+
+7
+00:00:25,680 --> 00:00:30,261
+Canlı çevrimdışı modelde sahte savcı ve gizlilik baskısı
+
+8
+00:00:30,261 --> 00:00:32,620
+anında Kırmızı uyarı verir.
+
+9
+00:00:38,680 --> 00:00:43,639
+Çekinerek anlatılan "yok uşağum" örneğini anahtar kelime kaçırır;
+
+10
+00:00:43,639 --> 00:00:45,620
+Uyanık Sarı ile yakalar.
+
+11
+00:00:51,680 --> 00:00:55,521
+Gerçek banka aramasında şifre kelimesi geçse de
+
+12
+00:00:55,521 --> 00:00:58,450
+Uyanık bağlamı anlar ve Yeşil der.
+
+13
+00:01:04,680 --> 00:01:10,024
+Sentetik test verisinde, görülmemiş senaryolarda
+
+14
+00:01:10,024 --> 00:01:14,070
+yakalama %94,2 — yanlış alarm %6,3.
+
+15
+00:01:15,120 --> 00:01:21,582
+Uyanık. Çağrıyı dinlemez, yaşlıyı yalnız bırakmaz.
+
+16
+00:01:21,582 --> 00:01:23,670
+Ekip Emocanlar.
