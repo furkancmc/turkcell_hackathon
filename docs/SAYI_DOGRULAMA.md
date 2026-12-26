@@ -3,227 +3,195 @@
 > Bu dosya `python scripts/sayi_dogrula.py` ile **otomatik üretilir**; elle düzenlemeyin.
 > Belgelerdeki her ondalık sayı ve yüzde `eval/sonuc/*.json` değerleriyle (gösterilen hassasiyette, yarım yukarı yuvarlamayla) karşılaştırılır. *uretildi*: tablo betikle JSON'dan yazıldı; *dogru*: eşleşen JSON yolu verildi; *metrik degil*: sürüm, URL, parametre vb.
 
-**Özet:** dogru: 119, metrik degil: 66, uretildi: 162
+**Özet:** dogru: 110, metrik degil: 43, uretildi: 162
 
 | Sayı | Konum | Kaynak | Durum | Bağlam |
 |---|---|---|---|---|
-| 3.11 | README.md:11 | surum | metrik degil | …[![Python 3.11+](https://img.shields.io… |
-| 3.11 | README.md:11 | URL/baglanti | metrik degil | ….shields.io/badge/Python-3.11%2B-0F4C81.svg)](#-hızlı-… |
-| %2 | README.md:11 | URL/baglanti | metrik degil | …elds.io/badge/Python-3.11%2B-0F4C81.svg)](#-hızlı-ba… |
-| %2 | README.md:12 | URL/baglanti | metrik degil | …ields.io/badge/Android-10%2B%20Compose-1B5E20.svg)](… |
-| %20 | README.md:12 | URL/baglanti | metrik degil | …ds.io/badge/Android-10%2B%20Compose-1B5E20.svg)](#-an… |
-| %25 | README.md:13 | URL/baglanti | metrik degil | …elds.io/badge/Çalışma-100%25%20Çevrimdışı%20%7C%200%2… |
-| %20 | README.md:13 | URL/baglanti | metrik degil | …s.io/badge/Çalışma-100%25%20Çevrimdışı%20%7C%200%20KB… |
-| %20 | README.md:13 | URL/baglanti | metrik degil | …lışma-100%25%20Çevrimdışı%20%7C%200%20KB%20Ağ-16A34A.… |
-| %7 | README.md:13 | URL/baglanti | metrik degil | …ma-100%25%20Çevrimdışı%20%7C%200%20KB%20Ağ-16A34A.sv… |
-| %200 | README.md:13 | URL/baglanti | metrik degil | …100%25%20Çevrimdışı%20%7C%200%20KB%20Ağ-16A34A.svg)](#… |
-| %20 | README.md:13 | URL/baglanti | metrik degil | …25%20Çevrimdışı%20%7C%200%20KB%20Ağ-16A34A.svg)](#-mi… |
-| %20 | README.md:13 | URL/baglanti | metrik degil | …Çevrimdışı%20%7C%200%20KB%20Ağ-16A34A.svg)](#-mimari)… |
-| %20 | README.md:14 | URL/baglanti | metrik degil | …ields.io/badge/Model-clf4%20ONNX%20fp32%20(v1.0--clf4… |
-| %20 | README.md:14 | URL/baglanti | metrik degil | …o/badge/Model-clf4%20ONNX%20fp32%20(v1.0--clf4)-2563E… |
-| %20 | README.md:14 | URL/baglanti | metrik degil | …/Model-clf4%20ONNX%20fp32%20(v1.0--clf4)-2563EB.svg)]… |
-| 1.0 | README.md:14 | URL/baglanti | metrik degil | …l-clf4%20ONNX%20fp32%20(v1.0--clf4)-2563EB.svg)](http… |
-| 1.0 | README.md:14 | URL/baglanti | metrik degil | …_hackathon/releases/tag/v1.0-clf4)… |
-| 2.0 | README.md:15 | URL/baglanti | metrik degil | ….io/badge/Lisans-Apache--2.0-64748B.svg)](LICENSE)… |
-| %94,2 | README.md:38 | fp32_test_dolrec = clf4_onnx_fp32_kiyas.json: test.asr.bert.recall_dolandirici | dogru | …(test, n=167, ASR) \| **%94,2** \| [clf4_onnx_fp32_kiya… |
-| %6,3 | README.md:39 | fp32_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.bert.yanlis_alarm_orani | dogru | …malarda yanlış alarm \| **%6,3** (anahtar kelime yöntem… |
-| %66,7 | README.md:39 | regex_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.keywords.yanlis_alarm_orani<br>yarim_test_kirmrec = clf4_dilim.json: yarim_agiz.test.asr.yarim_agiz.bert.kirmizi_recall | dogru | …nahtar kelime yöntemi: **%66,7**) \| [clf4_onnx_fp32_kiy… |
-| %96,1 | README.md:40 | fp32_tm_dolrec = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.recall_dolandirici<br>ms_tm_dolrec_ort = clf4_multiseed.json: ozet.test_model.asr.recall_dolandirici.ort | dogru | …del, n=82) \| yakalama **%96,1**, yanlış alarm **%0,0**… |
-| %0,0 | README.md:40 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch<br>gercek_fa = gercek_test.json: asr_girdi.yanlis_alarm_orani | dogru | …*%96,1**, yanlış alarm **%0,0** \| [clf4_onnx_fp32_kiya… |
-| 4,58 | README.md:41 | ses_toplam_saat = ses_ozet.json: sure.toplam_saat | dogru | …attı \| **1099** kayıt, **4,58 saat**, **0** hata \| [se… |
-| %6,82 | README.md:42 | gercek_wer = gercek_test.json: wer.genel | dogru | …ılımcı, 4 kayıt) \| WER **%6,82**, yakalama **%100**, ya… |
-| %100 | README.md:42 | yeni_dolrec = test_yeni_senaryo.json: clf4.recall_dolandirici<br>gercek_dolrec = gercek_test.json: asr_girdi.recall_dolandirici<br>gercek_ref_f1 = gercek_test.json: referans_metin.makro_f1 | dogru | …ER **%6,82**, yakalama **%100**, yanlış alarm **%0,0**… |
-| %0,0 | README.md:42 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch<br>gercek_fa = gercek_test.json: asr_girdi.yanlis_alarm_orani | dogru | …**%100**, yanlış alarm **%0,0** \| [gercek_test.json](e… |
-| 371,7 | README.md:43 | tab_a8_rss_mb = android_apk.json: tab_a8_tepe_rss_mb | dogru | …, ARM64) \| tepe bellek **371,7 MB** RSS, **0** çökme \| … |
-| %100 | README.md:57 | tasarim ozelligi (internetsiz calisma), olcum degil | metrik degil | … demo.app --open komutu %100 çevrimdışı çalışır. Mikr… |
-| 0.2 | README.md:82 | model adi | metrik degil | …Akışlı Türkçe ASR: seda-v0.2"]… |
-| 0,940 | README.md:149 | scripts/metrik_tablolari.py | uretildi | … (3 tohum ort ± std)** \| 0,940 ± 0,012 \| 0,949 ± 0,018 … |
-| 0,012 | README.md:149 | scripts/metrik_tablolari.py | uretildi | …m ort ± std)** \| 0,940 ± 0,012 \| 0,949 ± 0,018 \| 0,000 … |
-| 0,949 | README.md:149 | scripts/metrik_tablolari.py | uretildi | …std)** \| 0,940 ± 0,012 \| 0,949 ± 0,018 \| 0,000 ± 0,000 … |
-| 0,018 | README.md:149 | scripts/metrik_tablolari.py | uretildi | … 0,940 ± 0,012 \| 0,949 ± 0,018 \| 0,000 ± 0,000 \| 0,000 … |
-| 0,000 | README.md:149 | scripts/metrik_tablolari.py | uretildi | … 0,012 \| 0,949 ± 0,018 \| 0,000 ± 0,000 \| 0,000 ± 0,000 … |
-| 0,000 | README.md:149 | scripts/metrik_tablolari.py | uretildi | … 0,949 ± 0,018 \| 0,000 ± 0,000 \| 0,000 ± 0,000 \| 0,780 … |
-| 0,000 | README.md:149 | scripts/metrik_tablolari.py | uretildi | … 0,018 \| 0,000 ± 0,000 \| 0,000 ± 0,000 \| 0,780 ± 0,008 … |
-| 0,000 | README.md:149 | scripts/metrik_tablolari.py | uretildi | … 0,000 ± 0,000 \| 0,000 ± 0,000 \| 0,780 ± 0,008 \|… |
-| 0,780 | README.md:149 | scripts/metrik_tablolari.py | uretildi | … 0,000 \| 0,000 ± 0,000 \| 0,780 ± 0,008 \|… |
-| 0,008 | README.md:149 | scripts/metrik_tablolari.py | uretildi | … 0,000 ± 0,000 \| 0,780 ± 0,008 \|… |
-| 0,962 | README.md:150 | scripts/metrik_tablolari.py | uretildi | … keywords.py (regex) \| 0,962 \| 0,885 \| 0,796 \| 0,426 … |
-| 0,885 | README.md:150 | scripts/metrik_tablolari.py | uretildi | …ds.py (regex) \| 0,962 \| 0,885 \| 0,796 \| 0,426 \| 0,643 … |
-| 0,796 | README.md:150 | scripts/metrik_tablolari.py | uretildi | …regex) \| 0,962 \| 0,885 \| 0,796 \| 0,426 \| 0,643 \|… |
-| 0,426 | README.md:150 | scripts/metrik_tablolari.py | uretildi | … 0,962 \| 0,885 \| 0,796 \| 0,426 \| 0,643 \|… |
-| 0,643 | README.md:150 | scripts/metrik_tablolari.py | uretildi | … 0,885 \| 0,796 \| 0,426 \| 0,643 \|… |
-| 0,827 | README.md:151 | scripts/metrik_tablolari.py | uretildi | …2 (yalnız temiz veri) \| 0,827 \| 0,786 \| 0,016 \| 0,000 … |
-| 0,786 | README.md:151 | scripts/metrik_tablolari.py | uretildi | …ız temiz veri) \| 0,827 \| 0,786 \| 0,016 \| 0,000 \| 0,740 … |
-| 0,016 | README.md:151 | scripts/metrik_tablolari.py | uretildi | … veri) \| 0,827 \| 0,786 \| 0,016 \| 0,000 \| 0,740 \|… |
-| 0,000 | README.md:151 | scripts/metrik_tablolari.py | uretildi | … 0,827 \| 0,786 \| 0,016 \| 0,000 \| 0,740 \|… |
-| 0,740 | README.md:151 | scripts/metrik_tablolari.py | uretildi | … 0,786 \| 0,016 \| 0,000 \| 0,740 \|… |
-| 0,923 | README.md:152 | scripts/metrik_tablolari.py | uretildi | …f3 (ASR-aug, 3 tohum) \| 0,923 ± 0,024 \| 0,853 ± 0,025 … |
-| 0,024 | README.md:152 | scripts/metrik_tablolari.py | uretildi | …-aug, 3 tohum) \| 0,923 ± 0,024 \| 0,853 ± 0,025 \| 0,042 … |
-| 0,853 | README.md:152 | scripts/metrik_tablolari.py | uretildi | …tohum) \| 0,923 ± 0,024 \| 0,853 ± 0,025 \| 0,042 ± 0,008 … |
-| 0,025 | README.md:152 | scripts/metrik_tablolari.py | uretildi | … 0,923 ± 0,024 \| 0,853 ± 0,025 \| 0,042 ± 0,008 \| 0,021 … |
-| 0,042 | README.md:152 | scripts/metrik_tablolari.py | uretildi | … 0,024 \| 0,853 ± 0,025 \| 0,042 ± 0,008 \| 0,021 ± 0,008 … |
-| 0,008 | README.md:152 | scripts/metrik_tablolari.py | uretildi | … 0,853 ± 0,025 \| 0,042 ± 0,008 \| 0,021 ± 0,008 \| 0,759 … |
-| 0,021 | README.md:152 | scripts/metrik_tablolari.py | uretildi | … 0,025 \| 0,042 ± 0,008 \| 0,021 ± 0,008 \| 0,759 ± 0,033 … |
-| 0,008 | README.md:152 | scripts/metrik_tablolari.py | uretildi | … 0,042 ± 0,008 \| 0,021 ± 0,008 \| 0,759 ± 0,033 \|… |
-| 0,759 | README.md:152 | scripts/metrik_tablolari.py | uretildi | … 0,008 \| 0,021 ± 0,008 \| 0,759 ± 0,033 \|… |
-| 0,033 | README.md:152 | scripts/metrik_tablolari.py | uretildi | … 0,021 ± 0,008 \| 0,759 ± 0,033 \|… |
-| 0,949 | README.md:153 | scripts/metrik_tablolari.py | uretildi | … (3 tohum ort ± std)** \| 0,949 ± 0,005 \| 0,857 ± 0,010 … |
-| 0,005 | README.md:153 | scripts/metrik_tablolari.py | uretildi | …m ort ± std)** \| 0,949 ± 0,005 \| 0,857 ± 0,010 \| 0,069 … |
-| 0,857 | README.md:153 | scripts/metrik_tablolari.py | uretildi | …std)** \| 0,949 ± 0,005 \| 0,857 ± 0,010 \| 0,069 ± 0,033 … |
-| 0,010 | README.md:153 | scripts/metrik_tablolari.py | uretildi | … 0,949 ± 0,005 \| 0,857 ± 0,010 \| 0,069 ± 0,033 \| 0,027 … |
-| 0,069 | README.md:153 | scripts/metrik_tablolari.py | uretildi | … 0,005 \| 0,857 ± 0,010 \| 0,069 ± 0,033 \| 0,027 ± 0,015 … |
-| 0,033 | README.md:153 | scripts/metrik_tablolari.py | uretildi | … 0,857 ± 0,010 \| 0,069 ± 0,033 \| 0,027 ± 0,015 \| 0,778 … |
-| 0,027 | README.md:153 | scripts/metrik_tablolari.py | uretildi | … 0,010 \| 0,069 ± 0,033 \| 0,027 ± 0,015 \| 0,778 ± 0,032 … |
-| 0,015 | README.md:153 | scripts/metrik_tablolari.py | uretildi | … 0,069 ± 0,033 \| 0,027 ± 0,015 \| 0,778 ± 0,032 \|… |
-| 0,778 | README.md:153 | scripts/metrik_tablolari.py | uretildi | … 0,033 \| 0,027 ± 0,015 \| 0,778 ± 0,032 \|… |
-| 0,032 | README.md:153 | scripts/metrik_tablolari.py | uretildi | … 0,027 ± 0,015 \| 0,778 ± 0,032 \|… |
-| 0,942 | README.md:154 | scripts/metrik_tablolari.py | uretildi | … fp32 (seed=123)** \| 0,942 \| 0,857 \| 0,063 \| 0,016 … |
-| 0,857 | README.md:154 | scripts/metrik_tablolari.py | uretildi | …(seed=123)** \| 0,942 \| 0,857 \| 0,063 \| 0,016 \| 0,818 … |
-| 0,063 | README.md:154 | scripts/metrik_tablolari.py | uretildi | …23)** \| 0,942 \| 0,857 \| 0,063 \| 0,016 \| 0,818 \|… |
-| 0,016 | README.md:154 | scripts/metrik_tablolari.py | uretildi | … 0,942 \| 0,857 \| 0,063 \| 0,016 \| 0,818 \|… |
-| 0,818 | README.md:154 | scripts/metrik_tablolari.py | uretildi | … 0,857 \| 0,063 \| 0,016 \| 0,818 \|… |
-| 0,971 | README.md:155 | scripts/metrik_tablolari.py | uretildi | … keywords.py (regex) \| 0,971 \| 0,881 \| 0,667 \| 0,365 … |
-| 0,881 | README.md:155 | scripts/metrik_tablolari.py | uretildi | …ds.py (regex) \| 0,971 \| 0,881 \| 0,667 \| 0,365 \| 0,771 … |
-| 0,667 | README.md:155 | scripts/metrik_tablolari.py | uretildi | …regex) \| 0,971 \| 0,881 \| 0,667 \| 0,365 \| 0,771 \|… |
-| 0,365 | README.md:155 | scripts/metrik_tablolari.py | uretildi | … 0,971 \| 0,881 \| 0,667 \| 0,365 \| 0,771 \|… |
-| 0,771 | README.md:155 | scripts/metrik_tablolari.py | uretildi | … 0,881 \| 0,667 \| 0,365 \| 0,771 \|… |
-| 0,843 | README.md:156 | scripts/metrik_tablolari.py | uretildi | …2 (yalnız temiz veri) \| 0,843 \| 0,714 \| 0,000 \| 0,000 … |
-| 0,714 | README.md:156 | scripts/metrik_tablolari.py | uretildi | …ız temiz veri) \| 0,843 \| 0,714 \| 0,000 \| 0,000 \| 0,664 … |
-| 0,000 | README.md:156 | scripts/metrik_tablolari.py | uretildi | … veri) \| 0,843 \| 0,714 \| 0,000 \| 0,000 \| 0,664 \|… |
-| 0,000 | README.md:156 | scripts/metrik_tablolari.py | uretildi | … 0,843 \| 0,714 \| 0,000 \| 0,000 \| 0,664 \|… |
-| 0,664 | README.md:156 | scripts/metrik_tablolari.py | uretildi | … 0,714 \| 0,000 \| 0,000 \| 0,664 \|… |
-| 0,948 | README.md:157 | scripts/metrik_tablolari.py | uretildi | …f3 (ASR-aug, 3 tohum) \| 0,948 ± 0,033 \| 0,829 ± 0,023 … |
-| 0,033 | README.md:157 | scripts/metrik_tablolari.py | uretildi | …-aug, 3 tohum) \| 0,948 ± 0,033 \| 0,829 ± 0,023 \| 0,011 … |
-| 0,829 | README.md:157 | scripts/metrik_tablolari.py | uretildi | …tohum) \| 0,948 ± 0,033 \| 0,829 ± 0,023 \| 0,011 ± 0,015 … |
-| 0,023 | README.md:157 | scripts/metrik_tablolari.py | uretildi | … 0,948 ± 0,033 \| 0,829 ± 0,023 \| 0,011 ± 0,015 \| 0,011 … |
-| 0,011 | README.md:157 | scripts/metrik_tablolari.py | uretildi | … 0,033 \| 0,829 ± 0,023 \| 0,011 ± 0,015 \| 0,011 ± 0,015 … |
-| 0,015 | README.md:157 | scripts/metrik_tablolari.py | uretildi | … 0,829 ± 0,023 \| 0,011 ± 0,015 \| 0,011 ± 0,015 \| 0,697 … |
-| 0,011 | README.md:157 | scripts/metrik_tablolari.py | uretildi | … 0,023 \| 0,011 ± 0,015 \| 0,011 ± 0,015 \| 0,697 ± 0,018 … |
-| 0,015 | README.md:157 | scripts/metrik_tablolari.py | uretildi | … 0,011 ± 0,015 \| 0,011 ± 0,015 \| 0,697 ± 0,018 \|… |
-| 0,697 | README.md:157 | scripts/metrik_tablolari.py | uretildi | … 0,015 \| 0,011 ± 0,015 \| 0,697 ± 0,018 \|… |
-| 0,018 | README.md:157 | scripts/metrik_tablolari.py | uretildi | … 0,011 ± 0,015 \| 0,697 ± 0,018 \|… |
-| 0,961 | README.md:158 | scripts/metrik_tablolari.py | uretildi | … (3 tohum ort ± std)** \| 0,961 ± 0,016 \| 0,829 ± 0,023 … |
-| 0,016 | README.md:158 | scripts/metrik_tablolari.py | uretildi | …m ort ± std)** \| 0,961 ± 0,016 \| 0,829 ± 0,023 \| 0,011 … |
-| 0,829 | README.md:158 | scripts/metrik_tablolari.py | uretildi | …std)** \| 0,961 ± 0,016 \| 0,829 ± 0,023 \| 0,011 ± 0,015 … |
-| 0,023 | README.md:158 | scripts/metrik_tablolari.py | uretildi | … 0,961 ± 0,016 \| 0,829 ± 0,023 \| 0,011 ± 0,015 \| 0,011 … |
-| 0,011 | README.md:158 | scripts/metrik_tablolari.py | uretildi | … 0,016 \| 0,829 ± 0,023 \| 0,011 ± 0,015 \| 0,011 ± 0,015 … |
-| 0,015 | README.md:158 | scripts/metrik_tablolari.py | uretildi | … 0,829 ± 0,023 \| 0,011 ± 0,015 \| 0,011 ± 0,015 \| 0,714 … |
-| 0,011 | README.md:158 | scripts/metrik_tablolari.py | uretildi | … 0,023 \| 0,011 ± 0,015 \| 0,011 ± 0,015 \| 0,714 ± 0,009 … |
-| 0,015 | README.md:158 | scripts/metrik_tablolari.py | uretildi | … 0,011 ± 0,015 \| 0,011 ± 0,015 \| 0,714 ± 0,009 \|… |
-| 0,714 | README.md:158 | scripts/metrik_tablolari.py | uretildi | … 0,015 \| 0,011 ± 0,015 \| 0,714 ± 0,009 \|… |
-| 0,009 | README.md:158 | scripts/metrik_tablolari.py | uretildi | … 0,011 ± 0,015 \| 0,714 ± 0,009 \|… |
-| 0,961 | README.md:159 | scripts/metrik_tablolari.py | uretildi | … fp32 (seed=123)** \| 0,961 \| 0,829 \| 0,000 \| 0,000 … |
-| 0,829 | README.md:159 | scripts/metrik_tablolari.py | uretildi | …(seed=123)** \| 0,961 \| 0,829 \| 0,000 \| 0,000 \| 0,714 … |
-| 0,000 | README.md:159 | scripts/metrik_tablolari.py | uretildi | …23)** \| 0,961 \| 0,829 \| 0,000 \| 0,000 \| 0,714 \|… |
-| 0,000 | README.md:159 | scripts/metrik_tablolari.py | uretildi | … 0,961 \| 0,829 \| 0,000 \| 0,000 \| 0,714 \|… |
-| 0,714 | README.md:159 | scripts/metrik_tablolari.py | uretildi | … 0,829 \| 0,000 \| 0,000 \| 0,714 \|… |
-| 0,843 | README.md:160 | scripts/metrik_tablolari.py | uretildi | … keywords.py (regex) \| 0,843 \| 0,657 \| 0,097 \| 0,000 … |
-| 0,657 | README.md:160 | scripts/metrik_tablolari.py | uretildi | …ds.py (regex) \| 0,843 \| 0,657 \| 0,097 \| 0,000 \| 0,630 … |
-| 0,097 | README.md:160 | scripts/metrik_tablolari.py | uretildi | …regex) \| 0,843 \| 0,657 \| 0,097 \| 0,000 \| 0,630 \|… |
-| 0,000 | README.md:160 | scripts/metrik_tablolari.py | uretildi | … 0,843 \| 0,657 \| 0,097 \| 0,000 \| 0,630 \|… |
-| 0,630 | README.md:160 | scripts/metrik_tablolari.py | uretildi | … 0,657 \| 0,097 \| 0,000 \| 0,630 \|… |
-| 1,000 | README.md:161 | scripts/metrik_tablolari.py | uretildi | …*clf4 (seed=123)** \| 1,000 \| 1,000 \| 0,000 \| 0,000 … |
-| 1,000 | README.md:161 | scripts/metrik_tablolari.py | uretildi | …(seed=123)** \| 1,000 \| 1,000 \| 0,000 \| 0,000 \| 0,875 … |
-| 0,000 | README.md:161 | scripts/metrik_tablolari.py | uretildi | …23)** \| 1,000 \| 1,000 \| 0,000 \| 0,000 \| 0,875 \|… |
-| 0,000 | README.md:161 | scripts/metrik_tablolari.py | uretildi | … 1,000 \| 1,000 \| 0,000 \| 0,000 \| 0,875 \|… |
-| 0,875 | README.md:161 | scripts/metrik_tablolari.py | uretildi | … 1,000 \| 0,000 \| 0,000 \| 0,875 \|… |
-| 1,000 | README.md:162 | scripts/metrik_tablolari.py | uretildi | … keywords.py (regex) \| 1,000 \| 1,000 \| 1,000 \| 0,600 … |
-| 1,000 | README.md:162 | scripts/metrik_tablolari.py | uretildi | …ds.py (regex) \| 1,000 \| 1,000 \| 1,000 \| 0,600 \| 0,753 … |
-| 1,000 | README.md:162 | scripts/metrik_tablolari.py | uretildi | …regex) \| 1,000 \| 1,000 \| 1,000 \| 0,600 \| 0,753 \|… |
-| 0,600 | README.md:162 | scripts/metrik_tablolari.py | uretildi | … 1,000 \| 1,000 \| 1,000 \| 0,600 \| 0,753 \|… |
-| 0,753 | README.md:162 | scripts/metrik_tablolari.py | uretildi | … 1,000 \| 1,000 \| 0,600 \| 0,753 \|… |
-| 0,975 | README.md:182 | scripts/metrik_tablolari.py | uretildi | …çık cevap** \| 125 (80) \| 0,975 \| 0,921 \| 0,044 \| 0,845 … |
-| 0,921 | README.md:182 | scripts/metrik_tablolari.py | uretildi | …p** \| 125 (80) \| 0,975 \| 0,921 \| 0,044 \| 0,845 \| 0,689 … |
-| 0,044 | README.md:182 | scripts/metrik_tablolari.py | uretildi | …5 (80) \| 0,975 \| 0,921 \| 0,044 \| 0,845 \| 0,689 / 0,815 … |
-| 0,845 | README.md:182 | scripts/metrik_tablolari.py | uretildi | … 0,975 \| 0,921 \| 0,044 \| 0,845 \| 0,689 / 0,815 \|… |
-| 0,689 | README.md:182 | scripts/metrik_tablolari.py | uretildi | … 0,921 \| 0,044 \| 0,845 \| 0,689 / 0,815 \|… |
-| 0,815 | README.md:182 | scripts/metrik_tablolari.py | uretildi | … 0,044 \| 0,845 \| 0,689 / 0,815 \|… |
-| 0,833 | README.md:183 | scripts/metrik_tablolari.py | uretildi | … (kaçamak)** \| 42 (24) \| 0,833 \| 0,667 \| 0,111 \| 0,714 … |
-| 0,667 | README.md:183 | scripts/metrik_tablolari.py | uretildi | …k)** \| 42 (24) \| 0,833 \| 0,667 \| 0,111 \| 0,714 \| 0,611 … |
-| 0,111 | README.md:183 | scripts/metrik_tablolari.py | uretildi | …2 (24) \| 0,833 \| 0,667 \| 0,111 \| 0,714 \| 0,611 / 0,624 … |
-| 0,714 | README.md:183 | scripts/metrik_tablolari.py | uretildi | … 0,833 \| 0,667 \| 0,111 \| 0,714 \| 0,611 / 0,624 \|… |
-| 0,611 | README.md:183 | scripts/metrik_tablolari.py | uretildi | … 0,667 \| 0,111 \| 0,714 \| 0,611 / 0,624 \|… |
-| 0,624 | README.md:183 | scripts/metrik_tablolari.py | uretildi | … 0,111 \| 0,714 \| 0,611 / 0,624 \|… |
-| 0,975 | README.md:184 | scripts/metrik_tablolari.py | uretildi | …Açık cevap** \| 60 (40) \| 0,975 \| 0,893 \| 0,000 \| 0,759 … |
-| 0,893 | README.md:184 | scripts/metrik_tablolari.py | uretildi | …ap** \| 60 (40) \| 0,975 \| 0,893 \| 0,000 \| 0,759 \| 0,150 … |
-| 0,000 | README.md:184 | scripts/metrik_tablolari.py | uretildi | …0 (40) \| 0,975 \| 0,893 \| 0,000 \| 0,759 \| 0,150 / 0,681 … |
-| 0,759 | README.md:184 | scripts/metrik_tablolari.py | uretildi | … 0,975 \| 0,893 \| 0,000 \| 0,759 \| 0,150 / 0,681 \|… |
-| 0,150 | README.md:184 | scripts/metrik_tablolari.py | uretildi | … 0,893 \| 0,000 \| 0,759 \| 0,150 / 0,681 \|… |
-| 0,681 | README.md:184 | scripts/metrik_tablolari.py | uretildi | … 0,000 \| 0,759 \| 0,150 / 0,681 \|… |
-| 0,909 | README.md:185 | scripts/metrik_tablolari.py | uretildi | … (kaçamak)** \| 22 (11) \| 0,909 \| 0,571 \| 0,000 \| 0,565 … |
-| 0,571 | README.md:185 | scripts/metrik_tablolari.py | uretildi | …k)** \| 22 (11) \| 0,909 \| 0,571 \| 0,000 \| 0,565 \| 0,000 … |
-| 0,000 | README.md:185 | scripts/metrik_tablolari.py | uretildi | …2 (11) \| 0,909 \| 0,571 \| 0,000 \| 0,565 \| 0,000 / 0,377 … |
-| 0,565 | README.md:185 | scripts/metrik_tablolari.py | uretildi | … 0,909 \| 0,571 \| 0,000 \| 0,565 \| 0,000 / 0,377 \|… |
-| 0,000 | README.md:185 | scripts/metrik_tablolari.py | uretildi | … 0,571 \| 0,000 \| 0,565 \| 0,000 / 0,377 \|… |
-| 0,377 | README.md:185 | scripts/metrik_tablolari.py | uretildi | … 0,000 \| 0,565 \| 0,000 / 0,377 \|… |
-| 0.2 | README.md:188 | model adi | metrik degil | …ses ve ASR hattı (seda-v0.2)… |
-| 4,58 | README.md:196 | scripts/metrik_tablolari.py | uretildi | …\| Toplam ses süresi \| **4,58 saat** (medyan 11,7 sn, … |
-| 11,7 | README.md:196 | scripts/metrik_tablolari.py | uretildi | … \| **4,58 saat** (medyan 11,7 sn, maks 60,4 sn; ≥30 sn… |
-| 60,4 | README.md:196 | scripts/metrik_tablolari.py | uretildi | …** (medyan 11,7 sn, maks 60,4 sn; ≥30 sn: 109 kayıt) \|… |
-| %9,71 | README.md:197 | scripts/metrik_tablolari.py | uretildi | … (ortalama / medyan) \| **%9,71 / %7,14** \|… |
-| %7,14 | README.md:197 | scripts/metrik_tablolari.py | uretildi | …ma / medyan) \| **%9,71 / %7,14** \|… |
-| %9,41 | README.md:198 | scripts/metrik_tablolari.py | uretildi | …göre WER \| edge-tts: **%9,41** (n=537) · evren-voxcp… |
-| %10,00 | README.md:198 | scripts/metrik_tablolari.py | uretildi | …37) · evren-voxcpm2: **%10,00** (n=562) \|… |
-| %11,97 | README.md:199 | scripts/metrik_tablolari.py | uretildi | …eye göre WER \| 0-10sn: %11,97 → 10-20sn: %9,01 → 20… |
-| %9,01 | README.md:199 | scripts/metrik_tablolari.py | uretildi | …sn: %11,97 → 10-20sn: %9,01 → 20-30sn: %6,87 → 30… |
-| %6,87 | README.md:199 | scripts/metrik_tablolari.py | uretildi | …0sn: %9,01 → 20-30sn: %6,87 → 30sn+: %6,66 \|… |
-| %6,66 | README.md:199 | scripts/metrik_tablolari.py | uretildi | …-30sn: %6,87 → 30sn+: %6,66 \|… |
-| 118,2 | README.md:209 | scripts/metrik_tablolari.py | uretildi | … fp32 (model.onnx) \| 118,2 MB \| 8,9 ms (3,0 ms/örne… |
-| 8,9 | README.md:209 | scripts/metrik_tablolari.py | uretildi | …odel.onnx) \| 118,2 MB \| 8,9 ms (3,0 ms/örnek) \| 0,00… |
-| 3,0 | README.md:209 | scripts/metrik_tablolari.py | uretildi | …x) \| 118,2 MB \| 8,9 ms (3,0 ms/örnek) \| 0,0000 \| 0,8… |
-| 0,0000 | README.md:209 | scripts/metrik_tablolari.py | uretildi | … 8,9 ms (3,0 ms/örnek) \| 0,0000 \| 0,802 / 0,818 \| 0,833 … |
-| 0,802 | README.md:209 | scripts/metrik_tablolari.py | uretildi | …3,0 ms/örnek) \| 0,0000 \| 0,802 / 0,818 \| 0,833 \| 0,961 … |
-| 0,818 | README.md:209 | scripts/metrik_tablolari.py | uretildi | …rnek) \| 0,0000 \| 0,802 / 0,818 \| 0,833 \| 0,961 \|… |
-| 0,833 | README.md:209 | scripts/metrik_tablolari.py | uretildi | …0,0000 \| 0,802 / 0,818 \| 0,833 \| 0,961 \|… |
-| 0,961 | README.md:209 | scripts/metrik_tablolari.py | uretildi | … 0,802 / 0,818 \| 0,833 \| 0,961 \|… |
-| 79,8 | README.md:210 | scripts/metrik_tablolari.py | uretildi | …8 (model.int8.onnx) \| 79,8 MB \| 6,3 ms (2,1 ms/örne… |
-| 6,3 | README.md:210 | scripts/metrik_tablolari.py | uretildi | ….int8.onnx) \| 79,8 MB \| 6,3 ms (2,1 ms/örnek) \| 0,51… |
-| 2,1 | README.md:210 | scripts/metrik_tablolari.py | uretildi | …nx) \| 79,8 MB \| 6,3 ms (2,1 ms/örnek) \| 0,5105 \| 0,6… |
-| 0,5105 | README.md:210 | scripts/metrik_tablolari.py | uretildi | … 6,3 ms (2,1 ms/örnek) \| 0,5105 \| 0,673 / 0,739 \| 0,679 … |
-| 0,673 | README.md:210 | scripts/metrik_tablolari.py | uretildi | …2,1 ms/örnek) \| 0,5105 \| 0,673 / 0,739 \| 0,679 \| 0,882 … |
-| 0,739 | README.md:210 | scripts/metrik_tablolari.py | uretildi | …rnek) \| 0,5105 \| 0,673 / 0,739 \| 0,679 \| 0,882 \|… |
-| 0,679 | README.md:210 | scripts/metrik_tablolari.py | uretildi | …0,5105 \| 0,673 / 0,739 \| 0,679 \| 0,882 \|… |
-| 0,882 | README.md:210 | scripts/metrik_tablolari.py | uretildi | … 0,673 / 0,739 \| 0,679 \| 0,882 \|… |
-| 65,5 | README.md:213 | embedding_mb = clf4_onnx_olcum.json: embedding_mb | dogru | …Embedding tablosu (65,5 MB) dinamik MatMul nicem… |
-| 38,4 | README.md:213 | int8_kazanc_mb = türetilmiş: fp32_mb − int8_mb | dogru | …iği için int8 yalnızca 38,4 MB yer kazandırırken te… |
-| 12,9 | README.md:213 | int8_f1_kaybi_puan = türetilmiş: (fp32_test_temiz_f1 − int8_test_temiz_f1) × 100 | dogru | … (temiz) makro F1'ini **12,9 puan**, Kırmızı recall'u… |
-| 15,5 | README.md:213 | int8_kirmrec_kaybi_puan = türetilmiş: (fp32_test_temiz_kirmrec − int8_test_temiz_kirmrec) × 100 | dogru | …an**, Kırmızı recall'u **15,5 puan** düşürdü. Bu yüzde… |
-| 4.1 | README.md:219 | uygulama surum etiketi | metrik degil | …Android V4.1, 3 katmanlı çağrı koruma… |
-| 371,7 | README.md:225 | tab_a8_rss_mb = android_apk.json: tab_a8_tepe_rss_mb | dogru | …) \| ✅ Tamamlandı (tepe **371,7 MB** RSS, **0** çökme) \|… |
-| 255,2 | README.md:233 | apk_release_mb = android_apk.json: release_r8_mb | dogru | …rı:** Release APK (R8) **255,2 MB**, Google Play AAB **… |
-| 193,8 | README.md:233 | aab_release_mb = android_apk.json: aab_r8_mb | dogru | … MB**, Google Play AAB **193,8 MB**, CI Debug APK **287… |
-| 287,8 | README.md:233 | apk_debug_mb = android_apk.json: boyut_mb | dogru | …3,8 MB**, CI Debug APK **287,8 MB**. Büyük kısmı clf4… |
-| 118,2 | README.md:233 | fp32_mb = clf4_onnx_olcum.json: bicimler.fp32.boyut_mb | dogru | …Büyük kısmı clf4 fp32 (118,2 MB) ve seda-v0.2 model… |
-| 0.2 | README.md:233 | model adi | metrik degil | …p32 (118,2 MB) ve seda-v0.2 modellerinden gelir; AB… |
-| 0.2 | README.md:259 | model adi | metrik degil | … gerekmez. Gerçek seda-v0.2 ASR ve clf4 ONNX fp3… |
-| 0.2 | README.md:284 | model adi | metrik degil | …i indirir: models/seda-v0.2/ (sherpa-onnx Türkçe ak… |
-| 1.0 | README.md:284 | surum etiketi | metrik degil | …nnx/ (GitHub Release [v1.0-clf4](https://github.co… |
-| 1.0 | README.md:284 | URL/baglanti | metrik degil | …_hackathon/releases/tag/v1.0-clf4) üzerinden model.o… |
-| 127.0 | README.md:284 | URL/baglanti | metrik degil | …cab.txt). Demo **http://127.0.0.1:8765** adresinde açı… |
-| 0.1 | README.md:284 | URL/baglanti | metrik degil | …t). Demo **http://127.0.0.1:8765** adresinde açılır.… |
-| 0.2 | README.md:322 | model adi | metrik degil | …-onnx ile akışlı seda-v0.2, Türkçe normalizasyon v… |
-| 0.2 | README.md:324 | model adi | metrik degil | …/gürültü kanalı → seda-v0.2 ile **0 hatayla** işlen… |
-| %6,82 | README.md:336 | gercek_wer = gercek_test.json: wer.genel | dogru | …lk testte ortalama WER **%6,82**, dolandırıcılık yakala… |
-| %100 | README.md:336 | yeni_dolrec = test_yeni_senaryo.json: clf4.recall_dolandirici<br>gercek_dolrec = gercek_test.json: asr_girdi.recall_dolandirici<br>gercek_ref_f1 = gercek_test.json: referans_metin.makro_f1 | dogru | …olandırıcılık yakalama **%100** (2/2; 1 Kırmızı, 1 Sar… |
-| %0,0 | README.md:336 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch<br>gercek_fa = gercek_test.json: asr_girdi.yanlis_alarm_orani | dogru | …ramalarda yanlış alarm **%0,0** (0/2) ve makro F1 **0,… |
-| 0,889 | README.md:336 | gercek_f1 = gercek_test.json: asr_girdi.makro_f1 | dogru | …,0** (0/2) ve makro F1 **0,889** (referans metinde **1,… |
-| 1,000 | README.md:336 | yeni_dolrec = test_yeni_senaryo.json: clf4.recall_dolandirici<br>gercek_dolrec = gercek_test.json: asr_girdi.recall_dolandirici<br>gercek_ref_f1 = gercek_test.json: referans_metin.makro_f1 | dogru | …89** (referans metinde **1,000**) ölçüldü. **5 yaşlı ve… |
-| 78,5 | README.md:337 | tab_a8_bosta_pss_mb = android_apk.json: tab_a8_bosta_pss_mb | dogru | …tan uca çalışır (boşta **78,5 MB** PSS, seda-v0.2 yü… |
-| 0.2 | README.md:337 | model adi | metrik degil | … **78,5 MB** PSS, seda-v0.2 yükleme **9,0 sn**, cl… |
-| 9,0 | README.md:337 | tab_a8_asr_sn = android_apk.json: tab_a8_asr_yukleme_sn | dogru | …S, seda-v0.2 yükleme **9,0 sn**, clf4 yeniden yük… |
-| 6,47 | README.md:337 | tab_a8_clf4_sn = android_apk.json: tab_a8_clf4_yukleme_sn | dogru | …den yükleme ve çıkarım **6,47 sn**, tepe RSS **371,7 M… |
-| 371,7 | README.md:337 | tab_a8_rss_mb = android_apk.json: tab_a8_tepe_rss_mb | dogru | … **6,47 sn**, tepe RSS **371,7 MB**, **0** çökme). Tabl… |
-| %100 | README.md:347 | tasarim ozelligi (internetsiz calisma), olcum degil | metrik degil | …emo.py](setup_demo.py) \| %100 çevrimdışı canlı masaüst… |
-| 4.1 | README.md:357 | uygulama surum etiketi | metrik degil | …DOGRULAMA.md) \| Android V4.1 mimarisi, birim testleri… |
-| 2.0 | README.md:358 | lisans adi | metrik degil | … sonraki fazlar · Apache-2.0 (yalnızca bu repodaki ko… |
-| 2.0 | README.md:362 | lisans adi | metrik degil | …d ve belgeler:** [Apache-2.0](LICENSE).… |
-| 0.2 | README.md:364 | model adi | metrik degil | …  - seda-v0.2 (atasoglu/seda-v0.2, … |
-| 0.2 | README.md:364 | model adi | metrik degil | …a-v0.2 (atasoglu/seda-v0.2, Türkçe ASR): **CC-BY-S… |
-| 4.0 | README.md:364 | lisans adi | metrik degil | … Türkçe ASR): **CC-BY-SA-4.0**. setup_demo.py ve a… |
-| 2.0 | README.md:364 | lisans adi | metrik degil | …. Ticari faz için Apache-2.0 uyumlu bir ASR modeline … |
-| 1.0 | README.md:365 | surum etiketi | metrik degil | …kları: GitHub Release [v1.0-clf4](https://github.co… |
-| 1.0 | README.md:365 | URL/baglanti | metrik degil | …_hackathon/releases/tag/v1.0-clf4) üzerinden ayrı dağ… |
-| 2.0 | README.md:366 | lisans adi | metrik degil | … - sherpa-onnx: Apache-2.0.… |
+| 2.0 | README.md:11 | lisans adi | metrik degil | …[![Lisans: Apache-2.0](https://img.shields.io/… |
+| 2.0 | README.md:11 | URL/baglanti | metrik degil | ….io/badge/lisans-Apache--2.0-555555.svg)](LICENSE)… |
+| %94,2 | README.md:21 | fp32_test_dolrec = clf4_onnx_fp32_kiyas.json: test.asr.bert.recall_dolandirici | dogru | …\| **%94,2** \| **%6,3** \| **371,7 M… |
+| %6,3 | README.md:21 | fp32_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.bert.yanlis_alarm_orani | dogru | …\| **%94,2** \| **%6,3** \| **371,7 MB** \| **Yok… |
+| 371,7 | README.md:21 | tab_a8_rss_mb = android_apk.json: tab_a8_tepe_rss_mb | dogru | …**%94,2** \| **%6,3** \| **371,7 MB** \| **Yok** \|… |
+| 0.2 | README.md:33 | model adi | metrik degil | …Konuşma tanıma<br/>seda-v0.2"]… |
+| 0,940 | README.md:97 | scripts/metrik_tablolari.py | uretildi | … (3 tohum ort ± std)** \| 0,940 ± 0,012 \| 0,949 ± 0,018 … |
+| 0,012 | README.md:97 | scripts/metrik_tablolari.py | uretildi | …m ort ± std)** \| 0,940 ± 0,012 \| 0,949 ± 0,018 \| 0,000 … |
+| 0,949 | README.md:97 | scripts/metrik_tablolari.py | uretildi | …std)** \| 0,940 ± 0,012 \| 0,949 ± 0,018 \| 0,000 ± 0,000 … |
+| 0,018 | README.md:97 | scripts/metrik_tablolari.py | uretildi | … 0,940 ± 0,012 \| 0,949 ± 0,018 \| 0,000 ± 0,000 \| 0,000 … |
+| 0,000 | README.md:97 | scripts/metrik_tablolari.py | uretildi | … 0,012 \| 0,949 ± 0,018 \| 0,000 ± 0,000 \| 0,000 ± 0,000 … |
+| 0,000 | README.md:97 | scripts/metrik_tablolari.py | uretildi | … 0,949 ± 0,018 \| 0,000 ± 0,000 \| 0,000 ± 0,000 \| 0,780 … |
+| 0,000 | README.md:97 | scripts/metrik_tablolari.py | uretildi | … 0,018 \| 0,000 ± 0,000 \| 0,000 ± 0,000 \| 0,780 ± 0,008 … |
+| 0,000 | README.md:97 | scripts/metrik_tablolari.py | uretildi | … 0,000 ± 0,000 \| 0,000 ± 0,000 \| 0,780 ± 0,008 \|… |
+| 0,780 | README.md:97 | scripts/metrik_tablolari.py | uretildi | … 0,000 \| 0,000 ± 0,000 \| 0,780 ± 0,008 \|… |
+| 0,008 | README.md:97 | scripts/metrik_tablolari.py | uretildi | … 0,000 ± 0,000 \| 0,780 ± 0,008 \|… |
+| 0,962 | README.md:98 | scripts/metrik_tablolari.py | uretildi | … keywords.py (regex) \| 0,962 \| 0,885 \| 0,796 \| 0,426 … |
+| 0,885 | README.md:98 | scripts/metrik_tablolari.py | uretildi | …ds.py (regex) \| 0,962 \| 0,885 \| 0,796 \| 0,426 \| 0,643 … |
+| 0,796 | README.md:98 | scripts/metrik_tablolari.py | uretildi | …regex) \| 0,962 \| 0,885 \| 0,796 \| 0,426 \| 0,643 \|… |
+| 0,426 | README.md:98 | scripts/metrik_tablolari.py | uretildi | … 0,962 \| 0,885 \| 0,796 \| 0,426 \| 0,643 \|… |
+| 0,643 | README.md:98 | scripts/metrik_tablolari.py | uretildi | … 0,885 \| 0,796 \| 0,426 \| 0,643 \|… |
+| 0,827 | README.md:99 | scripts/metrik_tablolari.py | uretildi | …2 (yalnız temiz veri) \| 0,827 \| 0,786 \| 0,016 \| 0,000 … |
+| 0,786 | README.md:99 | scripts/metrik_tablolari.py | uretildi | …ız temiz veri) \| 0,827 \| 0,786 \| 0,016 \| 0,000 \| 0,740 … |
+| 0,016 | README.md:99 | scripts/metrik_tablolari.py | uretildi | … veri) \| 0,827 \| 0,786 \| 0,016 \| 0,000 \| 0,740 \|… |
+| 0,000 | README.md:99 | scripts/metrik_tablolari.py | uretildi | … 0,827 \| 0,786 \| 0,016 \| 0,000 \| 0,740 \|… |
+| 0,740 | README.md:99 | scripts/metrik_tablolari.py | uretildi | … 0,786 \| 0,016 \| 0,000 \| 0,740 \|… |
+| 0,923 | README.md:100 | scripts/metrik_tablolari.py | uretildi | …f3 (ASR-aug, 3 tohum) \| 0,923 ± 0,024 \| 0,853 ± 0,025 … |
+| 0,024 | README.md:100 | scripts/metrik_tablolari.py | uretildi | …-aug, 3 tohum) \| 0,923 ± 0,024 \| 0,853 ± 0,025 \| 0,042 … |
+| 0,853 | README.md:100 | scripts/metrik_tablolari.py | uretildi | …tohum) \| 0,923 ± 0,024 \| 0,853 ± 0,025 \| 0,042 ± 0,008 … |
+| 0,025 | README.md:100 | scripts/metrik_tablolari.py | uretildi | … 0,923 ± 0,024 \| 0,853 ± 0,025 \| 0,042 ± 0,008 \| 0,021 … |
+| 0,042 | README.md:100 | scripts/metrik_tablolari.py | uretildi | … 0,024 \| 0,853 ± 0,025 \| 0,042 ± 0,008 \| 0,021 ± 0,008 … |
+| 0,008 | README.md:100 | scripts/metrik_tablolari.py | uretildi | … 0,853 ± 0,025 \| 0,042 ± 0,008 \| 0,021 ± 0,008 \| 0,759 … |
+| 0,021 | README.md:100 | scripts/metrik_tablolari.py | uretildi | … 0,025 \| 0,042 ± 0,008 \| 0,021 ± 0,008 \| 0,759 ± 0,033 … |
+| 0,008 | README.md:100 | scripts/metrik_tablolari.py | uretildi | … 0,042 ± 0,008 \| 0,021 ± 0,008 \| 0,759 ± 0,033 \|… |
+| 0,759 | README.md:100 | scripts/metrik_tablolari.py | uretildi | … 0,008 \| 0,021 ± 0,008 \| 0,759 ± 0,033 \|… |
+| 0,033 | README.md:100 | scripts/metrik_tablolari.py | uretildi | … 0,021 ± 0,008 \| 0,759 ± 0,033 \|… |
+| 0,949 | README.md:101 | scripts/metrik_tablolari.py | uretildi | … (3 tohum ort ± std)** \| 0,949 ± 0,005 \| 0,857 ± 0,010 … |
+| 0,005 | README.md:101 | scripts/metrik_tablolari.py | uretildi | …m ort ± std)** \| 0,949 ± 0,005 \| 0,857 ± 0,010 \| 0,069 … |
+| 0,857 | README.md:101 | scripts/metrik_tablolari.py | uretildi | …std)** \| 0,949 ± 0,005 \| 0,857 ± 0,010 \| 0,069 ± 0,033 … |
+| 0,010 | README.md:101 | scripts/metrik_tablolari.py | uretildi | … 0,949 ± 0,005 \| 0,857 ± 0,010 \| 0,069 ± 0,033 \| 0,027 … |
+| 0,069 | README.md:101 | scripts/metrik_tablolari.py | uretildi | … 0,005 \| 0,857 ± 0,010 \| 0,069 ± 0,033 \| 0,027 ± 0,015 … |
+| 0,033 | README.md:101 | scripts/metrik_tablolari.py | uretildi | … 0,857 ± 0,010 \| 0,069 ± 0,033 \| 0,027 ± 0,015 \| 0,778 … |
+| 0,027 | README.md:101 | scripts/metrik_tablolari.py | uretildi | … 0,010 \| 0,069 ± 0,033 \| 0,027 ± 0,015 \| 0,778 ± 0,032 … |
+| 0,015 | README.md:101 | scripts/metrik_tablolari.py | uretildi | … 0,069 ± 0,033 \| 0,027 ± 0,015 \| 0,778 ± 0,032 \|… |
+| 0,778 | README.md:101 | scripts/metrik_tablolari.py | uretildi | … 0,033 \| 0,027 ± 0,015 \| 0,778 ± 0,032 \|… |
+| 0,032 | README.md:101 | scripts/metrik_tablolari.py | uretildi | … 0,027 ± 0,015 \| 0,778 ± 0,032 \|… |
+| 0,942 | README.md:102 | scripts/metrik_tablolari.py | uretildi | … fp32 (seed=123)** \| 0,942 \| 0,857 \| 0,063 \| 0,016 … |
+| 0,857 | README.md:102 | scripts/metrik_tablolari.py | uretildi | …(seed=123)** \| 0,942 \| 0,857 \| 0,063 \| 0,016 \| 0,818 … |
+| 0,063 | README.md:102 | scripts/metrik_tablolari.py | uretildi | …23)** \| 0,942 \| 0,857 \| 0,063 \| 0,016 \| 0,818 \|… |
+| 0,016 | README.md:102 | scripts/metrik_tablolari.py | uretildi | … 0,942 \| 0,857 \| 0,063 \| 0,016 \| 0,818 \|… |
+| 0,818 | README.md:102 | scripts/metrik_tablolari.py | uretildi | … 0,857 \| 0,063 \| 0,016 \| 0,818 \|… |
+| 0,971 | README.md:103 | scripts/metrik_tablolari.py | uretildi | … keywords.py (regex) \| 0,971 \| 0,881 \| 0,667 \| 0,365 … |
+| 0,881 | README.md:103 | scripts/metrik_tablolari.py | uretildi | …ds.py (regex) \| 0,971 \| 0,881 \| 0,667 \| 0,365 \| 0,771 … |
+| 0,667 | README.md:103 | scripts/metrik_tablolari.py | uretildi | …regex) \| 0,971 \| 0,881 \| 0,667 \| 0,365 \| 0,771 \|… |
+| 0,365 | README.md:103 | scripts/metrik_tablolari.py | uretildi | … 0,971 \| 0,881 \| 0,667 \| 0,365 \| 0,771 \|… |
+| 0,771 | README.md:103 | scripts/metrik_tablolari.py | uretildi | … 0,881 \| 0,667 \| 0,365 \| 0,771 \|… |
+| 0,843 | README.md:104 | scripts/metrik_tablolari.py | uretildi | …2 (yalnız temiz veri) \| 0,843 \| 0,714 \| 0,000 \| 0,000 … |
+| 0,714 | README.md:104 | scripts/metrik_tablolari.py | uretildi | …ız temiz veri) \| 0,843 \| 0,714 \| 0,000 \| 0,000 \| 0,664 … |
+| 0,000 | README.md:104 | scripts/metrik_tablolari.py | uretildi | … veri) \| 0,843 \| 0,714 \| 0,000 \| 0,000 \| 0,664 \|… |
+| 0,000 | README.md:104 | scripts/metrik_tablolari.py | uretildi | … 0,843 \| 0,714 \| 0,000 \| 0,000 \| 0,664 \|… |
+| 0,664 | README.md:104 | scripts/metrik_tablolari.py | uretildi | … 0,714 \| 0,000 \| 0,000 \| 0,664 \|… |
+| 0,948 | README.md:105 | scripts/metrik_tablolari.py | uretildi | …f3 (ASR-aug, 3 tohum) \| 0,948 ± 0,033 \| 0,829 ± 0,023 … |
+| 0,033 | README.md:105 | scripts/metrik_tablolari.py | uretildi | …-aug, 3 tohum) \| 0,948 ± 0,033 \| 0,829 ± 0,023 \| 0,011 … |
+| 0,829 | README.md:105 | scripts/metrik_tablolari.py | uretildi | …tohum) \| 0,948 ± 0,033 \| 0,829 ± 0,023 \| 0,011 ± 0,015 … |
+| 0,023 | README.md:105 | scripts/metrik_tablolari.py | uretildi | … 0,948 ± 0,033 \| 0,829 ± 0,023 \| 0,011 ± 0,015 \| 0,011 … |
+| 0,011 | README.md:105 | scripts/metrik_tablolari.py | uretildi | … 0,033 \| 0,829 ± 0,023 \| 0,011 ± 0,015 \| 0,011 ± 0,015 … |
+| 0,015 | README.md:105 | scripts/metrik_tablolari.py | uretildi | … 0,829 ± 0,023 \| 0,011 ± 0,015 \| 0,011 ± 0,015 \| 0,697 … |
+| 0,011 | README.md:105 | scripts/metrik_tablolari.py | uretildi | … 0,023 \| 0,011 ± 0,015 \| 0,011 ± 0,015 \| 0,697 ± 0,018 … |
+| 0,015 | README.md:105 | scripts/metrik_tablolari.py | uretildi | … 0,011 ± 0,015 \| 0,011 ± 0,015 \| 0,697 ± 0,018 \|… |
+| 0,697 | README.md:105 | scripts/metrik_tablolari.py | uretildi | … 0,015 \| 0,011 ± 0,015 \| 0,697 ± 0,018 \|… |
+| 0,018 | README.md:105 | scripts/metrik_tablolari.py | uretildi | … 0,011 ± 0,015 \| 0,697 ± 0,018 \|… |
+| 0,961 | README.md:106 | scripts/metrik_tablolari.py | uretildi | … (3 tohum ort ± std)** \| 0,961 ± 0,016 \| 0,829 ± 0,023 … |
+| 0,016 | README.md:106 | scripts/metrik_tablolari.py | uretildi | …m ort ± std)** \| 0,961 ± 0,016 \| 0,829 ± 0,023 \| 0,011 … |
+| 0,829 | README.md:106 | scripts/metrik_tablolari.py | uretildi | …std)** \| 0,961 ± 0,016 \| 0,829 ± 0,023 \| 0,011 ± 0,015 … |
+| 0,023 | README.md:106 | scripts/metrik_tablolari.py | uretildi | … 0,961 ± 0,016 \| 0,829 ± 0,023 \| 0,011 ± 0,015 \| 0,011 … |
+| 0,011 | README.md:106 | scripts/metrik_tablolari.py | uretildi | … 0,016 \| 0,829 ± 0,023 \| 0,011 ± 0,015 \| 0,011 ± 0,015 … |
+| 0,015 | README.md:106 | scripts/metrik_tablolari.py | uretildi | … 0,829 ± 0,023 \| 0,011 ± 0,015 \| 0,011 ± 0,015 \| 0,714 … |
+| 0,011 | README.md:106 | scripts/metrik_tablolari.py | uretildi | … 0,023 \| 0,011 ± 0,015 \| 0,011 ± 0,015 \| 0,714 ± 0,009 … |
+| 0,015 | README.md:106 | scripts/metrik_tablolari.py | uretildi | … 0,011 ± 0,015 \| 0,011 ± 0,015 \| 0,714 ± 0,009 \|… |
+| 0,714 | README.md:106 | scripts/metrik_tablolari.py | uretildi | … 0,015 \| 0,011 ± 0,015 \| 0,714 ± 0,009 \|… |
+| 0,009 | README.md:106 | scripts/metrik_tablolari.py | uretildi | … 0,011 ± 0,015 \| 0,714 ± 0,009 \|… |
+| 0,961 | README.md:107 | scripts/metrik_tablolari.py | uretildi | … fp32 (seed=123)** \| 0,961 \| 0,829 \| 0,000 \| 0,000 … |
+| 0,829 | README.md:107 | scripts/metrik_tablolari.py | uretildi | …(seed=123)** \| 0,961 \| 0,829 \| 0,000 \| 0,000 \| 0,714 … |
+| 0,000 | README.md:107 | scripts/metrik_tablolari.py | uretildi | …23)** \| 0,961 \| 0,829 \| 0,000 \| 0,000 \| 0,714 \|… |
+| 0,000 | README.md:107 | scripts/metrik_tablolari.py | uretildi | … 0,961 \| 0,829 \| 0,000 \| 0,000 \| 0,714 \|… |
+| 0,714 | README.md:107 | scripts/metrik_tablolari.py | uretildi | … 0,829 \| 0,000 \| 0,000 \| 0,714 \|… |
+| 0,843 | README.md:108 | scripts/metrik_tablolari.py | uretildi | … keywords.py (regex) \| 0,843 \| 0,657 \| 0,097 \| 0,000 … |
+| 0,657 | README.md:108 | scripts/metrik_tablolari.py | uretildi | …ds.py (regex) \| 0,843 \| 0,657 \| 0,097 \| 0,000 \| 0,630 … |
+| 0,097 | README.md:108 | scripts/metrik_tablolari.py | uretildi | …regex) \| 0,843 \| 0,657 \| 0,097 \| 0,000 \| 0,630 \|… |
+| 0,000 | README.md:108 | scripts/metrik_tablolari.py | uretildi | … 0,843 \| 0,657 \| 0,097 \| 0,000 \| 0,630 \|… |
+| 0,630 | README.md:108 | scripts/metrik_tablolari.py | uretildi | … 0,657 \| 0,097 \| 0,000 \| 0,630 \|… |
+| 1,000 | README.md:109 | scripts/metrik_tablolari.py | uretildi | …*clf4 (seed=123)** \| 1,000 \| 1,000 \| 0,000 \| 0,000 … |
+| 1,000 | README.md:109 | scripts/metrik_tablolari.py | uretildi | …(seed=123)** \| 1,000 \| 1,000 \| 0,000 \| 0,000 \| 0,875 … |
+| 0,000 | README.md:109 | scripts/metrik_tablolari.py | uretildi | …23)** \| 1,000 \| 1,000 \| 0,000 \| 0,000 \| 0,875 \|… |
+| 0,000 | README.md:109 | scripts/metrik_tablolari.py | uretildi | … 1,000 \| 1,000 \| 0,000 \| 0,000 \| 0,875 \|… |
+| 0,875 | README.md:109 | scripts/metrik_tablolari.py | uretildi | … 1,000 \| 0,000 \| 0,000 \| 0,875 \|… |
+| 1,000 | README.md:110 | scripts/metrik_tablolari.py | uretildi | … keywords.py (regex) \| 1,000 \| 1,000 \| 1,000 \| 0,600 … |
+| 1,000 | README.md:110 | scripts/metrik_tablolari.py | uretildi | …ds.py (regex) \| 1,000 \| 1,000 \| 1,000 \| 0,600 \| 0,753 … |
+| 1,000 | README.md:110 | scripts/metrik_tablolari.py | uretildi | …regex) \| 1,000 \| 1,000 \| 1,000 \| 0,600 \| 0,753 \|… |
+| 0,600 | README.md:110 | scripts/metrik_tablolari.py | uretildi | … 1,000 \| 1,000 \| 1,000 \| 0,600 \| 0,753 \|… |
+| 0,753 | README.md:110 | scripts/metrik_tablolari.py | uretildi | … 1,000 \| 1,000 \| 0,600 \| 0,753 \|… |
+| 0,975 | README.md:130 | scripts/metrik_tablolari.py | uretildi | …çık cevap** \| 125 (80) \| 0,975 \| 0,921 \| 0,044 \| 0,845 … |
+| 0,921 | README.md:130 | scripts/metrik_tablolari.py | uretildi | …p** \| 125 (80) \| 0,975 \| 0,921 \| 0,044 \| 0,845 \| 0,689 … |
+| 0,044 | README.md:130 | scripts/metrik_tablolari.py | uretildi | …5 (80) \| 0,975 \| 0,921 \| 0,044 \| 0,845 \| 0,689 / 0,815 … |
+| 0,845 | README.md:130 | scripts/metrik_tablolari.py | uretildi | … 0,975 \| 0,921 \| 0,044 \| 0,845 \| 0,689 / 0,815 \|… |
+| 0,689 | README.md:130 | scripts/metrik_tablolari.py | uretildi | … 0,921 \| 0,044 \| 0,845 \| 0,689 / 0,815 \|… |
+| 0,815 | README.md:130 | scripts/metrik_tablolari.py | uretildi | … 0,044 \| 0,845 \| 0,689 / 0,815 \|… |
+| 0,833 | README.md:131 | scripts/metrik_tablolari.py | uretildi | … (kaçamak)** \| 42 (24) \| 0,833 \| 0,667 \| 0,111 \| 0,714 … |
+| 0,667 | README.md:131 | scripts/metrik_tablolari.py | uretildi | …k)** \| 42 (24) \| 0,833 \| 0,667 \| 0,111 \| 0,714 \| 0,611 … |
+| 0,111 | README.md:131 | scripts/metrik_tablolari.py | uretildi | …2 (24) \| 0,833 \| 0,667 \| 0,111 \| 0,714 \| 0,611 / 0,624 … |
+| 0,714 | README.md:131 | scripts/metrik_tablolari.py | uretildi | … 0,833 \| 0,667 \| 0,111 \| 0,714 \| 0,611 / 0,624 \|… |
+| 0,611 | README.md:131 | scripts/metrik_tablolari.py | uretildi | … 0,667 \| 0,111 \| 0,714 \| 0,611 / 0,624 \|… |
+| 0,624 | README.md:131 | scripts/metrik_tablolari.py | uretildi | … 0,111 \| 0,714 \| 0,611 / 0,624 \|… |
+| 0,975 | README.md:132 | scripts/metrik_tablolari.py | uretildi | …Açık cevap** \| 60 (40) \| 0,975 \| 0,893 \| 0,000 \| 0,759 … |
+| 0,893 | README.md:132 | scripts/metrik_tablolari.py | uretildi | …ap** \| 60 (40) \| 0,975 \| 0,893 \| 0,000 \| 0,759 \| 0,150 … |
+| 0,000 | README.md:132 | scripts/metrik_tablolari.py | uretildi | …0 (40) \| 0,975 \| 0,893 \| 0,000 \| 0,759 \| 0,150 / 0,681 … |
+| 0,759 | README.md:132 | scripts/metrik_tablolari.py | uretildi | … 0,975 \| 0,893 \| 0,000 \| 0,759 \| 0,150 / 0,681 \|… |
+| 0,150 | README.md:132 | scripts/metrik_tablolari.py | uretildi | … 0,893 \| 0,000 \| 0,759 \| 0,150 / 0,681 \|… |
+| 0,681 | README.md:132 | scripts/metrik_tablolari.py | uretildi | … 0,000 \| 0,759 \| 0,150 / 0,681 \|… |
+| 0,909 | README.md:133 | scripts/metrik_tablolari.py | uretildi | … (kaçamak)** \| 22 (11) \| 0,909 \| 0,571 \| 0,000 \| 0,565 … |
+| 0,571 | README.md:133 | scripts/metrik_tablolari.py | uretildi | …k)** \| 22 (11) \| 0,909 \| 0,571 \| 0,000 \| 0,565 \| 0,000 … |
+| 0,000 | README.md:133 | scripts/metrik_tablolari.py | uretildi | …2 (11) \| 0,909 \| 0,571 \| 0,000 \| 0,565 \| 0,000 / 0,377 … |
+| 0,565 | README.md:133 | scripts/metrik_tablolari.py | uretildi | … 0,909 \| 0,571 \| 0,000 \| 0,565 \| 0,000 / 0,377 \|… |
+| 0,000 | README.md:133 | scripts/metrik_tablolari.py | uretildi | … 0,571 \| 0,000 \| 0,565 \| 0,000 / 0,377 \|… |
+| 0,377 | README.md:133 | scripts/metrik_tablolari.py | uretildi | … 0,000 \| 0,565 \| 0,000 / 0,377 \|… |
+| 4,58 | README.md:147 | scripts/metrik_tablolari.py | uretildi | …\| Toplam ses süresi \| **4,58 saat** (medyan 11,7 sn, … |
+| 11,7 | README.md:147 | scripts/metrik_tablolari.py | uretildi | … \| **4,58 saat** (medyan 11,7 sn, maks 60,4 sn; ≥30 sn… |
+| 60,4 | README.md:147 | scripts/metrik_tablolari.py | uretildi | …** (medyan 11,7 sn, maks 60,4 sn; ≥30 sn: 109 kayıt) \|… |
+| %9,71 | README.md:148 | scripts/metrik_tablolari.py | uretildi | … (ortalama / medyan) \| **%9,71 / %7,14** \|… |
+| %7,14 | README.md:148 | scripts/metrik_tablolari.py | uretildi | …ma / medyan) \| **%9,71 / %7,14** \|… |
+| %9,41 | README.md:149 | scripts/metrik_tablolari.py | uretildi | …göre WER \| edge-tts: **%9,41** (n=537) · evren-voxcp… |
+| %10,00 | README.md:149 | scripts/metrik_tablolari.py | uretildi | …37) · evren-voxcpm2: **%10,00** (n=562) \|… |
+| %11,97 | README.md:150 | scripts/metrik_tablolari.py | uretildi | …eye göre WER \| 0-10sn: %11,97 → 10-20sn: %9,01 → 20… |
+| %9,01 | README.md:150 | scripts/metrik_tablolari.py | uretildi | …sn: %11,97 → 10-20sn: %9,01 → 20-30sn: %6,87 → 30… |
+| %6,87 | README.md:150 | scripts/metrik_tablolari.py | uretildi | …0sn: %9,01 → 20-30sn: %6,87 → 30sn+: %6,66 \|… |
+| %6,66 | README.md:150 | scripts/metrik_tablolari.py | uretildi | …-30sn: %6,87 → 30sn+: %6,66 \|… |
+| 118,2 | README.md:163 | scripts/metrik_tablolari.py | uretildi | … fp32 (model.onnx) \| 118,2 MB \| 8,9 ms (3,0 ms/örne… |
+| 8,9 | README.md:163 | scripts/metrik_tablolari.py | uretildi | …odel.onnx) \| 118,2 MB \| 8,9 ms (3,0 ms/örnek) \| 0,00… |
+| 3,0 | README.md:163 | scripts/metrik_tablolari.py | uretildi | …x) \| 118,2 MB \| 8,9 ms (3,0 ms/örnek) \| 0,0000 \| 0,8… |
+| 0,0000 | README.md:163 | scripts/metrik_tablolari.py | uretildi | … 8,9 ms (3,0 ms/örnek) \| 0,0000 \| 0,802 / 0,818 \| 0,833 … |
+| 0,802 | README.md:163 | scripts/metrik_tablolari.py | uretildi | …3,0 ms/örnek) \| 0,0000 \| 0,802 / 0,818 \| 0,833 \| 0,961 … |
+| 0,818 | README.md:163 | scripts/metrik_tablolari.py | uretildi | …rnek) \| 0,0000 \| 0,802 / 0,818 \| 0,833 \| 0,961 \|… |
+| 0,833 | README.md:163 | scripts/metrik_tablolari.py | uretildi | …0,0000 \| 0,802 / 0,818 \| 0,833 \| 0,961 \|… |
+| 0,961 | README.md:163 | scripts/metrik_tablolari.py | uretildi | … 0,802 / 0,818 \| 0,833 \| 0,961 \|… |
+| 79,8 | README.md:164 | scripts/metrik_tablolari.py | uretildi | …8 (model.int8.onnx) \| 79,8 MB \| 6,3 ms (2,1 ms/örne… |
+| 6,3 | README.md:164 | scripts/metrik_tablolari.py | uretildi | ….int8.onnx) \| 79,8 MB \| 6,3 ms (2,1 ms/örnek) \| 0,51… |
+| 2,1 | README.md:164 | scripts/metrik_tablolari.py | uretildi | …nx) \| 79,8 MB \| 6,3 ms (2,1 ms/örnek) \| 0,5105 \| 0,6… |
+| 0,5105 | README.md:164 | scripts/metrik_tablolari.py | uretildi | … 6,3 ms (2,1 ms/örnek) \| 0,5105 \| 0,673 / 0,739 \| 0,679 … |
+| 0,673 | README.md:164 | scripts/metrik_tablolari.py | uretildi | …2,1 ms/örnek) \| 0,5105 \| 0,673 / 0,739 \| 0,679 \| 0,882 … |
+| 0,739 | README.md:164 | scripts/metrik_tablolari.py | uretildi | …rnek) \| 0,5105 \| 0,673 / 0,739 \| 0,679 \| 0,882 \|… |
+| 0,679 | README.md:164 | scripts/metrik_tablolari.py | uretildi | …0,5105 \| 0,673 / 0,739 \| 0,679 \| 0,882 \|… |
+| 0,882 | README.md:164 | scripts/metrik_tablolari.py | uretildi | … 0,673 / 0,739 \| 0,679 \| 0,882 \|… |
+| 38,4 | README.md:167 | int8_kazanc_mb = türetilmiş: fp32_mb − int8_mb | dogru | …int8 yalnızca 38,4 MB kazandırırken test … |
+| 12,9 | README.md:167 | int8_f1_kaybi_puan = türetilmiş: (fp32_test_temiz_f1 − int8_test_temiz_f1) × 100 | dogru | … (temiz) makro F1'ini **12,9 puan**, Kırmızı recall'u… |
+| 15,5 | README.md:167 | int8_kirmrec_kaybi_puan = türetilmiş: (fp32_test_temiz_kirmrec − int8_test_temiz_kirmrec) × 100 | dogru | …an**, Kırmızı recall'u **15,5 puan** düşürdü; bu yüzde… |
+| 65,5 | README.md:167 | embedding_mb = clf4_onnx_olcum.json: embedding_mb | dogru | …ildi. Embedding tablosu (65,5 MB) dinamik nicemlemeden… |
+| 255,2 | README.md:190 | apk_release_mb = android_apk.json: release_r8_mb | dogru | …boyutları: release APK **255,2 MB**, Google Play AAB **… |
+| 193,8 | README.md:190 | aab_release_mb = android_apk.json: aab_r8_mb | dogru | … MB**, Google Play AAB **193,8 MB**, debug APK **287,8 … |
+| 287,8 | README.md:190 | apk_debug_mb = android_apk.json: boyut_mb | dogru | …*193,8 MB**, debug APK **287,8 MB**. Ayrıntılar: [Andro… |
+| 3.11 | README.md:214 | surum | metrik degil | …asaüstü demo için Python 3.11 veya üzeri yeterlidir; P… |
+| 0.2 | README.md:239 | model adi | metrik degil | …i indirir: models/seda-v0.2/ (sherpa-onnx Türkçe ak… |
+| 1.0 | README.md:239 | surum etiketi | metrik degil | …nnx/ (GitHub Release [v1.0-clf4](https://github.co… |
+| 1.0 | README.md:239 | URL/baglanti | metrik degil | …_hackathon/releases/tag/v1.0-clf4) üzerinden model.o… |
+| 127.0 | README.md:239 | URL/baglanti | metrik degil | …cab.txt). Demo **http://127.0.0.1:8765** adresinde açı… |
+| 0.1 | README.md:239 | URL/baglanti | metrik degil | …t). Demo **http://127.0.0.1:8765** adresinde açılır.… |
+| 0.2 | README.md:277 | model adi | metrik degil | …-onnx ile akışlı seda-v0.2, Türkçe normalizasyon v… |
+| 0.2 | README.md:279 | model adi | metrik degil | …/gürültü kanalı → seda-v0.2 ile **0 hatayla** işlen… |
+| %6,82 | README.md:289 | gercek_wer = gercek_test.json: wer.genel | dogru | …lk testte ortalama WER **%6,82**, dolandırıcılık yakala… |
+| %100 | README.md:289 | yeni_dolrec = test_yeni_senaryo.json: clf4.recall_dolandirici<br>gercek_dolrec = gercek_test.json: asr_girdi.recall_dolandirici<br>gercek_ref_f1 = gercek_test.json: referans_metin.makro_f1 | dogru | …olandırıcılık yakalama **%100** (2/2; 1 Kırmızı, 1 Sar… |
+| %0,0 | README.md:289 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch<br>gercek_fa = gercek_test.json: asr_girdi.yanlis_alarm_orani | dogru | …ramalarda yanlış alarm **%0,0** (0/2) ve makro F1 **0,… |
+| 0,889 | README.md:289 | gercek_f1 = gercek_test.json: asr_girdi.makro_f1 | dogru | …,0** (0/2) ve makro F1 **0,889** (referans metinde **1,… |
+| 1,000 | README.md:289 | yeni_dolrec = test_yeni_senaryo.json: clf4.recall_dolandirici<br>gercek_dolrec = gercek_test.json: asr_girdi.recall_dolandirici<br>gercek_ref_f1 = gercek_test.json: referans_metin.makro_f1 | dogru | …89** (referans metinde **1,000**) ölçüldü. **5 yaşlı ve… |
+| 78,5 | README.md:290 | tab_a8_bosta_pss_mb = android_apk.json: tab_a8_bosta_pss_mb | dogru | …tan uca çalışır (boşta **78,5 MB** PSS, seda-v0.2 yü… |
+| 0.2 | README.md:290 | model adi | metrik degil | … **78,5 MB** PSS, seda-v0.2 yükleme **9,0 sn**, cl… |
+| 9,0 | README.md:290 | tab_a8_asr_sn = android_apk.json: tab_a8_asr_yukleme_sn | dogru | …S, seda-v0.2 yükleme **9,0 sn**, clf4 yeniden yük… |
+| 6,47 | README.md:290 | tab_a8_clf4_sn = android_apk.json: tab_a8_clf4_yukleme_sn | dogru | …den yükleme ve çıkarım **6,47 sn**, tepe RSS **371,7 M… |
+| 371,7 | README.md:290 | tab_a8_rss_mb = android_apk.json: tab_a8_tepe_rss_mb | dogru | … **6,47 sn**, tepe RSS **371,7 MB**, **0** çökme). Tabl… |
+| 2.0 | README.md:312 | lisans adi | metrik degil | …d ve belgeler:** [Apache-2.0](LICENSE).… |
+| 0.2 | README.md:314 | model adi | metrik degil | …  - seda-v0.2 (atasoglu/seda-v0.2, … |
+| 0.2 | README.md:314 | model adi | metrik degil | …a-v0.2 (atasoglu/seda-v0.2, Türkçe ASR): **CC-BY-S… |
+| 4.0 | README.md:314 | lisans adi | metrik degil | … Türkçe ASR): **CC-BY-SA-4.0**. setup_demo.py ve a… |
+| 2.0 | README.md:314 | lisans adi | metrik degil | …. Ticari faz için Apache-2.0 uyumlu bir ASR modeline … |
+| 1.0 | README.md:315 | surum etiketi | metrik degil | …kları: GitHub Release [v1.0-clf4](https://github.co… |
+| 1.0 | README.md:315 | URL/baglanti | metrik degil | …_hackathon/releases/tag/v1.0-clf4) üzerinden ayrı dağ… |
+| 2.0 | README.md:316 | lisans adi | metrik degil | … - sherpa-onnx: Apache-2.0.… |
 | 0.2 | docs/BASVURU_TASLAGI.md:13 | model adi | metrik degil | …kışlı Türkçe ASR (seda-v0.2, sherpa-onnx CPU) + çok… |
 | 4.1 | docs/BASVURU_TASLAGI.md:52 | bolum basligi numarasi | metrik degil | …### 4.1. Veri Seti ve Sızıntısız… |
 | 0.2 | docs/BASVURU_TASLAGI.md:58 | model adi | metrik degil | …tü kanalı → yerel seda-v0.2 ASR'dan geçirildi (**4,… |

@@ -1,147 +1,95 @@
 <div align="center">
 
-# 🛡️ Uyanık
+# Uyanık
 
-### Telefon dolandırıcılığına karşı 65+ yaş için cihaz üzerinde çalışan Türkçe yapay zekâ koruması
+**65 yaş üstü için, telefon dolandırıcılığına karşı cihaz üzerinde çalışan Türkçe yapay zekâ**
 
-**Çağrıyı dinlemez · Ses kaydetmez · İnternet izni istemez · Yaşlıyı yalnız bırakmaz**
+Çağrıyı dinlemez. Ses kaydetmez. İnternet izni istemez.
 
 [![Android CI](https://github.com/furkancmc/turkcell_hackathon/actions/workflows/android.yml/badge.svg)](https://github.com/furkancmc/turkcell_hackathon/actions/workflows/android.yml)
 [![Python CI](https://github.com/furkancmc/turkcell_hackathon/actions/workflows/python.yml/badge.svg)](https://github.com/furkancmc/turkcell_hackathon/actions/workflows/python.yml)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-0F4C81.svg)](#-hızlı-başlangıç)
-[![Android 10+](https://img.shields.io/badge/Android-10%2B%20Compose-1B5E20.svg)](#-android-uygulaması-ve-cihaz-doğrulaması)
-[![Çevrimdışı](https://img.shields.io/badge/Çalışma-100%25%20Çevrimdışı%20%7C%200%20KB%20Ağ-16A34A.svg)](#-mimari)
-[![Model Release](https://img.shields.io/badge/Model-clf4%20ONNX%20fp32%20(v1.0--clf4)-2563EB.svg)](https://github.com/furkancmc/turkcell_hackathon/releases/tag/v1.0-clf4)
-[![Lisans](https://img.shields.io/badge/Lisans-Apache--2.0-64748B.svg)](LICENSE)
+[![Lisans: Apache-2.0](https://img.shields.io/badge/lisans-Apache--2.0-555555.svg)](LICENSE)
 
-*Turkcell "Yarının Teknoloji Liderleri" 2026–2027 · Tema: Yapay Zekâ, Veri Bilimi ve Akıllı Sistemler · Ekip Emocanlar*
-
-[**Hızlı Bakış**](#-hızlı-bakış) ·
-[**Demo ve Video**](#-demo-ve-video) ·
-[**Mimari**](#-mimari) ·
-[**Sonuçlar**](#-ölçüm-sonuçları) ·
-[**Android ve Cihaz**](#-android-uygulaması-ve-cihaz-doğrulaması) ·
-[**Hızlı Başlangıç**](#-hızlı-başlangıç) ·
-[**Sınırlar**](#-bilinen-sınırlar-dürüst-notlar) ·
-[**Belgeler**](#-depo-haritası)
+[Nasıl çalışır](#nasıl-çalışır) · [Sonuçlar](#sonuçlar) · [Android](#android-uygulaması) · [Kurulum](#kurulum) · [Sınırlar](#bilinen-sınırlar) · [Belgeler](#depo-haritası)
 
 </div>
 
----
+Telefon dolandırıcıları kendilerini polis, savcı veya banka görevlisi olarak tanıtır ve en çok yaşlıları hedef alır. Android 10 ve sonrası, üçüncü taraf uygulamaların çağrı sesini dinlemesine izin vermez. Uyanık bu yüzden çağrıyı değil **kullanıcının kendi anlatımını** analiz eder: kullanıcı görüşmede ne söylendiğini 10 saniyede anlatır, uygulama riski telefonun içinde değerlendirir ve ne yapması gerektiğini söyler.
 
-## 📌 Hızlı Bakış
+| Dolandırıcılığı yakalama | Normal çağrıda yanlış alarm | Tepe bellek (Galaxy Tab A8) | Buluta gönderilen veri |
+|:---:|:---:|:---:|:---:|
+| **%94,2** | **%6,3** | **371,7 MB** | **Yok** |
 
-65 yaş üstü kullanıcılar polis, savcı, banka, telekom ve e-Devlet/SGK kılığındaki telefon dolandırıcılarının ana hedefidir. Android 10+ üçüncü taraf uygulamalara canlı çağrı sesini kapattığı için çağrıyı dinleyerek koruma sürdürülebilir değildir. Uyanık bu sınırın içinde kalır: **şüphe anında kullanıcının kendi anlatımını** cihaz içinde analiz eder, uzun yabancı aramalarda **sesi dinlemeden** hatırlatma yapar.
+<sub>İlk iki değer, eğitimde hiç görülmemiş senaryolardan oluşan 167 sentetik kayıtlık test kümesindendir. Kaynaklar: [model ölçümü](eval/sonuc/clf4_onnx_fp32_kiyas.json), [cihaz ölçümü](eval/cihaz_olcum/samsung_SM-X207.json).</sub>
 
-| Ölçüt | Sonuç | Kanıt |
-|---|---|---|
-| Görülmemiş senaryo ailesinde yakalama (`test`, n=167, ASR) | **%94,2** | [clf4_onnx_fp32_kiyas.json](eval/sonuc/clf4_onnx_fp32_kiyas.json) |
-| Aynı kümede normal aramalarda yanlış alarm | **%6,3** (anahtar kelime yöntemi: **%66,7**) | [clf4_onnx_fp32_kiyas.json](eval/sonuc/clf4_onnx_fp32_kiyas.json) |
-| Görülmemiş üretici model üslubunda (`test_model`, n=82) | yakalama **%96,1**, yanlış alarm **%0,0** | [clf4_onnx_fp32_kiyas.json](eval/sonuc/clf4_onnx_fp32_kiyas.json) |
-| Sentetik ses ve telefon kanalı hattı | **1099** kayıt, **4,58 saat**, **0** hata | [ses_ozet.json](eval/sonuc/ses_ozet.json) |
-| İlk gerçek ses testi (2 katılımcı, 4 kayıt) | WER **%6,82**, yakalama **%100**, yanlış alarm **%0,0** | [gercek_test.json](eval/sonuc/gercek_test.json) |
-| Fiziksel Samsung Galaxy Tab A8 (`SM-X207`, ARM64) | tepe bellek **371,7 MB** RSS, **0** çökme | [samsung_SM-X207.json](eval/cihaz_olcum/samsung_SM-X207.json) |
-| Android birim testleri | **149 / 149** geçti | [Android CI](https://github.com/furkancmc/turkcell_hackathon/actions/workflows/android.yml) |
-| Maliyet ve gizlilik | bulut çıkarım maliyeti yok, `INTERNET` izni yok | [android/README.md](android/README.md) |
+![Uyanık masaüstü demosu](docs/gorseller/canli_demo.png)
 
-> [!NOTE]
-> Ana metrikler sentetik veri üzerindedir. İlk gerçek ses testi küçük bir ön doğrulamadır ve **SIM kartlı telefonda hücresel çağrı testi henüz yapılmamıştır**. Ayrıntı: [Bilinen Sınırlar](#-bilinen-sınırlar-dürüst-notlar).
+**[Bir dakikalık demo videosu](docs/video/uyanik_demo.mp4)** (Türkçe sesli, [altyazı](docs/video/uyanik_demo.srt))
 
-![Uyanık genel performans özeti](eval/grafikler/08_cihaz_bellek_ve_genelleme.svg)
-
----
-
-## 🎬 Demo ve Video
-
-- **Demo videosu (1920×1080, 1 dk, Türkçe sesli):** [docs/video/uyanik_demo.mp4](docs/video/uyanik_demo.mp4) · **Altyazı:** [docs/video/uyanik_demo.srt](docs/video/uyanik_demo.srt)
-- **Canlı masaüstü demo:** `python -m demo.app --open` komutu %100 çevrimdışı çalışır. Mikrofondan konuşabilir, `.wav` yükleyebilir veya hazır senaryolarda **BERT ile anahtar kelime yöntemini** yan yana görebilirsiniz.
-
-![Uyanık canlı masaüstü demo arayüzü](docs/gorseller/canli_demo.png)
-
----
-
-## 🧩 Mimari
-
-Uyanık çağrıyı dinlemeden, kullanıcıyı her aramada rahatsız etmeden **3 katmanlı** koruma sağlar:
-
-| Katman | Ne zaman devreye girer? | Ne yapar? | Çözdüğü sorun |
-|---|---|---|---|
-| **1. Görüşme içi hatırlatma** | Rehber dışı gelen arama **4 dk**'yı geçerse (ses dinlenmez) | Sakin bildirim: *"Polis/savcı/banka asla para veya şifre istemez"*. **6 dk**'da *"Yakınına haber ver"* bildirimi; hazır SMS'i kullanıcı tek dokunuşla gönderir | Dolandırıcının hattı kapatmadan yaşlıyı bankaya yürütmesi |
-| **2. Tek tuş danışman** | Kullanıcı ana ekrandaki büyük tuşa istediği an basar | 10 sn sesli anlatım → cihaz içi analiz → Yeşil / Sarı / Kırmızı + tek tuşla yakını arama | Şüphe anında güvenilir sesli yardımcı |
-| **3. Çağrı sonrası kontrol** | Yalnızca **gelen + rehber dışı + güvenli listede olmayan + ≥45 sn** çağrı bitince | Sesli soru sorar; *"Tanıdığımdı, Bir Daha Sorma"* numarayı tuzlu hash ile yerel beyaz listeye alır | Kısa ve tanıdık aramalarda hiç çıkmadan nadir uzun yabancı aramaları yakalamak |
+## Nasıl çalışır
 
 ```mermaid
 flowchart LR
-    subgraph T["Tetikleyiciler (çağrı sesi dinlenmez)"]
-        A1["Katman 1: yabancı arama ≥4 dk"]
-        A2["Katman 2: Biri Aradı / Şüphelendim tuşu"]
-        A3["Katman 3: ≥45 sn yabancı çağrı sonrası"]
-    end
-    subgraph D["Cihaz içi hat (0 KB ağ, ses diske yazılmaz)"]
-        B1["Mikrofon → yalnız RAM"]
-        B2["Akışlı Türkçe ASR: seda-v0.2"]
-        B3["Çok etiketli BERT: clf4 ONNX fp32"]
-        B4["6 sinyal + iki kademeli karar"]
-        B1 --> B2 --> B3 --> B4
-    end
-    A1 --> B1
-    A2 --> B1
-    A3 --> B1
-    B4 --> G["YEŞİL: sinyal yok, sakin onay"]
-    B4 --> S["SARI: en az 1 sinyal, yalnız kullanıcıya uyarı"]
-    B4 --> K["KIRMIZI: tam ekran uyarı, HEMEN ARA ve hazır SMS"]
-    style G fill:#DCFCE7,stroke:#16A34A,color:#14532D
-    style S fill:#FEF3C7,stroke:#D97706,color:#92400E
-    style K fill:#FEE2E2,stroke:#DC2626,color:#991B1B
+    A["Kullanıcının<br/>sesli anlatımı"] --> B["Konuşma tanıma<br/>seda-v0.2"]
+    B --> C["Sınıflandırma<br/>Türkçe BERT (clf4)"]
+    C --> D["6 dolandırıcılık<br/>sinyali"]
+    D --> E["Karar<br/>Yeşil / Sarı / Kırmızı"]
 ```
 
-![Uyanık cihaz içi koruma ve karar mimarisi](eval/grafikler/00_sistem_mimarisi_ve_karar.svg)
+Tüm adımlar cihazda çalışır; ses yalnızca bellekte tutulur, diske yazılmaz.
+
+### Üç koruma katmanı
+
+| Katman | Ne zaman | Ne yapar |
+|---|---|---|
+| **Görüşme sırasında** | Rehber dışı gelen arama 4 dakikayı geçince | Sesi dinlemeden hatırlatır: polis, savcı ve banka para veya şifre istemez. 6. dakikada yakına haber vermeyi önerir. |
+| **İstendiğinde** | Kullanıcı ana ekrandaki tuşa basınca | 10 saniyelik anlatımı analiz eder, sonucu gösterir ve yakını tek dokunuşla aratır. |
+| **Görüşmeden sonra** | Rehberde ve güvenli listede olmayan, en az 45 saniyelik gelen arama bitince | Görüşmeyi sorar. Tanıdık numara bir daha sorulmamak üzere güvenli listeye alınabilir. |
 
 ### Karar kuralı
 
-| Sinyal | Rol |
+| Karar | Koşul |
 |---|---|
-| `resmi_kimlik_iddiasi`, `para_altin_talebi`, `tehdit_aciliyet`, `sifre_bilgi_talebi` | **Güçlü** |
-| `gizlilik_telkini`, `kurye_teslim` | Destekleyici |
+| **Yeşil** | Hiçbir sinyal yok |
+| **Sarı** | En az bir sinyal var, Kırmızı koşulu sağlanmıyor |
+| **Kırmızı** | En az iki güçlü sinyal **veya** bir güçlü sinyal ile gizlilik telkini |
 
-- 🟢 **Yeşil:** sinyal yok.
-- 🟡 **Sarı:** en az 1 sinyal var, Kırmızı koşulu sağlanmıyor.
-- 🔴 **Kırmızı:** **≥2 güçlü sinyal** veya **1 güçlü sinyal + `gizlilik_telkini`**.
+Güçlü sinyaller: resmî kimlik iddiası, para veya altın talebi, tehdit ve aciliyet, şifre veya bilgi talebi. Destekleyici sinyaller: gizlilik telkini ve kurye ile teslim.
 
-> [!IMPORTANT]
-> **Yakına haber verme:** Otomatik arka plan bildirimi (FCM / BiP) **Faz 2**'dedir. Şu an Kırmızı uyarıda ve 6. dakika bildiriminde kullanıcı yakınını **tek dokunuşla arar veya hazır mesajı kendisi gönderir** (`ACTION_DIAL` / `ACTION_SENDTO`). Uygulama `INTERNET` ve `SEND_SMS` izni istemez; hiçbir mesaj kendiliğinden gönderilmez.
+### Gizlilik
 
-**Gizlilik (tasarım gereği):** Manifestte `INTERNET`, `READ_CALL_LOG`, `READ_SMS`, `RECEIVE_SMS`, `SEND_SMS` ve `ACCESSIBILITY_SERVICE` izinleri bilerek yoktur (`ManifestSecurityTest` denetler). Ses yalnızca bellekte işlenir; numaralar cihaz içi anahtarla özetlenerek (HMAC) saklanır.
+Uygulama `INTERNET`, `READ_CALL_LOG`, `READ_SMS`, `RECEIVE_SMS`, `SEND_SMS` ve `ACCESSIBILITY_SERVICE` izinlerini istemez; bunu `ManifestSecurityTest` denetler. Numaralar cihaz içi anahtarla özetlenerek (HMAC) saklanır. Hiçbir mesaj kendiliğinden gönderilmez: yakını arama veya hazır mesajı gönderme adımını kullanıcı tamamlar. Otomatik yakın bildirimi Faz 2'dedir.
 
-### 65+ dostu Android ekran akışı
+## Sonuçlar
 
-![Uyanık Android ekran akışı](docs/gorseller/mobil_ekranlar.svg)
+Model, eğitimde yer almayan iki ayrı kümede sınandı: **görülmemiş senaryolar** (`test`, 167 kayıt) ve **görülmemiş üretici modelin üslubu** (`test_model`, 82 kayıt). Aksi belirtilmedikçe girdi, telefon kanalından geçirilmiş sesin konuşma tanıma (ASR) çıktısıdır.
 
----
+### Karışıklık matrisi
 
-## 📊 Ölçüm Sonuçları
+![Uyanık ve anahtar kelime yöntemi için karışıklık matrisi](eval/grafikler/06_karisiklik_matrisi.svg)
 
-> [!TIP]
-> Tablolar elle yazılmaz: `python scripts/metrik_tablolari.py` bunları doğrudan `eval/sonuc/*.json` dosyalarından üretir ve CI `--check` ile denetler. Grafikler de `python -m eval.plot_results --tag clf4` ile aynı JSON'lardan çizilir. Metindeki her sayının kaynağı [docs/SAYI_DOGRULAMA.md](docs/SAYI_DOGRULAMA.md) dosyasındadır.
+Anahtar kelime yöntemi dolandırıcılığı biraz daha sık yakalar (104 çağrıda 101'e karşı 98), ancak bunu normal çağrıların üçte ikisinde alarm vererek yapar. Uyanık'ta yanlış alarm 63 normal çağrıda 42'den 4'e iner. Sürekli yanlış uyaran bir uygulama kısa sürede kapatılacağı için bu fark belirleyicidir.
 
-**Sızıntısız sabit bölmeler:**
+### Yanlış alarm
 
-| Bölme | Boyut | Ne ölçer? |
-|---|---:|---|
-| `train` / `val` | 718 (+130 hedefli yeni kayıt) / 132 | Eğitim ve eşik kalibrasyonu |
-| **`test`** | 167 | Eğitimde **hiç görülmemiş** senaryo aileleri (`sahte_yatirim` ve karşıt normal `sigorta`) |
-| **`test_model`** | 82 | Eğitimde **hiç görülmemiş** üretici LLM üslubu (`gemma-4-31b`) |
-| **`test_yeni`** | 12 | Yeni eklenen telekom, e-Devlet/SGK ve icra/vergi aileleri |
+![Üç kümede yanlış alarm oranları](eval/grafikler/01_bert_vs_regex.svg)
 
-### 1. Karar dağılımı ve karışıklık matrisi
+### Sinyal bazında başarım
 
-Aynı görülmemiş kümede iki yöntem yan yana: anahtar kelime yöntemi meşru bankacılık çağrılarını da alarm sayarken BERT normal çağrıların büyük kısmını Yeşil tutar.
+![Altı sinyalin F1 skorları](eval/grafikler/07_sinyal_isi_haritasi.svg)
 
-![Karar dağılımı ve karışıklık matrisi](eval/grafikler/06_karar_ve_karisiklik_matrisi.svg)
+En zayıf nokta, üslubu görülmemiş kayıtlarda kurye ile teslim sinyalidir.
 
-### 2. Neden yapay zekâ? BERT ve anahtar kelime karşılaştırması
+### Kaçamak cevaplar
 
-![BERT ve anahtar kelime yanlış alarm kıyası](eval/grafikler/01_bert_vs_regex.svg)
+![Açık ve kaçamak cevaplarda yakalama oranları](eval/grafikler/03_yarim_agiz.svg)
+
+Dolandırıcı çoğu zaman "kimseye söyleme" der ve kullanıcı olayı eksik anlatabilir. Bu durumda model yakalamayı büyük ölçüde sürdürür, ancak Kırmızı karar verme oranı belirgin biçimde düşer. Gerçek kullanıcı testlerinde öncelikle bu izlenecektir.
+
+### Ayrıntılı ölçümler
+
+<details>
+<summary>Tüm modeller ve kümeler</summary>
 
 <!-- METRIK:ana_kiyas -->
 | Küme | Girdi | Model | Dolandırıcı Recall | Kırmızı Recall | Yanlış Alarm | Kırmızı FA | Makro F1 |
@@ -162,19 +110,19 @@ Aynı görülmemiş kümede iki yöntem yan yana: anahtar kelime yöntemi meşru
 | **`test_yeni`** (n=12, telekom/e-Devlet/icra) | temiz | `keywords.py` (regex) | 1,000 | 1,000 | 1,000 | 0,600 | 0,753 |
 <!-- /METRIK -->
 
-### 3. Model gelişimi (`clf2 → clf3 → clf4`)
+`FA`: yanlış alarm. `val` eşik kalibrasyonunda kullanılmıştır; `test_yeni` yalnızca 12 kayıttır.
 
-![Sınıflandırıcı gelişimi](eval/grafikler/02_model_gelisimi.svg)
+</details>
 
-### 4. Sinyal bazında başarım (ısı haritası)
+<details>
+<summary>Model gelişimi (clf2, clf3, clf4)</summary>
 
-![Sinyal ısı haritası](eval/grafikler/07_sinyal_isi_haritasi.svg)
+![Sınıflandırıcı sürümlerinin karşılaştırması](eval/grafikler/02_model_gelisimi.svg)
 
-### 5. Kaçamak ("yarım ağız") cevap analizi
+</details>
 
-Yaşlı kullanıcı dolandırıcının telkiniyle bilgi saklamaya çalıştığında da model dolandırıcılığı yakalar; ancak bu dilimde Kırmızı recall düşer. Bu, gerçek kullanıcı testinde özellikle izlenecek zayıf noktadır.
-
-![Sinyal ve yarım ağız analizi](eval/grafikler/03_sinyal_ve_yarim_agiz.svg)
+<details>
+<summary>Kaçamak cevap tablosu</summary>
 
 <!-- METRIK:yarim_agiz -->
 | Küme (ASR) | Alt dilim | n (dolandırıcı) | BERT DolRec | BERT KırmRec | BERT Yanlış Alarm | BERT F1 | Regex FA / F1 |
@@ -185,9 +133,12 @@ Yaşlı kullanıcı dolandırıcının telkiniyle bilgi saklamaya çalıştığ�
 | `test_model` | **Yarım ağız (kaçamak)** | 22 (11) | 0,909 | 0,571 | 0,000 | 0,565 | 0,000 / 0,377 |
 <!-- /METRIK -->
 
-### 6. Sentetik ses ve ASR hattı (`seda-v0.2`)
+</details>
 
-![Ses ve WER analizi](eval/grafikler/04_ses_wer_analizi.svg)
+<details>
+<summary>Sentetik ses ve konuşma tanıma</summary>
+
+![Kayıt süresine göre WER](eval/grafikler/04_ses_wer_analizi.svg)
 
 <!-- METRIK:ses_ozeti -->
 | Metrik | Değer |
@@ -199,9 +150,12 @@ Yaşlı kullanıcı dolandırıcının telkiniyle bilgi saklamaya çalıştığ�
 | Süreye göre WER | `0-10sn`: %11,97 → `10-20sn`: %9,01 → `20-30sn`: %6,87 → `30sn+`: %6,66 |
 <!-- /METRIK -->
 
-### 7. ONNX kararı: `fp32` mi `int8` mi?
+</details>
 
-![ONNX fp32 ve int8 kıyası](eval/grafikler/05_onnx_fp32_vs_int8.svg)
+<details>
+<summary>ONNX biçimi: fp32 ve int8</summary>
+
+![fp32 ve int8 başarımı](eval/grafikler/05_onnx_fp32_vs_int8.svg)
 
 <!-- METRIK:onnx_kiyas -->
 | Biçim | Boyut | CPU süresi (batch=3) | Maks. logit farkı (PyTorch'a göre) | `test` temiz / ASR F1 | `test` temiz KırmRec | `test_model` ASR DolRec |
@@ -210,30 +164,33 @@ Yaşlı kullanıcı dolandırıcının telkiniyle bilgi saklamaya çalıştığ�
 | ONNX `int8` (`model.int8.onnx`) | 79,8 MB | 6,3 ms (2,1 ms/örnek) | 0,5105 | 0,673 / 0,739 | 0,679 | 0,882 |
 <!-- /METRIK -->
 
-Embedding tablosu (65,5 MB) dinamik MatMul nicemlemesinden etkilenmediği için `int8` yalnızca 38,4 MB yer kazandırırken `test` (temiz) makro F1'ini **12,9 puan**, Kırmızı recall'u **15,5 puan** düşürdü. Bu yüzden üretimde kayıpsız **`fp32` (`model.onnx`)** seçildi. Süreler geliştirme makinesi CPU'sunda ölçülmüştür; telefon ölçümü için [eval/cihaz_olcum/](eval/cihaz_olcum/) dizinine bakın.
+`int8` yalnızca 38,4 MB kazandırırken `test` (temiz) makro F1'ini **12,9 puan**, Kırmızı recall'u **15,5 puan** düşürdü; bu yüzden **`fp32`** seçildi. Embedding tablosu (65,5 MB) dinamik nicemlemeden etkilenmez. Süreler geliştirme makinesinin CPU'sunda ölçülmüştür.
 
----
+</details>
 
-## 📱 Android Uygulaması ve Cihaz Doğrulaması
+Tablolar ve grafikler elle yazılmaz; `eval/sonuc/*.json` ölçümlerinden üretilir. Metindeki sayıların kaynağı [sayı doğrulama tablosundadır](docs/SAYI_DOGRULAMA.md).
 
-Android V4.1, 3 katmanlı çağrı korumasını **tamamen çevrimdışı kişisel güvenlik uygulamasına** genişletir. `clf4` yalnızca çağrı sınıflandırması içindir; SMS ve bağlantı analizi ayrı çevrimdışı kural ve alan adı motorlarıyla çalışır. Teknik ayrıntı: [docs/ANDROID_VE_CIHAZ_DOGRULAMA.md](docs/ANDROID_VE_CIHAZ_DOGRULAMA.md).
+## Android uygulaması
 
-| Modül | Kapsam | Durum |
-|---|---|---|
-| **3 katmanlı çağrı koruması** | 4 dk / 6 dk uyarı, tek tuş danışman, çağrı sonrası kontrol | ✅ Tamamlandı |
-| **SMS ve bağlantı kalkanı, Akademi, Aile** | Sıfır izinli tarama (panodan veya paylaşımla), tıklanamaz önizleme, AES-256-GCM ile şifreli yakın kaydı, mini dersler | ✅ Tamamlandı (**149/149** birim testi) |
-| **Fiziksel ARM64 cihaz ölçümü** | Samsung Galaxy Tab A8 (`SM-X207`, Android 14) | ✅ Tamamlandı (tepe **371,7 MB** RSS, **0** çökme) |
-| **İlk gerçek ses testi ve ön görüşmeler** | 2 katılımcı, 4 kayıt; 5 yaşlı ve 3 yakınla görüşme | ✅ Tamamlandı ([sonuç şablonu](docs/kullanici_dogrulama/sonuc_sablonu.md)) |
-| **SIM kartlı telefonda hücresel çağrı testi** | Samsung / Xiaomi / Pixel telefonlarda aktif SIM ile çağrı tarama | ⏳ Sırada (Ocak 2027 iş paketi) |
+Kotlin ve Jetpack Compose ile yazılmıştır, Android 10 ve üzerinde çalışır. Çağrı korumasına ek olarak çevrimdışı SMS ve bağlantı kontrolü, güvenilir yakın kaydı ve kısa güvenlik dersleri içerir.
 
-| Fiziksel cihaz: Koruma | Fiziksel cihaz: Sesli asistan |
+| Koruma ekranı | Sesli asistan |
 |:---:|:---:|
-| <img src="docs/gorseller/cihaz_ve_arayuz/05_smx207_cockpit_protect_portrait.png" alt="SM-X207 Koruma ekranı" width="260"> | <img src="docs/gorseller/cihaz_ve_arayuz/03_smx207_cockpit_assistant_landscape.png" alt="SM-X207 Sesli asistan ekranı" width="480"> |
+| <img src="docs/gorseller/cihaz_ve_arayuz/05_smx207_cockpit_protect_portrait.png" alt="Koruma ekranı, Galaxy Tab A8" width="250"> | <img src="docs/gorseller/cihaz_ve_arayuz/03_smx207_cockpit_assistant_landscape.png" alt="Sesli asistan ekranı, Galaxy Tab A8" width="500"> |
 
-**Paket boyutları:** Release APK (R8) **255,2 MB**, Google Play AAB **193,8 MB**, CI Debug APK **287,8 MB**. Büyük kısmı `clf4` fp32 (118,2 MB) ve `seda-v0.2` modellerinden gelir; ABI bölme ve model küçültme yol haritasındadır.
+![Fiziksel cihazda bellek kullanımı](eval/grafikler/08_cihaz_bellek.svg)
+
+| Doğrulama | Durum |
+|---|---|
+| Birim testleri | 149 / 149 geçti |
+| Fiziksel ARM64 cihaz (Galaxy Tab A8) | Uçtan uca çalıştı, çökme yok |
+| Gerçek ses ön testi | 2 katılımcı, 4 kayıt tamamlandı |
+| SIM kartlı telefonda hücresel çağrı | **Henüz yapılmadı**, Ocak 2027'de planlı |
+
+Paket boyutları: release APK **255,2 MB**, Google Play AAB **193,8 MB**, debug APK **287,8 MB**. Ayrıntılar: [Android ve cihaz doğrulama](docs/ANDROID_VE_CIHAZ_DOGRULAMA.md).
 
 <details>
-<summary><b>Android uygulamasını derleme ve test etme</b></summary>
+<summary>Uygulamayı derleme ve test etme</summary>
 
 JDK 17 ve Android SDK gerekir. Her push'ta [Android CI](https://github.com/furkancmc/turkcell_hackathon/actions/workflows/android.yml) projeyi derler, birim testlerini çalıştırır ve debug APK'yı `uyanik-debug-apk` çıktısı olarak yükler.
 
@@ -252,11 +209,9 @@ Ayrıntılı notlar ve izin mimarisi: [android/README.md](android/README.md)
 
 </details>
 
----
+## Kurulum
 
-## 🚀 Hızlı Başlangıç
-
-PyTorch, GPU veya API anahtarı gerekmez. Gerçek `seda-v0.2` ASR ve `clf4` ONNX `fp32` modeli yerelde çalışır.
+Masaüstü demo için Python 3.11 veya üzeri yeterlidir; PyTorch, GPU veya API anahtarı gerekmez.
 
 **Windows (PowerShell)**
 
@@ -284,7 +239,7 @@ python -m demo.app --open
 `setup_demo.py` iki modeli indirir: `models/seda-v0.2/` (sherpa-onnx Türkçe akışlı ASR) ve `outputs/clf4/onnx/` (GitHub Release [`v1.0-clf4`](https://github.com/furkancmc/turkcell_hackathon/releases/tag/v1.0-clf4) üzerinden `model.onnx`, `esikler.json`, `tokenizer/vocab.txt`). Demo **http://127.0.0.1:8765** adresinde açılır.
 
 <details>
-<summary><b>Geliştirici ve yeniden üretim komutları</b></summary>
+<summary>Geliştirici ve yeniden üretim komutları</summary>
 
 Tam eğitim ve veri üretimi için `pip install -r requirements.txt` kullanılır (demo için yalnız `requirements-demo.txt` yeterlidir).
 
@@ -315,7 +270,7 @@ python -m eval.plot_results --tag clf4
 </details>
 
 <details>
-<summary><b>Adım adım geliştirme süreci</b></summary>
+<summary>Geliştirme süreci</summary>
 
 | Aşama | Yapılan iş | Çıktı |
 |---|---|---|
@@ -329,35 +284,30 @@ python -m eval.plot_results --tag clf4
 
 </details>
 
----
-
-## 🚧 Bilinen Sınırlar (Dürüst Notlar)
+## Bilinen sınırlar
 
 - **Veri ölçeği:** Ana kıyas metrikleri 1099 kayıtlık çok modelli sentetik ses ve telefon kanalı hattı üzerindendir. **2 katılımcıdan 4 gerçek ses kaydıyla** (Samsung Galaxy A14, Xiaomi Redmi 12) yapılan ilk testte ortalama WER **%6,82**, dolandırıcılık yakalama **%100** (2/2; 1 Kırmızı, 1 Sarı), normal aramalarda yanlış alarm **%0,0** (0/2) ve makro F1 **0,889** (referans metinde **1,000**) ölçüldü. **5 yaşlı ve 3 yakınla** ön görüşmeler tamamlandı ([gercek_test.json](eval/sonuc/gercek_test.json)). Örneklem küçük olduğu için bu sonuçlar geniş saha başarısı olarak genellenmez. Ocak–Şubat 2027'de 10 yaşlıdan 120 ses örneği, Mart–Nisan 2027'de 20 ailelik pilot planlanmıştır.
 - **SIM kartlı telefon testi yok:** Uygulama CI'da derlenir, **149/149** birim testini geçer ve **Samsung Galaxy Tab A8 (`SM-X207`, ARM64, Android 14)** fiziksel tablette uçtan uca çalışır (boşta **78,5 MB** PSS, `seda-v0.2` yükleme **9,0 sn**, `clf4` yeniden yükleme ve çıkarım **6,47 sn**, tepe RSS **371,7 MB**, **0** çökme). Tablet Wi-Fi modeli olduğundan **hücresel `CALL_SCREENING` rolü, gerçek arama zamanlayıcısı ve OEM pil kısıtları SIM kartlı telefonda henüz denenmemiştir**; Ocak 2027'de Samsung, Xiaomi ve Pixel telefonlarda yapılacaktır.
 - **SMS ve bağlantı kalkanı:** Çevrimdışı kural ve alan adı analizi yapar; bilinen kalıp içermeyen yeni sosyal mühendislik metinlerini yakalayamayabilir. Düşük riskli sonuç her zaman *"Bilinen Bir Tehdit Bulunamadı"* olarak sunulur; güvenlik garantisi verilmez.
 - **Geliştirme araçları:** Kod ve dokümantasyonun yazımında yapay zekâ kodlama asistanından yararlanılmıştır. Problem tanımı, mimari kararlar, veri ve deney tasarımı, deneylerin yürütülmesi ve yorumlanması ekibe aittir. Raporlanan tüm sayılar `eval/sonuc/*.json` ölçümlerinden gelir.
 
----
-
-## 📚 Depo Haritası
+## Depo haritası
 
 | Yol | İçerik |
 |---|---|
-| [demo/](demo/) · [setup_demo.py](setup_demo.py) | %100 çevrimdışı canlı masaüstü demo ve tek komutlu model indirici |
-| [android/](android/) | Kotlin + Jetpack Compose uygulaması ve birim testleri |
-| [classifier/](classifier/) · [asr/](asr/) · [data/](data/) | Sınıflandırıcı eğitimi/ONNX export, ASR ve WER hattı, taksonomi ve veri üretimi |
-| [eval/](eval/) | Kıyas, çok tohumlu eğitim, hata analizi, `plot_results.py`, `sonuc/*.json`, `grafikler/*.svg`, [cihaz_olcum/](eval/cihaz_olcum/) |
-| [scripts/](scripts/) | Sentetik ses hattı ([README_pipeline.md](README_pipeline.md)), metrik tabloları ve sayı doğrulama |
-| [docs/BASVURU_TASLAGI.md](docs/BASVURU_TASLAGI.md) | Turkcell değerlendirme kriterlerine göre başvuru raporu, iş modeli ve jüri soruları |
-| [docs/basvuru_metinleri.md](docs/basvuru_metinleri.md) · [docs/basvuru-dokumani-dolu.docx](docs/basvuru-dokumani-dolu.docx) | Resmî başvuru formunun metin kaynağı ve doldurulmuş hali ([eksikler](docs/BASVURU_KONTROL_LISTESI.md)) |
-| [docs/SUNUM_VE_VIDEO_SENARYOSU.md](docs/SUNUM_VE_VIDEO_SENARYOSU.md) · [docs/video/](docs/video/) | Final sunum akışı, demo video ve altyazısı |
-| [docs/PAZAR_VE_REKABET.md](docs/PAZAR_VE_REKABET.md) | Kaynaklı pazar ve rekabet analizi |
-| [docs/kullanici_dogrulama/](docs/kullanici_dogrulama/) | Kullanıcı doğrulama kiti ve ön saha bulguları |
-| [docs/ANDROID_VE_CIHAZ_DOGRULAMA.md](docs/ANDROID_VE_CIHAZ_DOGRULAMA.md) | Android V4.1 mimarisi, birim testleri, paket boyutları, gerçek cihaz görüntüleri |
-| [ROADMAP.md](ROADMAP.md) · [LICENSE](LICENSE) | Açık işler ve sonraki fazlar · Apache-2.0 (yalnızca bu repodaki kod ve belgeler) |
+| [demo/](demo/) | Çevrimdışı masaüstü demo |
+| [android/](android/) | Kotlin ve Jetpack Compose uygulaması |
+| [classifier/](classifier/) · [asr/](asr/) · [data/](data/) | Sınıflandırıcı, konuşma tanıma ve veri üretimi |
+| [eval/](eval/) | Ölçümler, sonuç dosyaları ve grafikler |
+| [scripts/](scripts/) | Sentetik ses hattı ([ayrıntılar](README_pipeline.md)), metrik tabloları ve sayı doğrulama |
+| [Başvuru raporu](docs/BASVURU_TASLAGI.md) | Değerlendirme kriterlerine göre rapor, iş modeli ve jüri soruları |
+| [Başvuru formu](docs/basvuru-dokumani-dolu.docx) | Doldurulmuş resmî form ([metin kaynağı](docs/basvuru_metinleri.md), [kontrol listesi](docs/BASVURU_KONTROL_LISTESI.md)) |
+| [Pazar ve rekabet](docs/PAZAR_VE_REKABET.md) | Kaynaklı pazar analizi |
+| [Kullanıcı doğrulama](docs/kullanici_dogrulama/) | Görüşme rehberi, rızaname ve test protokolü |
+| [Sunum ve video](docs/SUNUM_VE_VIDEO_SENARYOSU.md) | Sunum akışı ve video senaryosu |
+| [Yol haritası](ROADMAP.md) | Açık işler ve sonraki fazlar |
 
-### Lisans ve atıflar
+## Lisans ve atıflar
 
 - **Bu repodaki kod ve belgeler:** [Apache-2.0](LICENSE).
 - **Modeller repoya gömülü değildir**, ayrı indirilir ve kendi lisanslarına tabidir:
@@ -365,3 +315,7 @@ python -m eval.plot_results --tag clf4
   - `clf4` ağırlıkları: GitHub Release [`v1.0-clf4`](https://github.com/furkancmc/turkcell_hackathon/releases/tag/v1.0-clf4) üzerinden ayrı dağıtılır. Temel model `ytu-ce-cosmos/turkish-small-bert-uncased` (YTÜ COSMOS ekibine atıfla).
   - `sherpa-onnx`: Apache-2.0.
 - Gizli anahtarlar (`.env`) repoda bulunmaz; canlı demo API anahtarı istemez.
+
+---
+
+<sub>Ekip Emocanlar · Turkcell Yarının Teknoloji Liderleri 2026–2027 · Yapay Zekâ, Veri Bilimi ve Akıllı Sistemler</sub>

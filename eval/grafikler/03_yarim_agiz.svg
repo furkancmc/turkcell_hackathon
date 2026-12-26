@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 388" width="840" height="388" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" role="img" aria-label="Kaçamak cevaplarda başarım">
+  <rect x="0.5" y="0.5" width="839" height="387" rx="6" fill="#ffffff" stroke="#e1e4e8"/>
+  <text x="32.0" y="36.0" font-size="16" fill="#191919" font-weight="600" text-anchor="start">Kaçamak cevaplarda başarım</text>
+  <text x="32.0" y="57.0" font-size="12.5" fill="#666666" font-weight="400" text-anchor="start">Kullanıcı olayı eksik anlattığında Uyanık&#x27;ın yakalama oranları, ASR metni</text>
+  <rect x="32.0" y="77" width="10" height="10" rx="2" fill="#0f4a96"/>
+  <text x="48.0" y="86.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">Açık cevap</text>
+  <rect x="138.0" y="77" width="10" height="10" rx="2" fill="#84b9f3"/>
+  <text x="154.0" y="86.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">Kaçamak cevap</text>
+  <line x1="72.0" y1="310.0" x2="808.0" y2="310.0" stroke="#c2c2c2" stroke-width="1"/>
+  <text x="64.0" y="314.0" font-size="11" fill="#666666" font-weight="400" text-anchor="end">%0</text>
+  <line x1="72.0" y1="262.5" x2="808.0" y2="262.5" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="64.0" y="266.5" font-size="11" fill="#666666" font-weight="400" text-anchor="end">%25</text>
+  <line x1="72.0" y1="215.0" x2="808.0" y2="215.0" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="64.0" y="219.0" font-size="11" fill="#666666" font-weight="400" text-anchor="end">%50</text>
+  <line x1="72.0" y1="167.5" x2="808.0" y2="167.5" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="64.0" y="171.5" font-size="11" fill="#666666" font-weight="400" text-anchor="end">%75</text>
+  <line x1="72.0" y1="120.0" x2="808.0" y2="120.0" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="64.0" y="124.0" font-size="11" fill="#666666" font-weight="400" text-anchor="end">%100</text>
+  <path d="M130.0,310.0 V128.8 q0,-4.0 4.0,-4.0 H150.0 q4.0,0 4.0,4.0 V310.0 Z" fill="#0f4a96"/>
+  <text stroke="#ffffff" stroke-width="4" paint-order="stroke" x="142.0" y="117.8" font-size="11.5" fill="#191919" font-weight="600" text-anchor="middle">%97,5</text>
+  <path d="M174.0,310.0 V155.7 q0,-4.0 4.0,-4.0 H194.0 q4.0,0 4.0,4.0 V310.0 Z" fill="#84b9f3"/>
+  <text stroke="#ffffff" stroke-width="4" paint-order="stroke" x="186.0" y="144.7" font-size="11.5" fill="#191919" font-weight="600" text-anchor="middle">%83,3</text>
+  <text x="164.0" y="330.0" font-size="12" fill="#191919" font-weight="400" text-anchor="middle">Yakalama</text>
+  <text x="164.0" y="346.0" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">test</text>
+  <path d="M314.0,310.0 V139.1 q0,-4.0 4.0,-4.0 H334.0 q4.0,0 4.0,4.0 V310.0 Z" fill="#0f4a96"/>
+  <text stroke="#ffffff" stroke-width="4" paint-order="stroke" x="326.0" y="128.1" font-size="11.5" fill="#191919" font-weight="600" text-anchor="middle">%92,1</text>
+  <path d="M358.0,310.0 V187.3 q0,-4.0 4.0,-4.0 H378.0 q4.0,0 4.0,4.0 V310.0 Z" fill="#84b9f3"/>
+  <text stroke="#ffffff" stroke-width="4" paint-order="stroke" x="370.0" y="176.3" font-size="11.5" fill="#191919" font-weight="600" text-anchor="middle">%66,7</text>
+  <text x="348.0" y="330.0" font-size="12" fill="#191919" font-weight="400" text-anchor="middle">Kırmızı yakalama</text>
+  <text x="348.0" y="346.0" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">test</text>
+  <path d="M498.0,310.0 V128.8 q0,-4.0 4.0,-4.0 H518.0 q4.0,0 4.0,4.0 V310.0 Z" fill="#0f4a96"/>
+  <text stroke="#ffffff" stroke-width="4" paint-order="stroke" x="510.0" y="117.8" font-size="11.5" fill="#191919" font-weight="600" text-anchor="middle">%97,5</text>
+  <path d="M542.0,310.0 V141.3 q0,-4.0 4.0,-4.0 H562.0 q4.0,0 4.0,4.0 V310.0 Z" fill="#84b9f3"/>
+  <text stroke="#ffffff" stroke-width="4" paint-order="stroke" x="554.0" y="130.3" font-size="11.5" fill="#191919" font-weight="600" text-anchor="middle">%90,9</text>
+  <text x="532.0" y="330.0" font-size="12" fill="#191919" font-weight="400" text-anchor="middle">Yakalama</text>
+  <text x="532.0" y="346.0" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">test_model</text>
+  <path d="M682.0,310.0 V144.3 q0,-4.0 4.0,-4.0 H702.0 q4.0,0 4.0,4.0 V310.0 Z" fill="#0f4a96"/>
+  <text stroke="#ffffff" stroke-width="4" paint-order="stroke" x="694.0" y="133.3" font-size="11.5" fill="#191919" font-weight="600" text-anchor="middle">%89,3</text>
+  <path d="M726.0,310.0 V205.4 q0,-4.0 4.0,-4.0 H746.0 q4.0,0 4.0,4.0 V310.0 Z" fill="#84b9f3"/>
+  <text stroke="#ffffff" stroke-width="4" paint-order="stroke" x="738.0" y="194.4" font-size="11.5" fill="#191919" font-weight="600" text-anchor="middle">%57,1</text>
+  <text x="716.0" y="330.0" font-size="12" fill="#191919" font-weight="400" text-anchor="middle">Kırmızı yakalama</text>
+  <text x="716.0" y="346.0" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">test_model</text>
+  <text x="32.0" y="368.0" font-size="11.5" fill="#666666" font-weight="400" text-anchor="start">Kaçamak cevap dilimi küçüktür: test 24, test_model 11 dolandırıcılık kaydı.</text>
+</svg>

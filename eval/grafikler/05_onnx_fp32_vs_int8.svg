@@ -1,39 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 345" width="860" height="345" role="img" aria-label="Cihaz İçi ONNX Optimizasyon Kararı (clf4)">
-  <defs>
-    <style>
-      text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
-    </style>
-  </defs>
-  <rect width="860" height="345" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
-  <text x="28" y="36" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" font-weight="800" fill="#0F172A">Cihaz İçi ONNX Optimizasyon Kararı (clf4)</text>
-  <text x="28" y="56" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" fill="#475569">Gerçek test kümelerinde fp32 ile dinamik int8 nicemleme kıyası</text>
-  <rect x="24" y="80" width="398" height="224" rx="14" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.8"/>
-  <text x="42" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#16A34A">ONNX fp32 (model.onnx) — SEÇİLDİ</text>
-  <text x="42" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">Model Boyutu</text>
-  <text x="404" y="138" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">118,2 MB</text>
-  <text x="42" y="164" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">CPU Süresi (batch=3)</text>
-  <text x="404" y="164" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">8,9 ms (~3,0 ms/örnek)</text>
-  <text x="42" y="190" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">Maks Logit Farkı</text>
-  <text x="404" y="190" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">0,0000</text>
-  <text x="42" y="216" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">test Temiz / ASR Makro F1</text>
-  <text x="404" y="216" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">0,802 / 0,818</text>
-  <text x="42" y="242" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">test Temiz / ASR Kırmızı Rec</text>
-  <text x="404" y="242" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">%83,3 / %85,7</text>
-  <text x="42" y="268" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">test_model ASR DolRec / FA</text>
-  <text x="404" y="268" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">%96,1 / %0,0</text>
-  <rect x="438" y="80" width="398" height="224" rx="14" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
-  <text x="456" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#DC2626">ONNX Dinamik int8 (model.int8.onnx) — ELENDİ</text>
-  <text x="456" y="138" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">Model Boyutu</text>
-  <text x="818" y="138" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">79,8 MB (-38,4 MB)</text>
-  <text x="456" y="164" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">CPU Süresi (batch=3)</text>
-  <text x="818" y="164" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">6,3 ms (~2,1 ms/örnek)</text>
-  <text x="456" y="190" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">Maks Logit Farkı</text>
-  <text x="818" y="190" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">0,5105 (nicemleme kaybı)</text>
-  <text x="456" y="216" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">test Temiz / ASR Makro F1</text>
-  <text x="818" y="216" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">0,673 / 0,739</text>
-  <text x="456" y="242" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">test Temiz / ASR Kırmızı Rec</text>
-  <text x="818" y="242" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">%67,9 / %75,0</text>
-  <text x="456" y="268" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">test_model ASR DolRec / FA</text>
-  <text x="818" y="268" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="800" fill="#0F172A">%88,2 / %0,0</text>
-  <text x="28" y="331" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11.5" fill="#475569">Embedding tablosu (65,5 MB) dinamik MatMul nicemlemesinden etkilenmediği için int8 az yer kazandırıp kaliteyi bozar → üretimde fp32 seçildi.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 368" width="840" height="368" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" role="img" aria-label="ONNX biçimine göre başarım">
+  <rect x="0.5" y="0.5" width="839" height="367" rx="6" fill="#ffffff" stroke="#e1e4e8"/>
+  <text x="32.0" y="36.0" font-size="16" fill="#191919" font-weight="600" text-anchor="start">ONNX biçimine göre başarım</text>
+  <text x="32.0" y="57.0" font-size="12.5" fill="#666666" font-weight="400" text-anchor="start">int8 nicemleme modeli küçültür, ancak başarımı düşürür</text>
+  <rect x="32.0" y="77" width="10" height="10" rx="2" fill="#257de0"/>
+  <text x="48.0" y="86.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">fp32 (seçilen)</text>
+  <rect x="164.4" y="77" width="10" height="10" rx="2" fill="#8c8c8c"/>
+  <text x="180.4" y="86.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">int8</text>
+  <line x1="72.0" y1="310.0" x2="808.0" y2="310.0" stroke="#c2c2c2" stroke-width="1"/>
+  <text x="64.0" y="314.0" font-size="11" fill="#666666" font-weight="400" text-anchor="end">%0</text>
+  <line x1="72.0" y1="262.5" x2="808.0" y2="262.5" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="64.0" y="266.5" font-size="11" fill="#666666" font-weight="400" text-anchor="end">%25</text>
+  <line x1="72.0" y1="215.0" x2="808.0" y2="215.0" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="64.0" y="219.0" font-size="11" fill="#666666" font-weight="400" text-anchor="end">%50</text>
+  <line x1="72.0" y1="167.5" x2="808.0" y2="167.5" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="64.0" y="171.5" font-size="11" fill="#666666" font-weight="400" text-anchor="end">%75</text>
+  <line x1="72.0" y1="120.0" x2="808.0" y2="120.0" stroke="#e7e7e7" stroke-width="1"/>
+  <text x="64.0" y="124.0" font-size="11" fill="#666666" font-weight="400" text-anchor="end">%100</text>
+  <path d="M130.0,310.0 V161.6 q0,-4.0 4.0,-4.0 H150.0 q4.0,0 4.0,4.0 V310.0 Z" fill="#257de0"/>
+  <text stroke="#ffffff" stroke-width="4" paint-order="stroke" x="142.0" y="150.6" font-size="11.5" fill="#191919" font-weight="600" text-anchor="middle">%80,2</text>
+  <path d="M174.0,310.0 V186.1 q0,-4.0 4.0,-4.0 H194.0 q4.0,0 4.0,4.0 V310.0 Z" fill="#8c8c8c"/>
+  <text stroke="#ffffff" stroke-width="4" paint-order="stroke" x="186.0" y="175.1" font-size="11.5" fill="#191919" font-weight="600" text-anchor="middle">%67,3</text>
+  <text x="164.0" y="330.0" font-size="12" fill="#191919" font-weight="400" text-anchor="middle">Makro F1</text>
+  <text x="164.0" y="346.0" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">test · temiz metin</text>
+  <path d="M314.0,310.0 V155.7 q0,-4.0 4.0,-4.0 H334.0 q4.0,0 4.0,4.0 V310.0 Z" fill="#257de0"/>
+  <text stroke="#ffffff" stroke-width="4" paint-order="stroke" x="326.0" y="144.7" font-size="11.5" fill="#191919" font-weight="600" text-anchor="middle">%83,3</text>
+  <path d="M358.0,310.0 V185.1 q0,-4.0 4.0,-4.0 H378.0 q4.0,0 4.0,4.0 V310.0 Z" fill="#8c8c8c"/>
+  <text stroke="#ffffff" stroke-width="4" paint-order="stroke" x="370.0" y="174.1" font-size="11.5" fill="#191919" font-weight="600" text-anchor="middle">%67,9</text>
+  <text x="348.0" y="330.0" font-size="12" fill="#191919" font-weight="400" text-anchor="middle">Kırmızı yakalama</text>
+  <text x="348.0" y="346.0" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">test · temiz metin</text>
+  <path d="M498.0,310.0 V158.5 q0,-4.0 4.0,-4.0 H518.0 q4.0,0 4.0,4.0 V310.0 Z" fill="#257de0"/>
+  <text stroke="#ffffff" stroke-width="4" paint-order="stroke" x="510.0" y="147.5" font-size="11.5" fill="#191919" font-weight="600" text-anchor="middle">%81,8</text>
+  <path d="M542.0,310.0 V173.7 q0,-4.0 4.0,-4.0 H562.0 q4.0,0 4.0,4.0 V310.0 Z" fill="#8c8c8c"/>
+  <text stroke="#ffffff" stroke-width="4" paint-order="stroke" x="554.0" y="162.7" font-size="11.5" fill="#191919" font-weight="600" text-anchor="middle">%73,9</text>
+  <text x="532.0" y="330.0" font-size="12" fill="#191919" font-weight="400" text-anchor="middle">Makro F1</text>
+  <text x="532.0" y="346.0" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">test · ASR</text>
+  <path d="M682.0,310.0 V131.5 q0,-4.0 4.0,-4.0 H702.0 q4.0,0 4.0,4.0 V310.0 Z" fill="#257de0"/>
+  <text stroke="#ffffff" stroke-width="4" paint-order="stroke" x="694.0" y="120.5" font-size="11.5" fill="#191919" font-weight="600" text-anchor="middle">%96,1</text>
+  <path d="M726.0,310.0 V146.4 q0,-4.0 4.0,-4.0 H746.0 q4.0,0 4.0,4.0 V310.0 Z" fill="#8c8c8c"/>
+  <text stroke="#ffffff" stroke-width="4" paint-order="stroke" x="738.0" y="135.4" font-size="11.5" fill="#191919" font-weight="600" text-anchor="middle">%88,2</text>
+  <text x="716.0" y="330.0" font-size="12" fill="#191919" font-weight="400" text-anchor="middle">Yakalama</text>
+  <text x="716.0" y="346.0" font-size="11" fill="#666666" font-weight="400" text-anchor="middle">test_model · ASR</text>
 </svg>

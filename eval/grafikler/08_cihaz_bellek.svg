@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 266" width="840" height="266" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" role="img" aria-label="Fiziksel cihazda bellek kullanımı (PSS)">
+  <rect x="0.5" y="0.5" width="839" height="265" rx="6" fill="#ffffff" stroke="#e1e4e8"/>
+  <text x="32.0" y="36.0" font-size="16" fill="#191919" font-weight="600" text-anchor="start">Fiziksel cihazda bellek kullanımı (PSS)</text>
+  <text x="32.0" y="57.0" font-size="12.5" fill="#666666" font-weight="400" text-anchor="start">Samsung Galaxy Tab A8 (SM-X207), Android 14, ARM64</text>
+  <line x1="236.0" y1="78.0" x2="236.0" y2="222.0" stroke="#c2c2c2" stroke-width="1"/>
+  <text x="32.0" y="100.0" font-size="12.5" fill="#191919" font-weight="400" text-anchor="start">Boşta</text>
+  <path d="M236.0,86.0 H344.1 q4.0,0 4.0,4.0 V102.0 q0,4.0 -4.0,4.0 H236.0 Z" fill="#257de0"/>
+  <text x="356.1" y="100.0" font-size="12" fill="#191919" font-weight="600" text-anchor="start">78,5 MB</text>
+  <text x="32.0" y="136.0" font-size="12.5" fill="#191919" font-weight="400" text-anchor="start">Konuşma tanıma etkin</text>
+  <path d="M236.0,122.0 H647.0 q4.0,0 4.0,4.0 V138.0 q0,4.0 -4.0,4.0 H236.0 Z" fill="#257de0"/>
+  <text x="659.0" y="136.0" font-size="12" fill="#191919" font-weight="600" text-anchor="start">290,5 MB</text>
+  <text x="32.0" y="172.0" font-size="12.5" fill="#191919" font-weight="400" text-anchor="start">Sınıflandırıcı etkin</text>
+  <path d="M236.0,158.0 H668.1 q4.0,0 4.0,4.0 V174.0 q0,4.0 -4.0,4.0 H236.0 Z" fill="#257de0"/>
+  <text x="680.1" y="172.0" font-size="12" fill="#191919" font-weight="600" text-anchor="start">305,3 MB</text>
+  <text x="32.0" y="208.0" font-size="12.5" fill="#191919" font-weight="400" text-anchor="start">Modeller boşaltıldıktan sonra</text>
+  <path d="M236.0,194.0 H477.9 q4.0,0 4.0,4.0 V210.0 q0,4.0 -4.0,4.0 H236.0 Z" fill="#257de0"/>
+  <text x="489.9" y="208.0" font-size="12" fill="#191919" font-weight="600" text-anchor="start">172,1 MB</text>
+  <text x="32.0" y="246.0" font-size="11.5" fill="#666666" font-weight="400" text-anchor="start">Uçtan uca akışta ölçülen tepe RSS: 371,7 MB. RSS paylaşılan sayfaları da içerir.</text>
+</svg>
