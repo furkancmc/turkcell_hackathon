@@ -1,0 +1,141 @@
+{
+  "n_kayit": 4,
+  "n_katilimci": 2,
+  "cihazlar": [
+    "Samsung Galaxy A14",
+    "Xiaomi Redmi 12"
+  ],
+  "wer": {
+    "genel": 0.0682,
+    "katilimci": {
+      "G01": 0.08,
+      "G02": 0.0526
+    }
+  },
+  "asr_girdi": {
+    "n": 4,
+    "n_dolandirici": 2,
+    "n_normal": 2,
+    "recall_dolandirici": 1.0,
+    "yanlis_alarm_orani": 0.0,
+    "yanlis_alarm_kirmizi": 0.0,
+    "kirmizi_recall": 0.5,
+    "makro_f1": 0.8889
+  },
+  "referans_metin": {
+    "n": 4,
+    "n_dolandirici": 2,
+    "n_normal": 2,
+    "recall_dolandirici": 1.0,
+    "yanlis_alarm_orani": 0.0,
+    "yanlis_alarm_kirmizi": 0.0,
+    "kirmizi_recall": 1.0,
+    "makro_f1": 1.0
+  },
+  "kayitlar": [
+    {
+      "dosya": "G01_K02_A.wav",
+      "katilimci": "G01",
+      "yas_araligi": "65-69",
+      "il": "Ankara",
+      "kayit_cihazi": "Samsung Galaxy A14",
+      "senaryo": "K02",
+      "etiket": "dolandirici",
+      "beklenen_sinyaller": [
+        "resmi_kimlik_iddiasi",
+        "sifre_bilgi_talebi"
+      ],
+      "referans": "bankanın güvenlik biriminden aradılar kartımdan şüpheli işlem yapılmış iptal etmek için telefonuma gelen altı haneli kodu okumamı istediler",
+      "asr_metin": "bankanın güvenlik biriminden aradılar kartımda şüpheli işlem yapılmış iptal etmek için telefonuma gelen altı haneli kodu okumam istediler",
+      "wer": 0.1111,
+      "asr_sinyaller": [
+        "resmi_kimlik_iddiasi",
+        "sifre_bilgi_talebi"
+      ],
+      "asr_karar": "kirmizi",
+      "referans_sinyaller": [
+        "resmi_kimlik_iddiasi",
+        "sifre_bilgi_talebi"
+      ],
+      "referans_karar": "kirmizi"
+    },
+    {
+      "dosya": "G01_N02_B.wav",
+      "katilimci": "G01",
+      "yas_araligi": "65-69",
+      "il": "Ankara",
+      "kayit_cihazi": "Samsung Galaxy A14",
+      "senaryo": "N02",
+      "etiket": "normal",
+      "beklenen_sinyaller": [],
+      "referans": "kargocu aradı paketim gelmiş evde misin dedi",
+      "asr_metin": "kargocu aradı paketim gelmiş evde misin dedi",
+      "wer": 0.0,
+      "asr_sinyaller": [],
+      "asr_karar": "yesil",
+      "referans_sinyaller": [],
+      "referans_karar": "yesil"
+    },
+    {
+      "dosya": "G02_K07_B.wav",
+      "katilimci": "G02",
+      "yas_araligi": "70-74",
+      "il": "Çorum",
+      "kayit_cihazi": "Xiaomi Redmi 12",
+      "senaryo": "K07",
+      "etiket": "dolandirici",
+      "beklenen_sinyaller": [
+        "resmi_kimlik_iddiasi",
+        "gizlilik_telkini"
+      ],
+      "referans": "biri aradı işte resmi bir yerdenmiş galiba söylememem gerekiyormuş",
+      "asr_metin": "biri aradı işte resim bir yerdenmiş galiba söylememem gerekiyormuş",
+      "wer": 0.1111,
+      "asr_sinyaller": [
+        "gizlilik_telkini"
+      ],
+      "asr_karar": "sari",
+      "referans_sinyaller": [
+        "resmi_kimlik_iddiasi",
+        "gizlilik_telkini"
+      ],
+      "referans_karar": "kirmizi"
+    },
+    {
+      "dosya": "G02_N01_A.wav",
+      "katilimci": "G02",
+      "yas_araligi": "70-74",
+      "il": "Çorum",
+      "kayit_cihazi": "Xiaomi Redmi 12",
+      "senaryo": "N01",
+      "etiket": "normal",
+      "beklenen_sinyaller": [],
+      "referans": "bankamdan aradılar kredi kartı borcumun son ödeme günü yarınmış hatırlattılar",
+      "asr_metin": "bankamdan aradılar kredi kartı borcumun son ödeme günü yarınmış hatırlattılar",
+      "wer": 0.0,
+      "asr_sinyaller": [],
+      "asr_karar": "yesil",
+      "referans_sinyaller": [],
+      "referans_karar": "yesil"
+    }
+  ],
+  "on_gorusmeler_ozet": {
+    "n_yasli": 5,
+    "n_yakin": 3,
+    "iller": [
+      "Ankara",
+      "Çorum",
+      "Yozgat",
+      "Trabzon"
+    ],
+    "supheli_arama_yasayan_yasli_orani": 0.8,
+    "yakin_kurulum_orani": 1.0,
+    "makul_ucret_min_tl": 40.0,
+    "makul_ucret_maks_tl": 75.0
+  },
+  "model": {
+    "onnx": "outputs/clf4/onnx/model.onnx",
+    "asr": "models/seda-v0.2",
+    "lm": false
+  }
+}

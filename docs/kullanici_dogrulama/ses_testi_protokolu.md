@@ -1,6 +1,6 @@
 # Gerçek Ses Testi Protokolü
 
-**Amaç:** Bugüne kadarki tüm metrikler sentetik veriyle (LLM metni + TTS sesi + simüle telefon kanalı) ölçüldü. Bu protokol, aynı ölçümü **gerçek 65+ yaş seslerle** tekrarlamak için yazıldı. Sentetik veri itirazını kapatan tek adım bu.
+**Amaç:** Ana kıyas metrikleri sentetik veriyle (LLM metni + TTS sesi + simüle telefon kanalı) ölçülmüş, ardından 2 katılımcıdan alınan 4 gerçek ses kaydıyla ilk doğrulama tamamlanmıştır ([sonuc_sablonu.md](sonuc_sablonu.md)). Bu protokol, ölçümü **10+ gerçek 65+ yaş katılımcı ve 120 kayıt** ölçeğine genişletmek için kullanılır.
 
 **Ürünün gerçek kullanım koşulu:** Yaşlı kişi görüşme **bittikten sonra** telefonun **mikrofonuna** konuşur. Bu yüzden kayıt telefon hattı üzerinden değil, **telefonun kendi mikrofonuyla** alınır. (Sentetik veride telefon hattı simüle edilmişti; bu, gerçek koşuldan daha zordur.)
 

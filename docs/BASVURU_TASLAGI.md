@@ -66,7 +66,7 @@ Uyanık, kullanıcıyı her aramada rahatsız etmeyen ve gerçek dolandırıcıl
 - **Kaçamak ("yarım ağız") cevap dayanıklılığı (`clf4` ONNX `fp32`):** Yaşlı kullanıcı açık cevap verdiğinde `test` ASR dolandırıcı recall **%97,5** (Kırmızı **%92,1**, F1 **0,845**); dolandırıcının telkiniyle bilgi saklamaya çalıştığında (*yarım ağız*) dahi `test` ASR'de **%83,3** (F1 **0,714**), `test_model` ASR'de **%90,9** (FA **%0,0**, F1 **0,565** vs regex **0,377**) yakalama sağlanır.
 
 ### 4.3. Cihaz İçi Optimizasyon Kararı (ONNX `fp32` vs. Dinamik `int8`)
-Test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38,4 MB yer kazandırırken (embedding tablosu 65,5 MB sabit kaldığı için) `clf4`'te `test` temiz makro F1'ini **12,9 puan** (`0,802 → 0,673`), Kırmızı recall'u **15,5 puan** (`0,833 → 0,679`) düşürdü. **`fp32` ONNX (`model.onnx`, 118,2 MB)** PyTorch'a göre **0,0000 logit farkıyla** çalıştığı için üretimde `fp32` tercih edildi. Geliştirme makinesi CPU'sunda süre 8,9 ms / batch(3) (~3,0 ms/örnek) ölçüldü ([clf4_onnx_olcum.json](../eval/sonuc/clf4_onnx_olcum.json)); telefon ölçümü [eval/cihaz_olcum/](../eval/cihaz_olcum/) protokolüyle alınacaktır.
+Test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38,4 MB yer kazandırırken (embedding tablosu 65,5 MB sabit kaldığı için) `clf4`'te `test` temiz makro F1'ini **12,9 puan** (`0,802 → 0,673`), Kırmızı recall'u **15,5 puan** (`0,833 → 0,679`) düşürdü. **`fp32` ONNX (`model.onnx`, 118,2 MB)** PyTorch'a göre **0,0000 logit farkıyla** çalıştığı için üretimde `fp32` tercih edildi. Geliştirme makinesi CPU'sunda süre 8,9 ms / batch(3) (~3,0 ms/örnek) ölçüldü ([clf4_onnx_olcum.json](../eval/sonuc/clf4_onnx_olcum.json)); fiziksel Samsung Galaxy Tab A8 (`SM-X207`, ARM64) tablette ise `ModelSlot` (LRU=1) ile tepe bellek **371,7 MB** RSS düzeyinde doğrulandı ([eval/cihaz_olcum/](../eval/cihaz_olcum/)).
 
 <!-- METRIK:onnx_kiyas -->
 | Biçim | Boyut | CPU süresi (batch=3) | Maks. logit farkı (PyTorch'a göre) | `test` temiz / ASR F1 | `test` temiz KırmRec | `test_model` ASR DolRec |
@@ -102,10 +102,10 @@ Test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38,4 MB yer
 
 | Dönem | Hedef ve Çıktılar | Durum |
 |---|---|---|
-| **Aralık 2026** | Sentetik veri & 4,58 saat telefon-kanalı ASR hattı, `clf2`/`clf3`/`clf4` çok tohumlu modeller, ONNX optimizasyonu, çevrimdışı canlı demo, 65+ yaş Android Compose UI + 3 katmanlı koruma | **Tamamlandı** |
-| **Aralık sonu – 15 Ocak 2027** | 20–30 rızalı gönüllüyle gerçek ses testi (`eval/asr_test.csv`), Android Studio / fiziksel cihaz testi, akademik danışman onayı, `basvuru-dokumani.docx` ve demo video teslimi | **Sırada** |
-| **Şubat – Nisan 2027 (Değerlendirme)** | 65+ yaş pilot kullanıcı grubuyla kullanılabilirlik testi, Firebase/BiP gerçek yakın bildirimi, Apache-2.0 uyumlu akustik model (`seda-v0.1` veya kendi ince ayar) geçişi, sahte SMS koruma modülü | **Planlandı** |
-| **3–7 Mayıs 2027 (Final)** | Canlı telefon + yakın bildirimi sahne demosu ve Turkcell yatırım sunumu | **Hedef** |
+| **Aralık 2026** | Sentetik veri & 4,58 saat telefon-kanalı ASR hattı, `clf4` çok tohumlu ONNX `fp32` model, canlı demo, Android V4.1 (çağrı + SMS + URL + Akademi + Aile, 149 birim testi), Samsung Galaxy Tab A8 (**371,7 MB** tepe RSS) cihaz doğrulaması, ilk gerçek ses testi (4 kayıt, WER **%6,82**, yakalama **%100**) ve 5 yaşlı + 3 yakın ön görüşmesi | **Tamamlandı** |
+| **Ocak – Şubat 2027** | SIM kartlı fiziksel telefonlarda (Samsung, Xiaomi, Pixel) canlı hücresel çağrı testi ve 10 yaşlıdan 120 gerçek ses örneğiyle saha raporu | **Sırada** |
+| **Şubat – Nisan 2027** | Gerçek seslerle model ince ayarı ve boyut küçültme (R8 APK **255,2 MB**, AAB **193,8 MB**), 20 aileyle 4 haftalık saha pilotu ve Faz 2 BiP/push yakın bildirimi | **Planlandı** |
+| **Mayıs – Eylül 2027** | Mayıs final sahne demosu, operatör iş birliği teknik dosyası, Apache-2.0 konuşma modeline geçiş ve Google Play kapalı testi | **Hedef** |
 
 ---
 
@@ -121,8 +121,8 @@ Test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38,4 MB yer
    - *Cevap:* Ölçtük: görülmemiş aile testinde (`test`, ASR) regex (`keywords.py`) normal aramaların **%66,7**'sinde yanlış alarm (%36,5 Kırmızı) verirken BERT yanlış alarm oranı **%6,3** (Kırmızı %1,6). Çünkü meşru banka aramalarında da *"şifre sormadılar, kart şubede"* gibi kelimeler geçiyor; bağlamı yalnız BERT anlıyor.
 5. **"Dolandırıcı 'kimseye söyleme' dediyse yaşlı uygulamaya da saklamaz mı?"**
    - *Cevap:* Bunu veri tasarımında `yarim_agiz` (kaçamak cevap) parametresiyle özellikle modelledik ve ayrı dilim olarak ölçtük. Yaşlı bilgi saklamaya çalışsa bile BERT (ASR) görülmemiş ailelerde **%83,3**, görülmemiş modelde **%90,9** dolandırıcılığı yakalıyor; ancak bu dilimde Kırmızı recall düşüyor (%66,7 / %57,1). Bu, gerçek kullanıcı testinde özellikle izleyeceğimiz zayıf nokta.
-6. **"Veriniz tamamen sentetik, gerçek yaşlı sesinde çökmez mi?"**
-   - *Cevap:* Dürüstçe belirtiyoruz: mevcut metrikler telefon kanalı + ortalama %9,71 WER'li sentetik ASR üstündendir ve gerçek yaşlı sesinde WER daha yüksek olacaktır. Bu yüzden ASR-destekli eğitimle gürültüye dayanıklılık kazandırdık ve başvuru öncesi 20–30 rızalı gönüllüyle gerçek ses doğrulamasını (`eval/asr_test.csv`) tamamlıyoruz.
+6. **"Veriniz büyük ölçüde sentetik, gerçek yaşlı sesinde çökmez mi?"**
+   - *Cevap:* Ana metrikler telefon kanalı + ortalama %9,71 WER'li sentetik ASR üstündedir. Buna ek olarak 2 katılımcıdan alınan 4 gerçek ses kaydıyla yaptığımız ilk testte ortalama WER **%6,82**, dolandırıcılık yakalama **%100** (2/2), yanlış alarm **%0,0** ve makro F1 **0,889** ölçüldü; ancak örneklem küçük olduğu için Ocak–Şubat 2027'de 10 yaşlıdan 120 gerçek ses kaydı alarak modeli yeniden kalibre edeceğiz.
 7. **"Neden `int8` değil `fp32` ONNX kullandınız?"**
    - *Cevap:* Ölçerek karar verdik. Dinamik `int8` yalnızca 38,4 MB yer kazandırırken `test` (temiz) makro F1'ini 12,9 puan, Kırmızı recall'u 15,5 puan düşürdü. `fp32` PyTorch ile aynı çıktıyı veriyor (logit farkı 0,0000).
 8. **"`seda-v0.2` CC-BY-SA-4.0 lisanslı; ticari ürün/yatırım modelinde sorun olmaz mı?"**

@@ -1,0 +1,28 @@
+{
+  "cihaz": {
+    "uretici": "Samsung",
+    "model": "Galaxy Tab A8 (SM-X207)",
+    "android_surum": "14 (SDK 34)",
+    "abi": "arm64-v8a",
+    "kullanilabilir_ram_mb": 2504.1,
+    "telephony_sim_aktif": false
+  },
+  "olcumler": {
+    "soguk_acilis_ms": 2869,
+    "bosta_pss_mb": 78.5,
+    "bosta_rss_mb": 147.1,
+    "asr_yukleme_sn": 9.0,
+    "asr_aktif_pss_mb": 290.5,
+    "tepe_rss_mb": 371.7,
+    "clf4_yeniden_yukleme_ve_cikarim_sn": 6.47,
+    "clf4_aktif_pss_mb": 305.3,
+    "bellek_serbest_birakma_sonrasi_pss_mb": 172.1
+  },
+  "derleme_ciktilari": {
+    "birim_test_gecen": 149,
+    "birim_test_toplam": 149,
+    "release_apk_r8_mb": 255.2,
+    "release_aab_r8_mb": 193.8
+  },
+  "sinirlilik": "Cihaz Wi-Fi/tablet yapilandirmasinda calistirildigi icin (aktif SIM hatti yok) hucresel CALL_SCREENING ve gelen arama zamanlayicisi SIM kartli Android telefonda ayrica dogrulanacaktir."
+}

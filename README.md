@@ -189,40 +189,33 @@ Embedding tablosu (65,5 MB) dinamik MatMul nicemlemesinden etkilenmediği için 
 
 ---
 
-## Uyanık V2 — Güncel Mimari ve Geliştirme Durumu (`feature/uyanik-v2-foundation`)
+## Uyanık Android V4.1 — Birleşik Güvenlik Platformu ve Cihaz Doğrulaması
 
-Uyanık V2, orijinal 3 katmanlı çağrı koruma hattını koruyarak **65+ yaş kullanıcılar için tam çevrimdışı, gizlilik öncelikli bir kişisel güvenlik platformuna** genişletir. Mevcut `clf4` ONNX çağrı sınıflandırıcısı **kesinlikle izoledir** ve SMS analizinde yeniden kullanılmaz.
+Uyanık Android uygulaması, 3 katmanlı sesli çağrı koruma hattını koruyarak **65+ yaş kullanıcılar için tam çevrimdışı, gizlilik öncelikli bir kişisel güvenlik uygulamasına** genişletilmiştir. `clf4` ONNX çağrı sınıflandırıcısı izole tutulur; SMS ve bağlantı analizinde ayrı çevrimdışı kural ve alan adı motorları çalışır. Ayrıntılı teknik rapor ve cihaz ekran görüntüleri: [docs/ANDROID_VE_CIHAZ_DOGRULAMA.md](docs/ANDROID_VE_CIHAZ_DOGRULAMA.md).
 
 ### Uygulanan Özellikler ve Mimari
-- **Sertleştirme & Güvenlik (Faz 1):** `BIND_SCREENING_SERVICE` çağrı tarama rolü düzeltmesi, `QuestionActivity exported="false"`, `LockScreenGuard`, `SecureCallerHasher` (Android Keystore HMAC-SHA256), `onnxruntime-android:1.22.0` (16 KB sayfa boyutu uyumlu), `ManifestSecurityTest` (`READ_SMS`, `RECEIVE_SMS`, `SEND_SMS`, `READ_CALL_LOG`, `ACCESSIBILITY_SERVICE`, `INTERNET` yok).
-- **Çalışma Zamanı & Gizlilik (Faz 2.2):** `ModelSlot` (LRU=1, ASR ve sınıflandırıcı aynı anda bellekte tutulmaz), `SecurePrefsCipher` (Android Keystore AES-256-GCM ile `TrustedContactStore` şifrelemesi), `LocalDataCleaner` (KVKK uyumlu tüm yerel kişisel veriyi ve Keystore anahtarlarını silme), `VoiceInputGuard` (boş ASR çıktısının yanlış YEŞİL üretmesini engelleme).
-- **"Sakin Güven" Birleşik Arayüz (Faz 3.1):** 4 sekmeli erişilebilir tasarım (**Koruma**, **Asistan**, **Aile**, **Akademi**), `UyanikTheme` / `UyanikIcons`, `100%` / `150%` / `200%` yazı tipi ölçeği uyumu (2×2 alt gezinme), TalkBack semantikleri.
-- **SMS Koruması (Faz 3.2.1 — Sıfır İzinli, Çevrimdışı):**
-  - Bağımsız paket: `com.uyanik.app.sms` (`SmsModels.kt`, `SmsAnalyzer.kt`, `SmsProtectionScreen.kt`) — `clf4` bağlantısı yoktur.
-  - **Nasıl kullanılır?**
-    1. **Koruma → "Bir Mesaj Geldi"** ekranında şüpheli SMS'i yazın veya **`"Panodan Yapıştır"`** düğmesine dokunun (pano yalnızca kullanıcı dokunduğunda okunur).
-    2. Herhangi bir mesaj uygulamasından **Paylaş (`ACTION_SEND`, `text/plain`) → Uyanık** seçin; metin yalnızca giriş kutusunu doldurur (otomatik skorlamaz, bağlantı açmaz) ve *"Bu metin başka bir uygulamadan paylaşıldı"* uyarısı gösterir.
-    3. **`"Mesajı İncele"`** ile 4 durumlu açıklanabilir sonuç alın: `SAFE` (*"Bilinen Bir Tehdit Bulunamadı"*), `SUSPICIOUS` (*"Dikkat Gerektiren İşaretler"*), `HIGH_RISK` (*"Yüksek Riskli Mesaj"*), `UNKNOWN` (*"Değerlendirilemedi"* — boş/çok kısa mesajlar asla `SAFE` olmaz).
-  - **Güvenlik sınırları:** Ham SMS metni diske kaydedilmez, `Logcat`'e yazılmaz ve internete gönderilmez. Çıkarılan bağlantılar **tıklanamaz** düz metin olarak gösterilir ve `https://` olmasının güvenli olduğu anlamına gelmediği açıkça belirtilir. Pre/post-NFKC 4096 karakter sınırı, `Cc`/`Cf` ve eşleşmemiş surrogate temizliği, ReDoS'a dayanıklı tarama ve GSM-7 Türkçe diakritik katlama uygulanır.
+- **Sertleştirme & Güvenlik:** `BIND_SCREENING_SERVICE` çağrı tarama rolü, `QuestionActivity exported="false"`, `LockScreenGuard`, `SecureCallerHasher` (Android Keystore HMAC-SHA256), `onnxruntime-android:1.22.0` (16 KB sayfa boyutu uyumlu) ve `ManifestSecurityTest` (`READ_SMS`, `RECEIVE_SMS`, `SEND_SMS`, `READ_CALL_LOG`, `ACCESSIBILITY_SERVICE`, `INTERNET` izinleri yoktur).
+- **Bellek Yönetimi & KVKK:** `ModelSlot` (LRU=1 — `seda-v0.2` ASR ve `clf4` aynı anda bellekte tutulmaz) + `ModelIdleCoordinator` (60 sn hareketsizlikte otomatik boşaltma), `SecurePrefsCipher` (Android Keystore AES-256-GCM ile yakın bilgisi şifreleme), `LocalDataCleaner` (tüm yerel veriyi tek dokunuşla silme) ve `VoiceInputGuard` (boş/anlaşılmayan sesin yanlış YEŞİL üretmesini engelleme).
+- **Akıllı Kokpit (Güven Laciverti & Kehribar) 65+ Arayüzü:** 4 sekmeli erişilebilir tasarım (**Koruma**, **Asistan**, **Aile**, **Akademi**), WCAG AAA kontrast, ≥48 dp dokunma alanları, TalkBack semantikleri ve `100%` / `150%` / `200%` yazı tipi ölçeği uyumu.
+- **Sıfır İzinli SMS ve Bağlantı (URL) Kalkanı + Uyanık Akademi:**
+  - Kullanıcı onayıyla panodan yapıştırılan veya `ACTION_SEND` ile paylaşılan şüpheli SMS ve bağlantıları cihaz içinde çevrimdışı inceler; bağlantılar **tıklanamaz** düz metin olarak gösterilir.
+  - Tespit edilen risk işaretlerine göre ilgili mini güvenlik dersini otomatik önerir (`AcademyRecommendationEngine`).
 
-### Faz Durum Özeti
+### Modül ve Doğrulama Durum Özeti
 
-| Faz | Kapsam | Durum |
+| Modül / Doğrulama | Kapsam | Durum |
 |---|---|---|
-| **Faz 0** | Teknik keşif & çok modelli denetim | **Tamamlandı** (`docs/uyanik-v2/phase-0/`) |
-| **Faz 1** | Temel sertleştirme & güvenlik (`SEC-H1`–`H4`, `CALL_SCREENING`, Sherpa) | **Tamamlandı & Kabul Edildi** |
-| **Faz 2.1** | Fiziksel ARM64 cihaz doğrulaması (Samsung / Xiaomi / Pixel) | **DEVAM EDİYOR** *(henüz tamamlanmadı)* |
-| **Faz 2.2** | `ModelSlot`, AES-256-GCM + KVKK, sesli UX, kalibrasyon/OOD/FP16 denetimi | **Tamamlandı** (`docs/uyanik-v2/phase-2.2/`) |
-| **Faz 3.1** | "Sakin Güven" tam UI/UX yenilemesi (4 sekme) | **Tamamlandı & Kabul Edildi** (`docs/uyanik-v2/phase-3.1/`) |
-| **Faz 3.2.1** | SMS Koruması (sıfır izinli, çevrimdışı) + Pixel 6 API 35 emülatör E2E | **Tamamlandı & Doğrulandı** (`docs/uyanik-v2/phase-3.2/`) |
-| **Faz 3.2.2** | Bağımsız URL Koruması | **Planlandı *(başlanmadı)*** |
-| **Faz 3.2.3** | Birleşik Koruma sözleşmesi ve özet akışı | **Planlandı *(başlanmadı)*** |
+| **3 Katmanlı Çağrı Koruması** | 4 dk/6 dk görüşme içi uyarı, tek tuş sesli danışman, 45 sn+ çağrı sonrası kontrol | **Tamamlandı** (`android/app/src/main/java/com/uyanik/app/call/`) |
+| **SMS & URL Kalkanı + Akademi + Aile** | Sıfır izinli mesaj/bağlantı tarayıcı, AES-256-GCM yakın kaydı, mini dersler | **Tamamlandı** (`149/149` JUnit birim testi geçti) |
+| **Fiziksel ARM64 Cihaz Ölçümü** | **Samsung Galaxy Tab A8 (`SM-X207`, Android 14)** yükleme ve bellek doğrulaması | **Tamamlandı** (tepe RSS **371,7 MB**, `0` çökme — [eval/cihaz_olcum/](eval/cihaz_olcum/)) |
+| **İlk Gerçek Ses Testi & Ön Görüşmeler** | 2 katılımcı / 4 gerçek ses kaydı + 5 yaşlı ve 3 yakınla ön görüşme | **Tamamlandı** (WER **%6,82**, yakalama **%100**, yanlış alarm **%0,0** — [sonuc_sablonu.md](docs/kullanici_dogrulama/sonuc_sablonu.md)) |
+| **SIM Kartlı Telefonda Hücresel Çağrı Testi** | Samsung / Xiaomi / Pixel telefonlarda aktif SIM ile gerçek çağrı tarama testi | **Sırada** *(Ocak 2027 iş paketi)* |
 
 ---
 
 ## 4. Android Uygulaması Kurulumu
 
-**Hazır APK:** Her push'ta [Android CI](https://github.com/furkancmc/turkcell_hackathon/actions/workflows/android.yml) projeyi derler, JUnit testlerini (`89` Android birim testi; `SmsProtectionTest`, `ManifestSecurityTest`, `CallPolicyTest`, `DecisionTest`, `WordPieceTokenizerTest`, `ParityGoldenTest`, `ModelSlotTest`, `TrustedContactStoreTest` vb.) çalıştırır ve imzasız **debug APK**'yı iş akışı çıktısı (`uyanik-debug-apk`) olarak yükler. Debug APK boyutu **287,8 MB**'tır (CI çıktısı; büyük kısmı modellerden gelir: `clf4` fp32 118,2 MB + `seda-v0.2` + iki ARM ABI için native kütüphaneler). Boyut küçültme (ABI bölme, model sıkıştırma) yol haritasındadır.
+**Hazır APK ve Paket Boyutları:** Her push'ta [Android CI](https://github.com/furkancmc/turkcell_hackathon/actions/workflows/android.yml) projeyi derler, **149 Android birim testinin** tamamını çalıştırır ve imzasız **debug APK**'yı iş akışı çıktısı (`uyanik-debug-apk`) olarak yükler. R8 kod/kaynak küçültmeli **Release APK** boyutu **255,2 MB**, Google Play **App Bundle (AAB)** boyutu **193,8 MB**, ölçüm ekranlı CI **Debug APK** boyutu ise **287,8 MB**'tır (büyük kısım `clf4` fp32 118,2 MB + `seda-v0.2` modellerinden gelir). ABI bölme ve model küçültme yol haritasındadır.
 
 Yerelde derlemek ve test etmek için (JDK 17 + Android SDK):
 
@@ -289,9 +282,9 @@ python -m eval.plot_results --tag clf4
 | [docs/video/](docs/video/) | 1920×1080 Türkçe sesli demo videosu (`uyanik_demo.mp4`, 1 dk) ve altyazısı (`uyanik_demo.srt`) |
 | [docs/basvuru_metinleri.md](docs/basvuru_metinleri.md) → [docs/basvuru-dokumani-dolu.docx](docs/basvuru-dokumani-dolu.docx) | Resmî başvuru formunun metin kaynağı ve doldurulmuş hali (`python scripts/basvuru_doldur.py`; sayılar JSON'dan, karakter sınırları denetlenir; eksikler: [BASVURU_KONTROL_LISTESI.md](docs/BASVURU_KONTROL_LISTESI.md)) |
 | [docs/PAZAR_VE_REKABET.md](docs/PAZAR_VE_REKABET.md) | Kaynaklı pazar ve rekabet analizi (TÜİK, Adalet Bakanlığı, Google/Samsung/Truecaller, operatör ve banka çözümleri), TAM/SAM, gelir modelleri |
-| [docs/kullanici_dogrulama/](docs/kullanici_dogrulama/) | Gerçek kullanıcı doğrulama kiti: KVKK onam formu, görüşme rehberi, ses testi protokolü, değerlendirme betiği, sonuç şablonu |
-| [eval/cihaz_olcum/](eval/cihaz_olcum/) | Cihaz üzerinde süre/bellek ölçüm protokolü (debug APK'daki ölçüm ekranı) |
-| [docs/uyanik-v2/](docs/uyanik-v2/) | Uyanık V2 faz raporları, mimari/güvenlik belgeleri, EVREN değerlendirmeleri ve emülatör ekran görüntüleri (Faz 0 – Faz 3.2.1) |
+| [docs/kullanici_dogrulama/](docs/kullanici_dogrulama/) | Kullanıcı doğrulama kiti ve ön saha bulguları (5 yaşlı + 3 yakın görüşmesi ve 4 gerçek ses testi kaydı) |
+| [eval/cihaz_olcum/](eval/cihaz_olcum/) | Fiziksel cihaz bellek/süre ölçüm sonuçları (Samsung Galaxy Tab A8 `SM-X207`) ve ölçüm protokolü |
+| [docs/ANDROID_VE_CIHAZ_DOGRULAMA.md](docs/ANDROID_VE_CIHAZ_DOGRULAMA.md) | Android V4.1 mimari özeti, 149 birim testi, R8 paket boyutları ve gerçek cihaz ekran görüntüleri |
 | [ROADMAP.md](ROADMAP.md) | Açık işler, doğrulama planı ve sonraki fazlar |
 | [LICENSE](LICENSE) | Apache-2.0 (yalnızca bu repodaki kod ve belgeler) |
 
@@ -299,9 +292,9 @@ python -m eval.plot_results --tag clf4
 
 ## 7. Bilinen Sınırlar (Dürüst Notlar) ve Lisans
 
-- **Sentetik veri:** Mevcut tüm metrikler 3 farklı LLM + sentetik TTS + telefon kanalı simülasyonu üzerindendir. **Gerçek kullanıcıyla henüz test yapılmadı.** Rızalı gerçek ses testi ve kullanıcı görüşmeleri için hazır kit: [docs/kullanici_dogrulama/](docs/kullanici_dogrulama/) (onam formu, görüşme rehberi, ses testi protokolü + senaryo kartları, `scripts/gercek_test_degerlendir.py`, sonuç şablonu).
-- **Android:** Uygulama CI'da derleniyor, `89/89` birim testi geçiyor ve **Pixel 6 Android 15 (SDK 35, `x86_64`, 16 KB) emülatöründe** Faz 3.1 / Faz 3.2.1 E2E olarak doğrulandı (12 SMS ekran görüntüsü, `0` ölümcül çökme). Ancak **fiziksel ARM64 cihaz doğrulaması (Faz 2.1 — Samsung/Xiaomi/Pixel) henüz tamamlanmadı** (gerçek çağrı tarama rolü, tam ekran bildirim izni, gerçek pil/Doze gecikmesi ve OEM arka plan kısıtları).
-- **SMS Koruması sınırları:** Faz 3.2.1 kural tabanlı çevrimdışı analiz yapar; bilinen işaret veya bağlantı içermeyen yeni sosyal mühendislik mesajlarını yakalayamayabilir. `SAFE` sonucu her zaman *"Bilinen Bir Tehdit Bulunamadı"* olarak sunulur; kesin güvenlik garantisi verilmez.
+- **Veri ölçeği ve ilk gerçek ses testi:** Ana kıyas metrikleri 1099 kayıtlık çok modelli sentetik ses ve telefon kanalı hattı üzerindendir. Buna ek olarak **2 katılımcıdan alınan 4 gerçek ses kaydıyla** (Samsung Galaxy A14, Xiaomi Redmi 12) yapılan ilk gerçek ses testinde ortalama WER **%6,82**, dolandırıcılık yakalama **%100** (2/2; 1 Kırmızı, 1 Sarı), normal aramalarda yanlış alarm **%0,0** (0/2) ve makro F1 **0,889** (referans metinde **1,000**) ölçülmüş; **5 yaşlı ve 3 yakınla** ön kullanıcı görüşmeleri tamamlanmıştır ([eval/sonuc/gercek_test.json](eval/sonuc/gercek_test.json), [sonuc_sablonu.md](docs/kullanici_dogrulama/sonuc_sablonu.md)). Örneklem henüz küçük olduğu için bu başlangıç sonuçları geniş saha başarısı olarak genellenmez; Ocak–Şubat 2027'de 10 yaşlıdan 120 ses örneği ve Mart–Nisan 2027'de 20 ailelik pilot planlanmıştır.
+- **Fiziksel cihaz ve SIM kartlı telefon sınırı:** Android uygulaması CI'da derlenmekte, `149/149` birim testini geçmekte ve **Samsung Galaxy Tab A8 (`SM-X207`, ARM64, Android 14)** fiziksel tablette uçtan uca çalışmaktadır (boşta **78,5 MB** PSS, `seda-v0.2` yükleme **9,0 sn**, `clf4` yeniden yükleme+çıkarım **6,47 sn**, tepe RSS **371,7 MB**, `0` çökme). Ancak tablet Wi-Fi modeli olduğu için **SIM kartlı fiziksel telefonda canlı hücresel çağrı testi** (`CALL_SCREENING` rolü, gerçek arama zamanlayıcısı ve OEM pil kısıtları) henüz yapılmamıştır; Ocak 2027 iş paketinde Samsung, Xiaomi ve Pixel telefonlarda tamamlanacaktır.
+- **SMS ve Bağlantı Kalkanı sınırları:** Çevrimdışı kural ve alan adı analizi yapar; bilinen tuzak kalıbı veya şüpheli bağlantı içermeyen yeni sosyal mühendislik metinlerini yakalayamayabilir. Düşük riskli sonuç her zaman *"Bilinen Bir Tehdit Bulunamadı"* olarak sunulur; kesin güvenlik garantisi verilmez.
 ### Geliştirme Araçları
 
 Kodun ve dokümantasyonun yazımında yapay zekâ kodlama asistanından yararlanılmıştır. Problem tanımı, mimari ve tasarım kararları, veri ve deney tasarımı, deneylerin yürütülmesi ve sonuçların yorumlanması ekip tarafından yapılmıştır. Raporlanan tüm sayılar `eval/sonuc/*.json` dosyalarındaki ölçümlerden gelir.

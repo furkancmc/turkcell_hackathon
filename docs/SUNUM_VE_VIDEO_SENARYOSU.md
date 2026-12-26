@@ -15,7 +15,7 @@
 | **5** | **Neden Yapay Zekâ? (BERT vs. Regex)** | Görülmemiş aile testinde (ASR) kural tabanlı regex meşru aramaların **%66,7**'sinde yanlış alarm (%36,5 Kırmızı) üretir; Uyanık BERT bağlamı anlayarak bunu **%6,3**'e (Kırmızı %1,6) indirir. | `eval/grafikler/01_bert_vs_regex.svg` |
 | **6** | **Bilimsel Değerlendirme & Dayanıklılık** | 1099 kayıt / 4,58 saat telefon-kanalı ASR (ortalama WER %9,71). Görülmemiş senaryo ve görülmemiş LLM üslubunda 3-tohumlu sonuçlar + kaçamak (*yarım ağız*) cevap analizi + ONNX `fp32` vs `int8` mühendislik kararı. | `eval/grafikler/02_model_gelisimi.svg`, `03_sinyal_ve_yarim_agiz.svg`, `05_onnx_fp32_vs_int8.svg` |
 | **7** | **Turkcell Entegrasyonu & İş Modeli** | 0 TL/kullanıcı bulut çıkarım maliyeti. Faz 1: Bağımsız MVP → Faz 2: **Turkcell Ailem + BiP** yakın bildirimi + şebeke risk skoru → Faz 3: Açık rızalı VoLTE/IMS operatör-kenarı canlı koruma + B2B2C banka ortaklığı. | 3 fazlı yol haritası |
-| **8** | **Canlı Demo & Sınırlar** | Canlı çevrimdışı masaüstü demo (`python -m demo.app`) + dürüst sonraki adım: 20–30 rızalı gönüllüyle gerçek yaşlı sesi doğrulaması ve fiziksel telefon pilotu. | Canlı `demo.app` ekranı |
+| **8** | **Canlı Demo & Saha Doğrulaması** | Çevrimdışı masaüstü demo (`python -m demo.app`), Samsung Galaxy Tab A8 (**371,7 MB** tepe RSS) fiziksel doğrulaması, ilk gerçek ses testi (4 kayıt, WER **%6,82**, **%100** yakalama, **%0,0** yanlış alarm) ve sıradaki adım: SIM kartlı telefonda canlı çağrı testi + 20 ailelik pilot. | Canlı `demo.app` ve `SM-X207` ekranı |
 
 ---
 

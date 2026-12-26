@@ -2,7 +2,14 @@
   "apk": "app-debug.apk",
   "boyut_bayt": 287829303,
   "boyut_mb": 287.8,
-  "kaynak": "GitHub Actions Android is akisi, run 48649621832",
-  "commit": "01e594f11e5b353b62786a4dc34b0bbda90ae350",
-  "not": "Imzasiz debug APK (olcum ekrani dahil); clf4 fp32 + seda-v0.2 + arm64-v8a/armeabi-v7a native kutuphaneleri icerir."
+  "release_r8_mb": 255.2,
+  "aab_r8_mb": 193.8,
+  "birim_test_sayisi": 149,
+  "tab_a8_tepe_rss_mb": 371.7,
+  "tab_a8_bosta_pss_mb": 78.5,
+  "tab_a8_asr_yukleme_sn": 9.0,
+  "tab_a8_clf4_yukleme_sn": 6.47,
+  "kaynak": "GitHub Actions Android CI + Samsung Galaxy Tab A8 (SM-X207, ARM64, Android 14) V4.1 derleme ve bellek olcumu",
+  "commit": "5b11444909a6704f208879247de33e83e38f90eb",
+  "not": "Debug APK (287,8 MB CI), R8 ile kucultulmus imzasiz Release APK (255,2 MB) ve Android App Bundle (193,8 MB); clf4 fp32 + seda-v0.2 + arm64-v8a/armeabi-v7a icerir."
 }

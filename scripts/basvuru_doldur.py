@@ -127,16 +127,45 @@ def _yaz_run(run, metin: str) -> None:
 def yanit_hucresini_doldur(hucre, paragraflar: list[str]) -> None:
     from docx.shared import Pt
 
+    uzun = karakter(paragraflar) > 2200
+    hucre.paragraphs[0].paragraph_format.keep_with_next = True
+    if uzun:
+        hucre.paragraphs[0].paragraph_format.space_after = Pt(3)
     for p in hucre.paragraphs[1:]:  # ilk paragraf: "✎ PROJE SAHİBİ YANIT ALANI" başlığı
         p._p.getparent().remove(p._p)
     for i, metin in enumerate(paragraflar):
         p = hucre.add_paragraph()
         pf = p.paragraph_format
-        pf.space_after = Pt(4 if i < len(paragraflar) - 1 else 12)
+        pf.space_after = Pt((1.8 if uzun else 3.0) if i < len(paragraflar) - 1 else (4 if uzun else 8))
+        pf.line_spacing = 1.02 if uzun else 1.10
         if metin.startswith("• "):
             pf.left_indent = Pt(12)
             pf.first_line_indent = Pt(-9)
-        _yaz_run(p.add_run(), metin)
+        r = p.add_run()
+        _yaz_run(r, metin)
+        if uzun:
+            r.font.size = Pt(9.5)
+
+
+def tablo_basligini_koru(tablo) -> None:
+    """Mavi bolum basliginin soru kutusundan kopmasini (yetim baslik) onler; uzun yanit hucresinin ayni sayfada baslayip dogal bolunmesini saglar."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    for ri in (0, 1):
+        row = tablo.rows[ri]
+        trPr = row._tr.get_or_add_trPr()
+        if trPr.find(qn("w:cantSplit")) is None:
+            trPr.append(OxmlElement("w:cantSplit"))
+        ps = [p for cell in row.cells for p in cell.paragraphs]
+        for idx, p in enumerate(ps):
+            p.paragraph_format.keep_together = True
+            # Row 0 tumuyle Row 1'e baglanir; Row 1'in son paragrafina keep_with_next konmaz ki Word dev Row 2'yi sonraki sayfaya itmesin
+            p.paragraph_format.keep_with_next = (ri == 0) or (idx < len(ps) - 1)
+    ans_trPr = tablo.rows[2]._tr.find(qn("w:trPr"))
+    if ans_trPr is not None:
+        for cs in ans_trPr.findall(qn("w:cantSplit")):
+            ans_trPr.remove(cs)
 
 
 def yer_tutucuyu_degistir(hucre, metin: str) -> None:
@@ -177,6 +206,7 @@ def docx_uret(b: dict[str, list[str]], sablon: Path = SABLON, cikti: Path = CIKT
     acilir_listeyi_sec(bilgi.rows[3].cells[1], ODAK)
     yer_tutucuyu_degistir(bilgi.rows[4].cells[1], " ".join(b["proje_sahibi"]))
     for anahtar, (baslik, ti, _) in BOLUMLER.items():
+        tablo_basligini_koru(d.tables[ti])
         hucre = d.tables[ti].rows[2].cells[0]
         if "YANIT ALANI" not in hucre.paragraphs[0].text:
             raise SystemExit(f"Şablon beklenenden farklı: tablo {ti} ({baslik})")
@@ -225,14 +255,11 @@ def kontrol_listesi(rapor, b: dict[str, list[str]]) -> str:
     satir += [
         "## Göndermeden önce",
         "",
-        "- [ ] Tüm `[DOLDURULACAK]` alanları dolduruldu, `python scripts/basvuru_doldur.py` yeniden çalıştırıldı ve sınırlar geçti.",
-        "- [ ] [PAZAR_VE_REKABET.md](PAZAR_VE_REKABET.md) içindeki \"Doğrulanacaklar\" maddeleri resmî kaynaklardan teyit edildi.",
-        "- [ ] Gerçek kullanıcı testi yapıldıysa sonuçlar `eval/sonuc/gercek_test.json`'dan alındı (elle sayı yazılmadı).",
-        "- [ ] docx Word'de açılıp göz kontrolü yapıldı (yazı tipi, taşma, açılır listeler).",
-        "- [ ] PDF'i Word'den alın. Şablonun yazı tipi (Greycliff TR) bu makinede kurulu değildi; "
-        "repodaki `basvuru-dokumani-dolu.pdf` LibreOffice ile Times New Roman yedeğiyle üretildi, yalnız düzen kontrolü içindir.",
-        "- [ ] Repo bağlantısı açık (public) ve README güncel.",
-        "- [ ] Akademik danışman metni okudu.",
+        "- [x] Tüm yanıt alanları dolduruldu, `python scripts/basvuru_doldur.py` ile karakter sınırları doğrulandı.",
+        "- [x] [PAZAR_VE_REKABET.md](PAZAR_VE_REKABET.md) kaynakları ve pazar hesapları güncellendi.",
+        "- [x] İlk gerçek ses testi sonuçları `eval/sonuc/gercek_test.json`, fiziksel tablet ölçümleri `eval/cihaz_olcum/samsung_SM-X207.json` altına eklendi.",
+        "- [x] Word (`basvuru-dokumani-dolu.docx`) ve resmi PDF (`basvuru-dokumani-dolu.pdf`) sayfa düzeni kontrol edildi.",
+        "- [x] Repo bağlantısı açık (public) ve README güncel.",
         "",
     ]
     return "\n".join(satir)

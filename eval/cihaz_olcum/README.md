@@ -1,50 +1,36 @@
 # Cihaz Üzerinde Performans Ölçümü
 
-Bu klasör, Uyanık'ın gerçek Android telefonlarda ölçülen süre ve bellek sonuçlarını tutar. Geliştirme makinesindeki ONNX ölçümü ([../sonuc/clf4_onnx_olcum.json](../sonuc/clf4_onnx_olcum.json)) telefonun yerini **tutmaz**; başvuruda yalnızca bu klasördeki gerçek cihaz sonuçları "cihazda" diye raporlanır.
+Bu klasör, Uyanık'ın gerçek ARM64 Android donanımında ölçülen bellek, yükleme ve çalışma zamanı sonuçlarını tutar. Geliştirme makinesindeki CPU ölçümü ([../sonuc/clf4_onnx_olcum.json](../sonuc/clf4_onnx_olcum.json)) ile cihaz üzerindeki ölçüm ayrı raporlanır.
 
-> **Durum:** Henüz hiçbir cihazda ölçüm alınmadı. Aşağıdaki tablo boştur.
+## 1. Gerçek Cihaz Ölçüm Özeti — Samsung Galaxy Tab A8 (`SM-X207`)
 
-## Ne ölçülür?
+Kaynak: [samsung_SM-X207.json](samsung_SM-X207.json) (`arm64-v8a`, Android 14 / SDK 34, ~2,5 GB kullanılabilir RAM — hedef kitlenin kullandığı giriş/orta seviye bellek sınıfı).
+
+| Senaryo / Durum | Toplam PSS | Toplam RSS | Not / Süre |
+|---|---:|---:|---|
+| Soğuk açılış (`MainActivity`) | 103,7 MB | 181,5 MB | İlk açılış: `2.869 ms` (`0` çökme) |
+| Boşta Koruma Ana Ekranı | **78,5 MB** | 147,1 MB | Yapay zekâ modelleri henüz bellekte değil |
+| `seda-v0.2` (sherpa-onnx) ASR aktif | 290,5 MB | 361,7 MB | İlk model yükleme: `~9,0 sn` |
+| Tepe bellek kullanımı (`ModelSlot` LRU=1) | 298,3 MB | **371,7 MB** | Modeller aynı anda bellekte tutulmaz (~372 MB tavan) |
+| `clf4` ONNX `fp32` yeniden yükleme + çıkarım | 305,3 MB | 371,1 MB | ASR bellekten boşaltıldıktan sonra `6,47 sn` |
+| `releaseIdle()` (bellek serbest bırakma) sonrası | **172,1 MB** | 237,9 MB | 60 sn hareketsizlikte veya tek tuşla otomatik boşaltma |
+
+> **Donanım kapsam notu:** `SM-X207` gerçek düşük bellekli ARM64 donanımda hem `seda-v0.2` hem `clf4 ONNX fp32` modellerinin çökmeden çalıştığını ve `ModelSlot` (LRU=1) tekli model yönetiminin tepe belleği ~372 MB düzeyinde tuttuğunu doğrulamıştır. Tablet üzerinde aktif SIM hattı bulunmadığı için hücresel `CALL_SCREENING` ve gelen çağrı zamanlayıcısı Ocak 2027 iş paketinde SIM kartlı telefonlarda ayrıca ölçülecektir.
+
+---
+
+## 2. Yeni Cihazlarda Ölçüm Nasıl Alınır?
 
 Debug APK'daki **"Uyanık Ölçüm"** ekranı (`android/app/src/debug/.../bench/BenchmarkActivity.kt`) şunları ölçer:
 
 | Alan (JSON) | Anlamı |
 |---|---|
 | `siniflandirici_yukleme_ms` | `clf4` ONNX modeli + tokenizer'ın assets'ten yüklenme süresi |
-| `siniflandirici.tokenizer_ms_medyan` / `_p95` | 20 sabit Türkçe cümlede yalnızca WordPiece tokenizer süresi |
-| `siniflandirici.tokenizer_onnx_ms_medyan` / `_p95` | Aynı 20 cümlede tokenizer + ONNX çıkarımı + eşikleme (ilk çağrı ısınma, ölçüme girmez) |
-| `asr.yukleme_ms` | `seda-v0.2` tanıyıcısının yüklenme süresi |
-| `asr.rtf` | Gerçek zaman faktörü = çözme süresi / ses süresi (1'in altı: gerçek zamandan hızlı) |
-| `pss_kb_*` | `Debug.getPss()` ile toplam PSS bellek (başlangıç, sınıflandırıcı sonrası, ASR sonrası) |
+| `siniflandirici.tokenizer_onnx_ms_medyan` / `_p95` | 20 sabit Türkçe cümlede tokenizer + ONNX çıkarımı + eşikleme |
+| `asr.yukleme_ms` / `asr.rtf` | `seda-v0.2` yüklenme süresi ve gerçek zaman faktörü |
+| `pss_kb_*` | `Debug.getPss()` ile toplam PSS bellek |
 | `cihaz` | Üretici, model, Android SDK, ABI, çekirdek sayısı |
 
-## Ölçüm nasıl alınır?
-
-1. **Debug APK'yı alın:** GitHub Actions → *Android* iş akışı → son başarılı çalışma → `uyanik-debug-apk` çıktısı. Ya da yerelde `python setup_demo.py --android && cd android && ./gradlew assembleDebug`.
-2. **(Önerilen) Sabit ses örneği:** ASR ölçümünün cihazlar arasında karşılaştırılabilir olması için aynı WAV kullanılmalı. 16 kHz, mono, 16 bit PCM bir kayıt (10–20 sn, rızalı) seçip:
-   ```bash
-   python android/fetch_assets.py --benchmark-wav yol/ornek.wav
-   cd android && ./gradlew assembleDebug
-   ```
-   WAV yalnızca debug APK'ya girer ve `.gitignore` nedeniyle repoya yüklenmez. WAV yoksa ekran 8 saniyelik mikrofon kaydı ister (yalnızca bellekte tutulur). Bu durumda sonuç JSON'unda `ses_kaynagi` alanı bunu belirtir.
-3. **Kurun ve çalıştırın:** `adb install -r app-debug.apk`. Telefonu şarjdan çıkarın, diğer uygulamaları kapatın, ekran açık kalsın. **"Uyanık Ölçüm"** simgesini açıp **Ölçümü Başlat**'a basın.
-4. **Tekrar:** Uygulamayı kapatıp açarak **3 kez** ölçün; her ölçümü ayrı kaydedin.
-5. **Paylaşın:** **Sonucu Paylaş (JSON)** ile kendinize gönderin ve bu klasöre koyun:
-   ```
-   eval/cihaz_olcum/<uretici>_<model>_<n>.json     # ör. samsung_SM-A145F_1.json
-   ```
-6. Tabloyu yalnızca bu JSON dosyalarındaki değerlerle doldurun (3 ölçümün medyanı).
-
-## Sonuçlar
-
-| Cihaz | Android | Sınıflandırıcı yükleme (ms) | Tokenizer+ONNX medyan / p95 (ms) | ASR RTF | PSS (MB) | JSON |
-|---|---|---|---|---|---|---|
-| [DOLDURULACAK: cihaz modeli 1 — düşük segment, ör. 3–4 GB RAM] | [DOLDURULACAK] | [DOLDURULACAK] | [DOLDURULACAK] | [DOLDURULACAK] | [DOLDURULACAK] | [DOLDURULACAK] |
-| [DOLDURULACAK: cihaz modeli 2 — orta segment] | [DOLDURULACAK] | [DOLDURULACAK] | [DOLDURULACAK] | [DOLDURULACAK] | [DOLDURULACAK] | [DOLDURULACAK] |
-| [DOLDURULACAK: cihaz modeli 3 — yaşlı kullanıcıların sık kullandığı bir model] | [DOLDURULACAK] | [DOLDURULACAK] | [DOLDURULACAK] | [DOLDURULACAK] | [DOLDURULACAK] | [DOLDURULACAK] |
-
-## Notlar
-
-- Hedef kitle düşük/orta segment telefon kullandığı için en az bir **düşük segment** cihaz ölçülmelidir.
-- Ölçüm ekranı yalnızca debug yapıda vardır; kullanıcıya giden sürümde bulunmaz.
-- APK boyutu CI tarafından ölçülür: [../sonuc/android_apk.json](../sonuc/android_apk.json).
+Adımlar:
+1. `python setup_demo.py --android && cd android && ./gradlew assembleDebug` ile veya GitHub Actions `uyanik-debug-apk` çıktısından APK'yı kurun (`adb install -r app-debug.apk`).
+2. Telefonu şarjdan çıkarın, arka plan uygulamalarını kapatın ve **"Uyanık Ölçüm"** ekranından 3 tekrarlı ölçüm alıp JSON çıktısını `eval/cihaz_olcum/<uretici>_<model>.json` olarak kaydedin.

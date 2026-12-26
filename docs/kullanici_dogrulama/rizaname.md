@@ -8,7 +8,7 @@
 
 ## 1. Bu çalışma nedir?
 
-Biz **[DOLDURULACAK: üniversite adı]** öğrencileriyiz. Yaşlıları telefon dolandırıcılığına karşı koruyan **"Uyanık"** adlı bir telefon uygulaması geliştiriyoruz.
+Biz **Gazi Üniversitesi Yönetim Bilişim Sistemleri Bölümü** öğrencileriyiz (Ekip Emocanlar). Yaşlıları telefon dolandırıcılığına karşı koruyan **"Uyanık"** adlı bir telefon uygulaması geliştiriyoruz.
 
 Sizden iki şey rica ediyoruz:
 
@@ -43,7 +43,7 @@ Sizden iki şey rica ediyoruz:
 ## 4. Ne kadar süre saklanır?
 
 - Ses kayıtları şifreli bir diskte, yalnızca proje ekibinin erişebileceği şekilde saklanır.
-- **[DOLDURULACAK: tarih, ör. 31 Mayıs 2027]** tarihinde **tamamen silinir.**
+- **31 Mayıs 2027** tarihinde (yarışma final süreci sonunda) **tamamen silinir.**
 - İsterseniz daha önce de sildirebilirsiniz.
 
 ---
@@ -55,8 +55,8 @@ Sizden iki şey rica ediyoruz:
 - Kayıtlarınızın **silinmesini** isteyebilirsiniz. Bunun için aşağıdaki kişiye kodunuzu söylemeniz yeterlidir.
 - 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 11. maddesindeki haklarınız saklıdır (bilgi isteme, düzeltme, silme vb.).
 
-**İletişim (veri sorumlusu):** [DOLDURULACAK: ad-soyad, telefon, e-posta]
-**Akademik danışman:** [DOLDURULACAK: ad-soyad, unvan, e-posta]
+**İletişim (proje ekibi veri sorumlusu):** Furkan Camcıoğlu — Ekip Emocanlar (Gazi Üniversitesi YBS, `furkancamcioglu@outlook.com.tr`)
+**Kurumsal başvuru kanalı:** Gazi Üniversitesi Yönetim Bilişim Sistemleri Bölümü (yazılı onam kopyası üzerinden iletişim bilgileri katılımcıya elden teslim edilir)
 
 ---
 

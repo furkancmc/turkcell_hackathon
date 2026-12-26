@@ -55,7 +55,7 @@ def yukle(ad: str) -> dict:
 def kaynaklar() -> dict:
     return {ad: yukle(ad) for ad in (
         "ses_ozet", "clf2_kiyas", "clf3_multiseed", "clf4_multiseed", "clf4_onnx_fp32_kiyas",
-        "clf4_onnx_int8_kiyas", "clf4_dilim", "clf4_onnx_olcum", "test_yeni_senaryo", "android_apk")}
+        "clf4_onnx_int8_kiyas", "clf4_dilim", "clf4_onnx_olcum", "test_yeni_senaryo", "android_apk", "gercek_test")}
 
 
 METRIKLER = ("recall_dolandirici", "kirmizi_recall", "yanlis_alarm_orani", "yanlis_alarm_kirmizi", "makro_f1")
@@ -217,8 +217,21 @@ KILIT_YOLLAR = {
     "fp32_ms_batch": "clf4_onnx_olcum:bicimler.fp32.ms_batch",
     "fp32_ms_ornek": "clf4_onnx_olcum:bicimler.fp32.ms_ornek",
     "fp32_logit_farki": "clf4_onnx_olcum:bicimler.fp32.maks_logit_farki_torch",
-    # Android (CI olcumu)
+    # Android (CI ve Tab A8 olcumu)
     "apk_debug_mb": "android_apk:boyut_mb",
+    "apk_release_mb": "android_apk:release_r8_mb",
+    "aab_release_mb": "android_apk:aab_r8_mb",
+    "tab_a8_rss_mb": "android_apk:tab_a8_tepe_rss_mb",
+    "tab_a8_bosta_pss_mb": "android_apk:tab_a8_bosta_pss_mb",
+    "tab_a8_asr_sn": "android_apk:tab_a8_asr_yukleme_sn",
+    "tab_a8_clf4_sn": "android_apk:tab_a8_clf4_yukleme_sn",
+    # Ilk gercek ses testi ve on gorusmeler
+    "gercek_wer": "gercek_test:wer.genel",
+    "gercek_dolrec": "gercek_test:asr_girdi.recall_dolandirici",
+    "gercek_fa": "gercek_test:asr_girdi.yanlis_alarm_orani",
+    "gercek_kirmrec": "gercek_test:asr_girdi.kirmizi_recall",
+    "gercek_f1": "gercek_test:asr_girdi.makro_f1",
+    "gercek_ref_f1": "gercek_test:referans_metin.makro_f1",
 }
 
 

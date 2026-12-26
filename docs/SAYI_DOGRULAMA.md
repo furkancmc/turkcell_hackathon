@@ -3,7 +3,7 @@
 > Bu dosya `python scripts/sayi_dogrula.py` ile **otomatik üretilir**; elle düzenlemeyin.
 > Belgelerdeki her ondalık sayı ve yüzde `eval/sonuc/*.json` değerleriyle (gösterilen hassasiyette, yarım yukarı yuvarlamayla) karşılaştırılır. *uretildi*: tablo betikle JSON'dan yazıldı; *dogru*: eşleşen JSON yolu verildi; *metrik degil*: sürüm, URL, parametre vb.
 
-**Özet:** dogru: 94, metrik degil: 82, uretildi: 162
+**Özet:** dogru: 115, metrik degil: 77, uretildi: 162
 
 | Sayı | Konum | Kaynak | Durum | Bağlam |
 |---|---|---|---|---|
@@ -195,40 +195,42 @@
 | 38,4 | README.md:188 | int8_kazanc_mb = türetilmiş: fp32_mb − int8_mb | dogru | …iği için int8 yalnızca 38,4 MB yer kazandırırken te… |
 | 12,9 | README.md:188 | int8_f1_kaybi_puan = türetilmiş: (fp32_test_temiz_f1 − int8_test_temiz_f1) × 100 | dogru | … (temiz) makro F1'ini **12,9 puan**, Kırmızı recall'u… |
 | 15,5 | README.md:188 | int8_kirmrec_kaybi_puan = türetilmiş: (fp32_test_temiz_kirmrec − int8_test_temiz_kirmrec) × 100 | dogru | …an**, Kırmızı recall'u **15,5 puan** düşürdü. Bu yüzde… |
+| 4.1 | README.md:192 | uygulama surum etiketi | metrik degil | …## Uyanık Android V4.1 — Birleşik Güvenlik Plat… |
 | 1.22 | README.md:197 | onnxruntime-android surumu | metrik degil | …6), onnxruntime-android:1.22.0 (16 KB sayfa boyutu u… |
-| 2.2 | README.md:198 | gelistirme fazi numarasi | metrik degil | …a Zamanı & Gizlilik (Faz 2.2):** ModelSlot (LRU=1, … |
-| 3.1 | README.md:199 | gelistirme fazi numarasi | metrik degil | …en" Birleşik Arayüz (Faz 3.1):** 4 sekmeli erişilebil… |
-| 3.2 | README.md:200 | ms_test_f1_std = clf4_multiseed.json: ozet.test.asr.makro_f1.std | dogru | …- **SMS Koruması (Faz 3.2.1 — Sıfır İzinli, Çevrim… |
-| 2.1 | README.md:214 | gelistirme fazi numarasi | metrik degil | …\| **Faz 2.1** \| Fiziksel ARM64 cihaz… |
-| 2.2 | README.md:215 | gelistirme fazi numarasi | metrik degil | …\| **Faz 2.2** \| ModelSlot, AES-256… |
-| 2.2 | README.md:215 | dokumantasyon dizin adi | metrik degil | …* (docs/uyanik-v2/phase-2.2/) \|… |
-| 3.1 | README.md:216 | gelistirme fazi numarasi | metrik degil | …\| **Faz 3.1** \| "Sakin Güven" tam UI… |
-| 3.1 | README.md:216 | dokumantasyon dizin adi | metrik degil | …* (docs/uyanik-v2/phase-3.1/) \|… |
-| 3.2 | README.md:217 | ms_test_f1_std = clf4_multiseed.json: ozet.test.asr.makro_f1.std | dogru | …\| **Faz 3.2.1** \| SMS Koruması (sıfı… |
-| 3.2 | README.md:217 | ms_test_f1_std = clf4_multiseed.json: ozet.test.asr.makro_f1.std | dogru | …* (docs/uyanik-v2/phase-3.2/) \|… |
-| 3.2 | README.md:218 | ms_test_f1_std = clf4_multiseed.json: ozet.test.asr.makro_f1.std | dogru | …\| **Faz 3.2.2** \| Bağımsız URL Korum… |
-| 3.2 | README.md:219 | ms_test_f1_std = clf4_multiseed.json: ozet.test.asr.makro_f1.std | dogru | …\| **Faz 3.2.3** \| Birleşik Koruma sö… |
-| 287,8 | README.md:225 | apk_debug_mb = android_apk.json: boyut_mb | dogru | …kler. Debug APK boyutu **287,8 MB**'tır (CI çıktısı; bü… |
-| 118,2 | README.md:225 | fp32_mb = clf4_onnx_olcum.json: bicimler.fp32.boyut_mb | dogru | …erden gelir: clf4 fp32 118,2 MB + seda-v0.2 + iki A… |
-| 0.2 | README.md:225 | model adi | metrik degil | … fp32 118,2 MB + seda-v0.2 + iki ARM ABI için nati… |
-| 0.2 | README.md:279 | model adi | metrik degil | …py) \| Tek komutla seda-v0.2 + clf4 ONNX fp32 (+… |
-| %100 | README.md:280 | tasarim ozelligi (internetsiz calisma), olcum degil | metrik degil | …\| [demo/](demo/) \| %100 çevrimdışı canlı masaüst… |
-| 0.2 | README.md:283 | model adi | metrik degil | …\| [asr/](asr/) \| seda-v0.2 indirme, Türkçe normali… |
-| 0.2 | README.md:285 | model adi | metrik degil | … telefon kanalı → seda-v0.2 ([README_pipeline.md](R… |
-| 3.2 | README.md:294 | ms_test_f1_std = clf4_multiseed.json: ozet.test.asr.makro_f1.std | dogru | …görüntüleri (Faz 0 – Faz 3.2.1) \|… |
-| 2.0 | README.md:296 | lisans adi | metrik degil | …CENSE](LICENSE) \| Apache-2.0 (yalnızca bu repodaki ko… |
-| 3.1 | README.md:303 | gelistirme fazi numarasi | metrik degil | …6 KB) emülatöründe** Faz 3.1 / Faz 3.2.1 E2E olarak d… |
-| 3.2 | README.md:303 | ms_test_f1_std = clf4_multiseed.json: ozet.test.asr.makro_f1.std | dogru | …atöründe** Faz 3.1 / Faz 3.2.1 E2E olarak doğrulandı … |
-| 2.1 | README.md:303 | gelistirme fazi numarasi | metrik degil | …4 cihaz doğrulaması (Faz 2.1 — Samsung/Xiaomi/Pixel) … |
-| 3.2 | README.md:304 | ms_test_f1_std = clf4_multiseed.json: ozet.test.asr.makro_f1.std | dogru | …oruması sınırları:** Faz 3.2.1 kural tabanlı çevrimdı… |
-| 2.0 | README.md:311 | lisans adi | metrik degil | …d ve belgeler:** [Apache-2.0](LICENSE).… |
-| 0.2 | README.md:313 | model adi | metrik degil | …  - seda-v0.2 (atasoglu/seda-v0.2, … |
-| 0.2 | README.md:313 | model adi | metrik degil | …a-v0.2 (atasoglu/seda-v0.2, Türkçe ASR): **CC-BY-S… |
-| 4.0 | README.md:313 | lisans adi | metrik degil | … Türkçe ASR): **CC-BY-SA-4.0**. setup_demo.py ve a… |
-| 2.0 | README.md:313 | lisans adi | metrik degil | …. Ticari faz için Apache-2.0 uyumlu bir ASR modeline … |
-| 1.0 | README.md:314 | surum etiketi | metrik degil | …kları: GitHub Release [v1.0-clf4](https://github.co… |
-| 1.0 | README.md:314 | URL/baglanti | metrik degil | …_hackathon/releases/tag/v1.0-clf4) üzerinden ayrı dağ… |
-| 2.0 | README.md:315 | lisans adi | metrik degil | … - sherpa-onnx: Apache-2.0.… |
+| 0.2 | README.md:198 | model adi | metrik degil | …delSlot (LRU=1 — seda-v0.2 ASR ve clf4 aynı anda… |
+| 371,7 | README.md:210 | tab_a8_rss_mb = android_apk.json: tab_a8_tepe_rss_mb | dogru | …Tamamlandı** (tepe RSS **371,7 MB**, 0 çökme — [eval/… |
+| %6,82 | README.md:211 | gercek_wer = gercek_test.json: wer.genel | dogru | … \| **Tamamlandı** (WER **%6,82**, yakalama **%100**, ya… |
+| %100 | README.md:211 | yeni_dolrec = test_yeni_senaryo.json: clf4.recall_dolandirici<br>gercek_dolrec = gercek_test.json: asr_girdi.recall_dolandirici<br>gercek_ref_f1 = gercek_test.json: referans_metin.makro_f1 | dogru | …ER **%6,82**, yakalama **%100**, yanlış alarm **%0,0**… |
+| %0,0 | README.md:211 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch<br>gercek_fa = gercek_test.json: asr_girdi.yanlis_alarm_orani | dogru | …**%100**, yanlış alarm **%0,0** — [sonuc_sablonu.md](d… |
+| 255,2 | README.md:218 | apk_release_mb = android_apk.json: release_r8_mb | dogru | …**Release APK** boyutu **255,2 MB**, Google Play **App … |
+| 193,8 | README.md:218 | aab_release_mb = android_apk.json: aab_r8_mb | dogru | … Bundle (AAB)** boyutu **193,8 MB**, ölçüm ekranlı CI *… |
+| 287,8 | README.md:218 | apk_debug_mb = android_apk.json: boyut_mb | dogru | …Debug APK** boyutu ise **287,8 MB**'tır (büyük kısım c… |
+| 118,2 | README.md:218 | fp32_mb = clf4_onnx_olcum.json: bicimler.fp32.boyut_mb | dogru | …(büyük kısım clf4 fp32 118,2 MB + seda-v0.2 modelle… |
+| 0.2 | README.md:218 | model adi | metrik degil | … fp32 118,2 MB + seda-v0.2 modellerinden gelir). A… |
+| 0.2 | README.md:272 | model adi | metrik degil | …py) \| Tek komutla seda-v0.2 + clf4 ONNX fp32 (+… |
+| %100 | README.md:273 | tasarim ozelligi (internetsiz calisma), olcum degil | metrik degil | …\| [demo/](demo/) \| %100 çevrimdışı canlı masaüst… |
+| 0.2 | README.md:276 | model adi | metrik degil | …\| [asr/](asr/) \| seda-v0.2 indirme, Türkçe normali… |
+| 0.2 | README.md:278 | model adi | metrik degil | … telefon kanalı → seda-v0.2 ([README_pipeline.md](R… |
+| 4.1 | README.md:287 | uygulama surum etiketi | metrik degil | …DOGRULAMA.md) \| Android V4.1 mimari özeti, 149 birim … |
+| 2.0 | README.md:289 | lisans adi | metrik degil | …CENSE](LICENSE) \| Apache-2.0 (yalnızca bu repodaki ko… |
+| %6,82 | README.md:295 | gercek_wer = gercek_test.json: wer.genel | dogru | … testinde ortalama WER **%6,82**, dolandırıcılık yakala… |
+| %100 | README.md:295 | yeni_dolrec = test_yeni_senaryo.json: clf4.recall_dolandirici<br>gercek_dolrec = gercek_test.json: asr_girdi.recall_dolandirici<br>gercek_ref_f1 = gercek_test.json: referans_metin.makro_f1 | dogru | …olandırıcılık yakalama **%100** (2/2; 1 Kırmızı, 1 Sar… |
+| %0,0 | README.md:295 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch<br>gercek_fa = gercek_test.json: asr_girdi.yanlis_alarm_orani | dogru | …ramalarda yanlış alarm **%0,0** (0/2) ve makro F1 **0,… |
+| 0,889 | README.md:295 | gercek_f1 = gercek_test.json: asr_girdi.makro_f1 | dogru | …,0** (0/2) ve makro F1 **0,889** (referans metinde **1,… |
+| 1,000 | README.md:295 | yeni_dolrec = test_yeni_senaryo.json: clf4.recall_dolandirici<br>gercek_dolrec = gercek_test.json: asr_girdi.recall_dolandirici<br>gercek_ref_f1 = gercek_test.json: referans_metin.makro_f1 | dogru | …89** (referans metinde **1,000**) ölçülmüş; **5 yaşlı v… |
+| 78,5 | README.md:296 | tab_a8_bosta_pss_mb = android_apk.json: tab_a8_bosta_pss_mb | dogru | …a çalışmaktadır (boşta **78,5 MB** PSS, seda-v0.2 yü… |
+| 0.2 | README.md:296 | model adi | metrik degil | … **78,5 MB** PSS, seda-v0.2 yükleme **9,0 sn**, cl… |
+| 9,0 | README.md:296 | tab_a8_asr_sn = android_apk.json: tab_a8_asr_yukleme_sn | dogru | …S, seda-v0.2 yükleme **9,0 sn**, clf4 yeniden yük… |
+| 6,47 | README.md:296 | tab_a8_clf4_sn = android_apk.json: tab_a8_clf4_yukleme_sn | dogru | …eniden yükleme+çıkarım **6,47 sn**, tepe RSS **371,7 M… |
+| 371,7 | README.md:296 | tab_a8_rss_mb = android_apk.json: tab_a8_tepe_rss_mb | dogru | … **6,47 sn**, tepe RSS **371,7 MB**, 0 çökme). Ancak … |
+| 2.0 | README.md:304 | lisans adi | metrik degil | …d ve belgeler:** [Apache-2.0](LICENSE).… |
+| 0.2 | README.md:306 | model adi | metrik degil | …  - seda-v0.2 (atasoglu/seda-v0.2, … |
+| 0.2 | README.md:306 | model adi | metrik degil | …a-v0.2 (atasoglu/seda-v0.2, Türkçe ASR): **CC-BY-S… |
+| 4.0 | README.md:306 | lisans adi | metrik degil | … Türkçe ASR): **CC-BY-SA-4.0**. setup_demo.py ve a… |
+| 2.0 | README.md:306 | lisans adi | metrik degil | …. Ticari faz için Apache-2.0 uyumlu bir ASR modeline … |
+| 1.0 | README.md:307 | surum etiketi | metrik degil | …kları: GitHub Release [v1.0-clf4](https://github.co… |
+| 1.0 | README.md:307 | URL/baglanti | metrik degil | …_hackathon/releases/tag/v1.0-clf4) üzerinden ayrı dağ… |
+| 2.0 | README.md:308 | lisans adi | metrik degil | … - sherpa-onnx: Apache-2.0.… |
 | 0.2 | docs/BASVURU_TASLAGI.md:13 | model adi | metrik degil | …kışlı Türkçe ASR (seda-v0.2, sherpa-onnx CPU) + çok… |
 | 4.1 | docs/BASVURU_TASLAGI.md:52 | bolum basligi numarasi | metrik degil | …### 4.1. Veri Seti ve Sızıntısız… |
 | 0.2 | docs/BASVURU_TASLAGI.md:58 | model adi | metrik degil | …tü kanalı → yerel seda-v0.2 ASR'dan geçirildi (**4,… |
@@ -240,14 +242,14 @@
 | %77,8 | docs/BASVURU_TASLAGI.md:61 | regex_val_fa = clf4_onnx_fp32_kiyas.json: val.asr.keywords.yanlis_alarm_orani<br>ms_test_f1_ort = clf4_multiseed.json: ozet.test.asr.makro_f1.ort | dogru | …al aramaların val'de **%77,8**, test'te **%66,7**'s… |
 | %66,7 | docs/BASVURU_TASLAGI.md:61 | regex_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.keywords.yanlis_alarm_orani<br>yarim_test_kirmrec = clf4_dilim.json: yarim_agiz.test.asr.yarim_agiz.bert.kirmizi_recall | dogru | …e **%77,8**, test'te **%66,7**'sinde yanlış alarm üre… |
 | %9,7 | docs/BASVURU_TASLAGI.md:61 | wer_ort = ses_ozet.json: wer_genel.ort<br>regex_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.keywords.yanlis_alarm_orani | dogru | … üretir (test_model'de %9,7). Aynı kümelerde BERT (… |
-| %0,0 | docs/BASVURU_TASLAGI.md:61 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch | dogru | …2) yanlış alarm oranı **%0,0–%6,3** aralığındadır (t… |
+| %0,0 | docs/BASVURU_TASLAGI.md:61 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch<br>gercek_fa = gercek_test.json: asr_girdi.yanlis_alarm_orani | dogru | …2) yanlış alarm oranı **%0,0–%6,3** aralığındadır (t… |
 | %6,3 | docs/BASVURU_TASLAGI.md:61 | fp32_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.bert.yanlis_alarm_orani | dogru | …anlış alarm oranı **%0,0–%6,3** aralığındadır (test:… |
 | %6,3 | docs/BASVURU_TASLAGI.md:61 | fp32_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.bert.yanlis_alarm_orani | dogru | …* aralığındadır (test: %6,3, test_model: %0,0).… |
-| %0,0 | docs/BASVURU_TASLAGI.md:61 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch | dogru | …st: %6,3, test_model: %0,0).… |
+| %0,0 | docs/BASVURU_TASLAGI.md:61 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch<br>gercek_fa = gercek_test.json: asr_girdi.yanlis_alarm_orani | dogru | …st: %6,3, test_model: %0,0).… |
 | %94,9 | docs/BASVURU_TASLAGI.md:63 | ms_test_dolrec_ort = clf4_multiseed.json: ozet.test.asr.recall_dolandirici.ort | dogru | …R): Dolandırıcı recall **%94,9 ± 0,5**, Kırmızı recall … |
-| 0,5 | docs/BASVURU_TASLAGI.md:63 | ms_test_dolrec_std = clf4_multiseed.json: ozet.test.asr.recall_dolandirici.std | dogru | …ndırıcı recall **%94,9 ± 0,5**, Kırmızı recall **%85,… |
+| 0,5 | docs/BASVURU_TASLAGI.md:63 | ms_test_dolrec_std = clf4_multiseed.json: ozet.test.asr.recall_dolandirici.std<br>gercek_kirmrec = gercek_test.json: asr_girdi.kirmizi_recall | dogru | …ndırıcı recall **%94,9 ± 0,5**, Kırmızı recall **%85,… |
 | %85,7 | docs/BASVURU_TASLAGI.md:63 | fp32_test_kirmrec = clf4_onnx_fp32_kiyas.json: test.asr.bert.kirmizi_recall<br>ms_test_kirmrec_ort = clf4_multiseed.json: ozet.test.asr.kirmizi_recall.ort | dogru | … 0,5**, Kırmızı recall **%85,7 ± 1,0**, Makro F1 **0,77… |
-| 1,0 | docs/BASVURU_TASLAGI.md:63 | fp32_tm_dolrec = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.recall_dolandirici<br>ms_test_kirmrec_std = clf4_multiseed.json: ozet.test.asr.kirmizi_recall.std<br>ms_tm_dolrec_ort = clf4_multiseed.json: ozet.test_model.asr.recall_dolandirici.ort<br>yeni_dolrec = test_yeni_senaryo.json: clf4.recall_dolandirici<br>acik_test_dolrec = clf4_dilim.json: yarim_agiz.test.asr.acik_cevap.bert.recall_dolandirici | dogru | …Kırmızı recall **%85,7 ± 1,0**, Makro F1 **0,778 ± 0,… |
+| 1,0 | docs/BASVURU_TASLAGI.md:63 | fp32_tm_dolrec = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.recall_dolandirici<br>ms_test_kirmrec_std = clf4_multiseed.json: ozet.test.asr.kirmizi_recall.std<br>ms_tm_dolrec_ort = clf4_multiseed.json: ozet.test_model.asr.recall_dolandirici.ort<br>yeni_dolrec = test_yeni_senaryo.json: clf4.recall_dolandirici<br>acik_test_dolrec = clf4_dilim.json: yarim_agiz.test.asr.acik_cevap.bert.recall_dolandirici<br>gercek_dolrec = gercek_test.json: asr_girdi.recall_dolandirici<br>gercek_ref_f1 = gercek_test.json: referans_metin.makro_f1 | dogru | …Kırmızı recall **%85,7 ± 1,0**, Makro F1 **0,778 ± 0,… |
 | 0,778 | docs/BASVURU_TASLAGI.md:63 | regex_val_fa = clf4_onnx_fp32_kiyas.json: val.asr.keywords.yanlis_alarm_orani<br>ms_test_f1_ort = clf4_multiseed.json: ozet.test.asr.makro_f1.ort | dogru | …85,7 ± 1,0**, Makro F1 **0,778 ± 0,032** (seed=123 ON… |
 | 0,032 | docs/BASVURU_TASLAGI.md:63 | ms_test_f1_std = clf4_multiseed.json: ozet.test.asr.makro_f1.std | dogru | …,0**, Makro F1 **0,778 ± 0,032** (seed=123 ONNX fp32… |
 | 0,818 | docs/BASVURU_TASLAGI.md:63 | fp32_test_f1 = clf4_onnx_fp32_kiyas.json: test.asr.bert.makro_f1<br>fp32_tm_kurye_recall = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.sinyal.kurye_teslim.recall | dogru | …d=123 ONNX fp32: **F1 0,818**, Kırmızı FA **%1,6**).… |
@@ -258,12 +260,12 @@
 | 2,3 | docs/BASVURU_TASLAGI.md:64 | ms_tm_kirmrec_std = clf4_multiseed.json: ozet.test_model.asr.kirmizi_recall.std | dogru | …Kırmızı recall **%82,9 ± 2,3**, Yanlış alarm **%1,1 ±… |
 | %1,1 | docs/BASVURU_TASLAGI.md:64 | ms_tm_fa_ort = clf4_multiseed.json: ozet.test_model.asr.yanlis_alarm_orani.ort | dogru | … ± 2,3**, Yanlış alarm **%1,1 ± 1,5** (seed=123: **%… |
 | 1,5 | docs/BASVURU_TASLAGI.md:64 | ms_tm_fa_std = clf4_multiseed.json: ozet.test_model.asr.yanlis_alarm_orani.std | dogru | …*, Yanlış alarm **%1,1 ± 1,5** (seed=123: **%0,0**)… |
-| %0,0 | docs/BASVURU_TASLAGI.md:64 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch | dogru | …1 ± 1,5** (seed=123: **%0,0**), Makro F1 **0,714 ± 0… |
+| %0,0 | docs/BASVURU_TASLAGI.md:64 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch<br>gercek_fa = gercek_test.json: asr_girdi.yanlis_alarm_orani | dogru | …1 ± 1,5** (seed=123: **%0,0**), Makro F1 **0,714 ± 0… |
 | 0,714 | docs/BASVURU_TASLAGI.md:64 | fp32_tm_f1 = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.makro_f1<br>ms_tm_f1_ort = clf4_multiseed.json: ozet.test_model.asr.makro_f1.ort<br>yarim_test_f1 = clf4_dilim.json: yarim_agiz.test.asr.yarim_agiz.bert.makro_f1 | dogru | …: **%0,0**), Makro F1 **0,714 ± 0,009**, kurye_teslim… |
 | 0,009 | docs/BASVURU_TASLAGI.md:64 | ms_tm_f1_std = clf4_multiseed.json: ozet.test_model.asr.makro_f1.std | dogru | …0**), Makro F1 **0,714 ± 0,009**, kurye_teslim recall… |
 | %82 | docs/BASVURU_TASLAGI.md:64 | fp32_test_f1 = clf4_onnx_fp32_kiyas.json: test.asr.bert.makro_f1<br>fp32_tm_kurye_recall = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.sinyal.kurye_teslim.recall | dogru | … kurye_teslim recall **%82**.… |
-| %100 | docs/BASVURU_TASLAGI.md:65 | yeni_dolrec = test_yeni_senaryo.json: clf4.recall_dolandirici | dogru | …/ icra holdout, n=12): **%100 yakalama, %0 yanlış alar… |
-| %0 | docs/BASVURU_TASLAGI.md:65 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>ms_test_dolrec_std = clf4_multiseed.json: ozet.test.asr.recall_dolandirici.std<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch | dogru | … n=12): **%100 yakalama, %0 yanlış alarm, F1 0,875**… |
+| %100 | docs/BASVURU_TASLAGI.md:65 | yeni_dolrec = test_yeni_senaryo.json: clf4.recall_dolandirici<br>gercek_dolrec = gercek_test.json: asr_girdi.recall_dolandirici<br>gercek_ref_f1 = gercek_test.json: referans_metin.makro_f1 | dogru | …/ icra holdout, n=12): **%100 yakalama, %0 yanlış alar… |
+| %0 | docs/BASVURU_TASLAGI.md:65 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>ms_test_dolrec_std = clf4_multiseed.json: ozet.test.asr.recall_dolandirici.std<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch<br>gercek_fa = gercek_test.json: asr_girdi.yanlis_alarm_orani | dogru | … n=12): **%100 yakalama, %0 yanlış alarm, F1 0,875**… |
 | 0,875 | docs/BASVURU_TASLAGI.md:65 | yeni_f1 = test_yeni_senaryo.json: clf4.makro_f1 | dogru | …ama, %0 yanlış alarm, F1 0,875**.… |
 | %97,5 | docs/BASVURU_TASLAGI.md:66 | acik_test_dolrec = clf4_dilim.json: yarim_agiz.test.asr.acik_cevap.bert.recall_dolandirici | dogru | …ASR dolandırıcı recall **%97,5** (Kırmızı **%92,1**, F1… |
 | %92,1 | docs/BASVURU_TASLAGI.md:66 | acik_test_kirmrec = clf4_dilim.json: yarim_agiz.test.asr.acik_cevap.bert.kirmizi_recall | dogru | …all **%97,5** (Kırmızı **%92,1**, F1 **0,845**); doland… |
@@ -271,7 +273,7 @@
 | %83,3 | docs/BASVURU_TASLAGI.md:66 | fp32_test_temiz_kirmrec = clf4_onnx_fp32_kiyas.json: test.temiz.bert.kirmizi_recall<br>yarim_test_dolrec = clf4_dilim.json: yarim_agiz.test.asr.yarim_agiz.bert.recall_dolandirici | dogru | …z*) dahi test ASR'de **%83,3** (F1 **0,714**), test_… |
 | 0,714 | docs/BASVURU_TASLAGI.md:66 | fp32_tm_f1 = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.makro_f1<br>ms_tm_f1_ort = clf4_multiseed.json: ozet.test_model.asr.makro_f1.ort<br>yarim_test_f1 = clf4_dilim.json: yarim_agiz.test.asr.yarim_agiz.bert.makro_f1 | dogru | … ASR'de **%83,3** (F1 **0,714**), test_model ASR'de … |
 | %90,9 | docs/BASVURU_TASLAGI.md:66 | yarim_tm_dolrec = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.recall_dolandirici | dogru | …), test_model ASR'de **%90,9** (FA **%0,0**, F1 **0,5… |
-| %0,0 | docs/BASVURU_TASLAGI.md:66 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch | dogru | … ASR'de **%90,9** (FA **%0,0**, F1 **0,565** vs regex… |
+| %0,0 | docs/BASVURU_TASLAGI.md:66 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch<br>gercek_fa = gercek_test.json: asr_girdi.yanlis_alarm_orani | dogru | … ASR'de **%90,9** (FA **%0,0**, F1 **0,565** vs regex… |
 | 0,565 | docs/BASVURU_TASLAGI.md:66 | yarim_tm_f1 = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.makro_f1 | dogru | …0,9** (FA **%0,0**, F1 **0,565** vs regex **0,377**) ya… |
 | 0,377 | docs/BASVURU_TASLAGI.md:66 | yarim_tm_regex_f1 = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.keywords.makro_f1 | dogru | … F1 **0,565** vs regex **0,377**) yakalama sağlanır.… |
 | 4.3 | docs/BASVURU_TASLAGI.md:68 | bolum basligi numarasi | metrik degil | …### 4.3. Cihaz İçi Optimizasyon … |
@@ -285,9 +287,10 @@
 | 0,833 | docs/BASVURU_TASLAGI.md:69 | fp32_test_temiz_kirmrec = clf4_onnx_fp32_kiyas.json: test.temiz.bert.kirmizi_recall<br>yarim_test_dolrec = clf4_dilim.json: yarim_agiz.test.asr.yarim_agiz.bert.recall_dolandirici | dogru | …recall'u **15,5 puan** (0,833 → 0,679) düşürdü. **fp… |
 | 0,679 | docs/BASVURU_TASLAGI.md:69 | int8_test_temiz_kirmrec = clf4_onnx_int8_kiyas.json: test.temiz.bert.kirmizi_recall | dogru | … **15,5 puan** (0,833 → 0,679) düşürdü. **fp32 ONNX… |
 | 118,2 | docs/BASVURU_TASLAGI.md:69 | fp32_mb = clf4_onnx_olcum.json: bicimler.fp32.boyut_mb | dogru | …p32 ONNX (model.onnx, 118,2 MB)** PyTorch'a göre **0… |
-| 0,0000 | docs/BASVURU_TASLAGI.md:69 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch | dogru | …2 MB)** PyTorch'a göre **0,0000 logit farkıyla** çalıştı… |
+| 0,0000 | docs/BASVURU_TASLAGI.md:69 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch<br>gercek_fa = gercek_test.json: asr_girdi.yanlis_alarm_orani | dogru | …2 MB)** PyTorch'a göre **0,0000 logit farkıyla** çalıştı… |
 | 8,9 | docs/BASVURU_TASLAGI.md:69 | fp32_ms_batch = clf4_onnx_olcum.json: bicimler.fp32.ms_batch | dogru | … makinesi CPU'sunda süre 8,9 ms / batch(3) (~3,0 ms/ö… |
 | 3,0 | docs/BASVURU_TASLAGI.md:69 | fp32_ms_ornek = clf4_onnx_olcum.json: bicimler.fp32.ms_ornek | dogru | …süre 8,9 ms / batch(3) (~3,0 ms/örnek) ölçüldü ([clf4… |
+| 371,7 | docs/BASVURU_TASLAGI.md:69 | tab_a8_rss_mb = android_apk.json: tab_a8_tepe_rss_mb | dogru | …LRU=1) ile tepe bellek **371,7 MB** RSS düzeyinde doğru… |
 | 118,2 | docs/BASVURU_TASLAGI.md:74 | scripts/metrik_tablolari.py | uretildi | … fp32 (model.onnx) \| 118,2 MB \| 8,9 ms (3,0 ms/örne… |
 | 8,9 | docs/BASVURU_TASLAGI.md:74 | scripts/metrik_tablolari.py | uretildi | …odel.onnx) \| 118,2 MB \| 8,9 ms (3,0 ms/örnek) \| 0,00… |
 | 3,0 | docs/BASVURU_TASLAGI.md:74 | scripts/metrik_tablolari.py | uretildi | …x) \| 118,2 MB \| 8,9 ms (3,0 ms/örnek) \| 0,0000 \| 0,8… |
@@ -308,8 +311,13 @@
 | 5.1 | docs/BASVURU_TASLAGI.md:87 | bolum basligi numarasi | metrik degil | …### 5.1. Birim Ekonomi (Neden Öl… |
 | 5.2 | docs/BASVURU_TASLAGI.md:90 | bolum basligi numarasi | metrik degil | …### 5.2. Turkcell Ekosistem Ente… |
 | 4,58 | docs/BASVURU_TASLAGI.md:105 | ses_toplam_saat = ses_ozet.json: sure.toplam_saat | dogru | …2026** \| Sentetik veri & 4,58 saat telefon-kanalı ASR … |
-| 2.0 | docs/BASVURU_TASLAGI.md:107 | lisans adi | metrik degil | … yakın bildirimi, Apache-2.0 uyumlu akustik model (s… |
-| 0.1 | docs/BASVURU_TASLAGI.md:107 | model adi | metrik degil | …lu akustik model (seda-v0.1 veya kendi ince ayar) g… |
+| 4.1 | docs/BASVURU_TASLAGI.md:105 | uygulama surum etiketi | metrik degil | …el, canlı demo, Android V4.1 (çağrı + SMS + URL + Aka… |
+| 371,7 | docs/BASVURU_TASLAGI.md:105 | tab_a8_rss_mb = android_apk.json: tab_a8_tepe_rss_mb | dogru | …Samsung Galaxy Tab A8 (**371,7 MB** tepe RSS) cihaz doğ… |
+| %6,82 | docs/BASVURU_TASLAGI.md:105 | gercek_wer = gercek_test.json: wer.genel | dogru | …es testi (4 kayıt, WER **%6,82**, yakalama **%100**) ve… |
+| %100 | docs/BASVURU_TASLAGI.md:105 | yeni_dolrec = test_yeni_senaryo.json: clf4.recall_dolandirici<br>gercek_dolrec = gercek_test.json: asr_girdi.recall_dolandirici<br>gercek_ref_f1 = gercek_test.json: referans_metin.makro_f1 | dogru | …ER **%6,82**, yakalama **%100**) ve 5 yaşlı + 3 yakın … |
+| 255,2 | docs/BASVURU_TASLAGI.md:107 | apk_release_mb = android_apk.json: release_r8_mb | dogru | …boyut küçültme (R8 APK **255,2 MB**, AAB **193,8 MB**),… |
+| 193,8 | docs/BASVURU_TASLAGI.md:107 | aab_release_mb = android_apk.json: aab_r8_mb | dogru | … APK **255,2 MB**, AAB **193,8 MB**), 20 aileyle 4 haft… |
+| 2.0 | docs/BASVURU_TASLAGI.md:108 | lisans adi | metrik degil | …i teknik dosyası, Apache-2.0 konuşma modeline geçiş v… |
 | %66,7 | docs/BASVURU_TASLAGI.md:121 | regex_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.keywords.yanlis_alarm_orani<br>yarim_test_kirmrec = clf4_dilim.json: yarim_agiz.test.asr.yarim_agiz.bert.kirmizi_recall | dogru | …py) normal aramaların **%66,7**'sinde yanlış alarm (%3… |
 | %36,5 | docs/BASVURU_TASLAGI.md:121 | regex_test_kirm_fa = clf4_onnx_fp32_kiyas.json: test.asr.keywords.yanlis_alarm_kirmizi | dogru | …,7**'sinde yanlış alarm (%36,5 Kırmızı) verirken BERT y… |
 | %6,3 | docs/BASVURU_TASLAGI.md:121 | fp32_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.bert.yanlis_alarm_orani | dogru | …ERT yanlış alarm oranı **%6,3** (Kırmızı %1,6). Çünkü … |
@@ -319,10 +327,14 @@
 | %66,7 | docs/BASVURU_TASLAGI.md:123 | regex_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.keywords.yanlis_alarm_orani<br>yarim_test_kirmrec = clf4_dilim.json: yarim_agiz.test.asr.yarim_agiz.bert.kirmizi_recall | dogru | … Kırmızı recall düşüyor (%66,7 / %57,1). Bu, gerçek kul… |
 | %57,1 | docs/BASVURU_TASLAGI.md:123 | yarim_tm_kirmrec = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.kirmizi_recall | dogru | … recall düşüyor (%66,7 / %57,1). Bu, gerçek kullanıcı t… |
 | %9,71 | docs/BASVURU_TASLAGI.md:125 | wer_ort = ses_ozet.json: wer_genel.ort | dogru | …elefon kanalı + ortalama %9,71 WER'li sentetik ASR üstü… |
+| %6,82 | docs/BASVURU_TASLAGI.md:125 | gercek_wer = gercek_test.json: wer.genel | dogru | …lk testte ortalama WER **%6,82**, dolandırıcılık yakala… |
+| %100 | docs/BASVURU_TASLAGI.md:125 | yeni_dolrec = test_yeni_senaryo.json: clf4.recall_dolandirici<br>gercek_dolrec = gercek_test.json: asr_girdi.recall_dolandirici<br>gercek_ref_f1 = gercek_test.json: referans_metin.makro_f1 | dogru | …olandırıcılık yakalama **%100** (2/2), yanlış alarm **… |
+| %0,0 | docs/BASVURU_TASLAGI.md:125 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch<br>gercek_fa = gercek_test.json: asr_girdi.yanlis_alarm_orani | dogru | …** (2/2), yanlış alarm **%0,0** ve makro F1 **0,889** … |
+| 0,889 | docs/BASVURU_TASLAGI.md:125 | gercek_f1 = gercek_test.json: asr_girdi.makro_f1 | dogru | …m **%0,0** ve makro F1 **0,889** ölçüldü; ancak örnekle… |
 | 38,4 | docs/BASVURU_TASLAGI.md:127 | int8_kazanc_mb = türetilmiş: fp32_mb − int8_mb | dogru | … Dinamik int8 yalnızca 38,4 MB yer kazandırırken te… |
 | 12,9 | docs/BASVURU_TASLAGI.md:127 | int8_f1_kaybi_puan = türetilmiş: (fp32_test_temiz_f1 − int8_test_temiz_f1) × 100 | dogru | …st (temiz) makro F1'ini 12,9 puan, Kırmızı recall'u 1… |
 | 15,5 | docs/BASVURU_TASLAGI.md:127 | int8_kirmrec_kaybi_puan = türetilmiş: (fp32_test_temiz_kirmrec − int8_test_temiz_kirmrec) × 100 | dogru | …9 puan, Kırmızı recall'u 15,5 puan düşürdü. fp32 PyT… |
-| 0,0000 | docs/BASVURU_TASLAGI.md:127 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch | dogru | …ıyı veriyor (logit farkı 0,0000).… |
+| 0,0000 | docs/BASVURU_TASLAGI.md:127 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch<br>gercek_fa = gercek_test.json: asr_girdi.yanlis_alarm_orani | dogru | …ıyı veriyor (logit farkı 0,0000).… |
 | 0.2 | docs/BASVURU_TASLAGI.md:128 | model adi | metrik degil | …8. **"seda-v0.2 CC-BY-SA-4.0 lisanslı; … |
 | 4.0 | docs/BASVURU_TASLAGI.md:128 | lisans adi | metrik degil | … **"seda-v0.2 CC-BY-SA-4.0 lisanslı; ticari ürün/ya… |
 | 2.0 | docs/BASVURU_TASLAGI.md:129 | lisans adi | metrik degil | …ari faza geçerken Apache-2.0 lisanslı seda-v0.1 vey… |
@@ -334,6 +346,10 @@
 | %1,6 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:15 | fp32_test_kirm_fa = clf4_onnx_fp32_kiyas.json: test.asr.bert.yanlis_alarm_kirmizi<br>ms_tm_dolrec_std = clf4_multiseed.json: ozet.test_model.asr.recall_dolandirici.std | dogru | …bunu **%6,3**'e (Kırmızı %1,6) indirir. \| eval/grafik… |
 | 4,58 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:16 | ses_toplam_saat = ses_ozet.json: sure.toplam_saat | dogru | …ıklılık** \| 1099 kayıt / 4,58 saat telefon-kanalı ASR … |
 | %9,71 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:16 | wer_ort = ses_ozet.json: wer_genel.ort | dogru | …kanalı ASR (ortalama WER %9,71). Görülmemiş senaryo ve … |
+| 371,7 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:18 | tab_a8_rss_mb = android_apk.json: tab_a8_tepe_rss_mb | dogru | …Samsung Galaxy Tab A8 (**371,7 MB** tepe RSS) fiziksel … |
+| %6,82 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:18 | gercek_wer = gercek_test.json: wer.genel | dogru | …es testi (4 kayıt, WER **%6,82**, **%100** yakalama, **… |
+| %100 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:18 | yeni_dolrec = test_yeni_senaryo.json: clf4.recall_dolandirici<br>gercek_dolrec = gercek_test.json: asr_girdi.recall_dolandirici<br>gercek_ref_f1 = gercek_test.json: referans_metin.makro_f1 | dogru | … kayıt, WER **%6,82**, **%100** yakalama, **%0,0** yan… |
+| %0,0 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:18 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch<br>gercek_fa = gercek_test.json: asr_girdi.yanlis_alarm_orani | dogru | …**, **%100** yakalama, **%0,0** yanlış alarm) ve sırad… |
 | 0.2 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:24 | model adi | metrik degil | … **"Gerçek Model • seda-v0.2 + ONNX fp32"** etiketiyl… |
 | 0.2 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:32 | model adi | metrik degil | … *(Gerçek Model — seda-v0.2 + ONNX fp32)*… |
 | 0.2 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:34 | model adi | metrik degil | …- Gerçek seda-v0.2 yazıya döker → gerçek … |

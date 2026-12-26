@@ -54,6 +54,11 @@ ISTISNALAR = [
     ("phase-2.2", "dokumantasyon dizin adi"),
     ("Faz 3.1", "gelistirme fazi numarasi"),
     ("phase-3.1", "dokumantasyon dizin adi"),
+    ("V4.1", "uygulama surum etiketi"),
+    ("4.1", "uygulama surum etiketi"),
+    ("2,5 GB", "cihaz kullanilabilir RAM sinifi"),
+    ("%100 / %150 / %200", "erisilebilirlik yazi tipi olcekleri"),
+    ("100%` / `150%` / `200%", "erisilebilirlik yazi tipi olcekleri"),
 ]
 
 
@@ -72,8 +77,8 @@ def json_yapraklari() -> list[tuple[str, float]]:
 
     # Oncelik: uretimdeki clf4 olcumleri once aranir; eski modeller (clf3, clf2) en son.
     oncelik = ["clf4_onnx_olcum", "clf4_onnx_fp32_kiyas", "clf4_multiseed", "clf4_dilim", "test_yeni_senaryo",
-               "ses_ozet", "clf4_onnx_int8_kiyas", "clf4_kiyas", "ses_raporu", "clf3_multiseed", "clf3_onnx_fp32_kiyas",
-               "clf3_onnx_int8_kiyas", "clf3_kiyas", "clf3_dilim", "clf2_kiyas"]
+               "gercek_test", "android_apk", "ses_ozet", "clf4_onnx_int8_kiyas", "clf4_kiyas", "ses_raporu",
+               "clf3_multiseed", "clf3_onnx_fp32_kiyas", "clf3_onnx_int8_kiyas", "clf3_kiyas", "clf3_dilim", "clf2_kiyas"]
     dosyalar = sorted(mt.SONUC.glob("*.json"), key=lambda p: (oncelik.index(p.stem) if p.stem in oncelik else 99, p.name))
     for p in dosyalar:
         gez(json.loads(p.read_text(encoding="utf-8")), p.name + ":")
