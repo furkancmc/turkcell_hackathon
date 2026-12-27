@@ -16,7 +16,7 @@
 
 ## 2. Problem ve Sosyal Etki
 
-Türkiye'de telefon dolandırıcılığı (kendini polis/savcı/jandarma/banka güvenlik birimi olarak tanıtma, *"kimliğiniz terör/kara para soruşturmasında kullanıldı"*, *"altınları kapıdaki görevliye teslim edin"*, *"telefona gelen 6 haneli kodu okuyun"*) özellikle dijital okuryazarlığı sınırlı ve sosyal destek ağı zayıf **65+ yaş grubunda** büyük maddi ve psikolojik yıkıma yol açmaktadır.
+Türkiye'de telefon dolandırıcılığı (kendini polis/savcı/jandarma/banka güvenlik birimi olarak tanıtma, *"kimliğiniz terör/kara para soruşturmasında kullanıldı"*, *"altınları kapıdaki görevliye teslim edin"*, *"telefona gelen 6 haneli kodu okuyun"*) büyük maddi ve psikolojik zarara yol açar. Mağdurların çoğunluğu yaşlı değildir; **65+ yaş grubuna** odaklanmamızın nedeni birikim, yalnızlık ve çevreden anlık uyarı gelmemesinin bu yaşta riski artırmasıdır ([kaynaklar](PAZAR_VE_REKABET.md)).
 
 Mevcut çözümlerin 3 yapısal boşluğu vardır:
 1. **Numara kara listeleri geç kalır:** Dolandırıcılar tek kullanımlık veya taklit (spoofed) numaralarla arar; numara kara listeye girmeden kurban zarar görür.
@@ -62,7 +62,8 @@ Uyanık, kullanıcıyı her aramada rahatsız etmeyen ve gerçek dolandırıcıl
 - **ASR-destekli + hedefli çok tohumlu eğitim (`clf4`, 3 seed: `42, 123, 2026`):** Sahte telekom/operatör, sahte e-Devlet/SGK, sahte icra/vergi ve hedefli şifre/kurye + zor normal örnekleri (130 ek eğitim kaydı, sabit `val`/`test`/`test_model` dokunulmadan) ile:
   - `test` (görülmemiş aile, ASR): Dolandırıcı recall **%94,9 ± 0,5**, Kırmızı recall **%85,7 ± 1,0**, Makro F1 **0,778 ± 0,032** (`seed=123` ONNX `fp32`: **F1 0,818**, Kırmızı FA **%1,6**).
   - `test_model` (`gemma`, ASR): Dolandırıcı recall **%96,1 ± 1,6**, Kırmızı recall **%82,9 ± 2,3**, Yanlış alarm **%1,1 ± 1,5** (`seed=123`: **%0,0**), Makro F1 **0,714 ± 0,009**, `kurye_teslim` recall **%82**.
-  - `test_yeni` (telekom / e-Devlet / icra holdout, n=12): **%100 yakalama, %0 yanlış alarm, F1 0,875**.
+  - `test_yeni` (telekom / e-Devlet / icra holdout, n=12, temiz metin): 7/7 yakalama, 0/5 yanlış alarm, F1 **0,875**. Küme çok küçüktür.
+- **Zorlayıcı test: serbest anlatım (n=50, sentetik yazılı metin):** Eğitim verisinden farklı üslupta yazılmış anlatımlarda yakalama **%67,9**'a düşer, yanlış alarm **%22,7**'ye çıkar (regex: **%82,1** ve **%63,6**). Ayrıca *"Bankadan aradılar, şifre sormadılar"* gibi çok kısa cümlelerde model yanlışlıkla Kırmızı verebilir. Bu, gerçek ses verisiyle yapılacak kalibrasyonun ilk hedefidir ([serbest_anlatim.json](../eval/sonuc/serbest_anlatim.json)).
 - **Kaçamak ("yarım ağız") cevap dayanıklılığı (`clf4` ONNX `fp32`):** Yaşlı kullanıcı açık cevap verdiğinde `test` ASR dolandırıcı recall **%97,5** (Kırmızı **%92,1**, F1 **0,845**); dolandırıcının telkiniyle bilgi saklamaya çalıştığında (*yarım ağız*) dahi `test` ASR'de **%83,3** (F1 **0,714**), `test_model` ASR'de **%90,9** (FA **%0,0**, F1 **0,565** vs regex **0,377**) yakalama sağlanır.
 
 ### 4.3. Cihaz İçi Optimizasyon Kararı (ONNX `fp32` vs. Dinamik `int8`)
@@ -102,7 +103,7 @@ Test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38,4 MB yer
 
 | Dönem | Hedef ve Çıktılar | Durum |
 |---|---|---|
-| **Aralık 2026** | Sentetik veri & 4,58 saat telefon-kanalı ASR hattı, `clf4` çok tohumlu ONNX `fp32` model, canlı demo, Android V4.1 (çağrı + SMS + URL + Akademi + Aile, 149 birim testi), Samsung Galaxy Tab A8 (**371,7 MB** tepe RSS) cihaz doğrulaması, ilk gerçek ses testi (4 kayıt, WER **%6,82**, yakalama **%100**) ve 5 yaşlı + 3 yakın ön görüşmesi | **Tamamlandı** |
+| **Aralık 2026** | Sentetik veri & 4,58 saat telefon-kanalı ASR hattı, `clf4` çok tohumlu ONNX `fp32` model, canlı demo, Android V4.1 (çağrı + SMS + URL + Akademi + Aile, 149 birim testi), Samsung Galaxy Tab A8 (**371,7 MB** tepe RSS) cihaz ölçümü, kullanıcı doğrulama kiti (görüşme rehberi, onam formu, ses testi protokolü) | **Tamamlandı** |
 | **Ocak – Şubat 2027** | SIM kartlı fiziksel telefonlarda (Samsung, Xiaomi, Pixel) canlı hücresel çağrı testi ve 10 yaşlıdan 120 gerçek ses örneğiyle saha raporu | **Sırada** |
 | **Şubat – Nisan 2027** | Gerçek seslerle model ince ayarı ve boyut küçültme (R8 APK **255,2 MB**, AAB **193,8 MB**), 20 aileyle 4 haftalık saha pilotu ve Faz 2 BiP/push yakın bildirimi | **Planlandı** |
 | **Mayıs – Eylül 2027** | Mayıs final sahne demosu, operatör iş birliği teknik dosyası, Apache-2.0 konuşma modeline geçiş ve Google Play kapalı testi | **Hedef** |
@@ -121,8 +122,8 @@ Test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38,4 MB yer
    - *Cevap:* Ölçtük: görülmemiş aile testinde (`test`, ASR) regex (`keywords.py`) normal aramaların **%66,7**'sinde yanlış alarm (%36,5 Kırmızı) verirken BERT yanlış alarm oranı **%6,3** (Kırmızı %1,6). Çünkü meşru banka aramalarında da *"şifre sormadılar, kart şubede"* gibi kelimeler geçiyor; bağlamı yalnız BERT anlıyor.
 5. **"Dolandırıcı 'kimseye söyleme' dediyse yaşlı uygulamaya da saklamaz mı?"**
    - *Cevap:* Bunu veri tasarımında `yarim_agiz` (kaçamak cevap) parametresiyle özellikle modelledik ve ayrı dilim olarak ölçtük. Yaşlı bilgi saklamaya çalışsa bile BERT (ASR) görülmemiş ailelerde **%83,3**, görülmemiş modelde **%90,9** dolandırıcılığı yakalıyor; ancak bu dilimde Kırmızı recall düşüyor (%66,7 / %57,1). Bu, gerçek kullanıcı testinde özellikle izleyeceğimiz zayıf nokta.
-6. **"Veriniz büyük ölçüde sentetik, gerçek yaşlı sesinde çökmez mi?"**
-   - *Cevap:* Ana metrikler telefon kanalı + ortalama %9,71 WER'li sentetik ASR üstündedir. Buna ek olarak 2 katılımcıdan alınan 4 gerçek ses kaydıyla yaptığımız ilk testte ortalama WER **%6,82**, dolandırıcılık yakalama **%100** (2/2), yanlış alarm **%0,0** ve makro F1 **0,889** ölçüldü; ancak örneklem küçük olduğu için Ocak–Şubat 2027'de 10 yaşlıdan 120 gerçek ses kaydı alarak modeli yeniden kalibre edeceğiz.
+6. **"Veriniz sentetik, gerçek yaşlı sesinde çökmez mi?"**
+   - *Cevap:* Başarımın düşmesini bekliyoruz ve gerçek yaşlı sesiyle henüz test yapmadık. Metinler LLM, sesler TTS üretimi, telefon kanalı simülasyondur; yalnız konuşma tanıma çıktısı gerçektir (ortalama WER %9,71). Kendi zorlayıcı testimizde, farklı üslupta yazılmış 50 anlatımda yakalama **%67,9**'a indi. Bu yüzden Ocak–Şubat 2027'de 10 yaşlıdan 120 gerçek ses kaydı alıp eşikleri yeniden kalibre edeceğiz; protokol, onam formu ve değerlendirme betiği hazır.
 7. **"Neden `int8` değil `fp32` ONNX kullandınız?"**
    - *Cevap:* Ölçerek karar verdik. Dinamik `int8` yalnızca 38,4 MB yer kazandırırken `test` (temiz) makro F1'ini 12,9 puan, Kırmızı recall'u 15,5 puan düşürdü. `fp32` PyTorch ile aynı çıktıyı veriyor (logit farkı 0,0000).
 8. **"`seda-v0.2` CC-BY-SA-4.0 lisanslı; ticari ürün/yatırım modelinde sorun olmaz mı?"**

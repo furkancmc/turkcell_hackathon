@@ -56,6 +56,31 @@ ISTISNALAR = [
     ("phase-3.1", "dokumantasyon dizin adi"),
     ("V4.1", "uygulama surum etiketi"),
     ("4.1", "uygulama surum etiketi"),
+    # Pazar verileri ve hedefler: docs/PAZAR_VE_REKABET.md
+    ("63.021", "EGM verisi, Çalışkan 2025"),
+    ("11.048", "EGM verisi, Çalışkan 2025"),
+    ("20.166", "EGM verisi, Çalışkan 2025"),
+    ("%82,5", "EGM verisi, Çalışkan 2025"),
+    ("5.844", "EGM verisi, Çalışkan 2025"),
+    ("9,58 milyon", "TÜİK 2025"),
+    ("%20,5", "TÜİK 2025"),
+    ("%62,1", "TÜİK 2025 (100 - 37,9)"),
+    ("%62,9", "TÜİK 2025"),
+    ("%53,2", "TÜİK BT Kullanım"),
+    ("%76,8", "StatCounter Ekim 2026"),
+    ("2,5 milyon", "türetilmiş: docs/pazar_verileri.json"),
+    ("SAM'in %1", "ilk yıl hedefi, varsayım"),
+    ("25.000", "ilk yıl abone hedefi, varsayım"),
+    ("10.000 abone", "gelir senaryosu"),
+    ("50.000 abone", "gelir senaryosu"),
+    ("5,9 milyon TL", "türetilmiş: 10.000 × 49 × 12"),
+    ("14,7 milyon TL", "türetilmiş: 25.000 × 49 × 12"),
+    ("29,4 milyon TL", "türetilmiş: 50.000 × 49 × 12"),
+    ("en az %85", "pilot hedefi"),
+    ("en fazla %10", "pilot hedefi"),
+    ("en az %60", "pilot hedefi"),
+    ("en az %80", "pilot hedefi"),
+    ("en az %70", "pilot hedefi"),
     ("2,5 GB", "cihaz kullanilabilir RAM sinifi"),
     ("%100 / %150 / %200", "erisilebilirlik yazi tipi olcekleri"),
     ("100%` / `150%` / `200%", "erisilebilirlik yazi tipi olcekleri"),
@@ -77,7 +102,7 @@ def json_yapraklari() -> list[tuple[str, float]]:
 
     # Oncelik: uretimdeki clf4 olcumleri once aranir; eski modeller (clf3, clf2) en son.
     oncelik = ["clf4_onnx_olcum", "clf4_onnx_fp32_kiyas", "clf4_multiseed", "clf4_dilim", "test_yeni_senaryo",
-               "gercek_test", "android_apk", "ses_ozet", "clf4_onnx_int8_kiyas", "clf4_kiyas", "ses_raporu",
+               "serbest_anlatim", "android_apk", "ses_ozet", "clf4_onnx_int8_kiyas", "clf4_kiyas", "ses_raporu",
                "clf3_multiseed", "clf3_onnx_fp32_kiyas", "clf3_onnx_int8_kiyas", "clf3_kiyas", "clf3_dilim", "clf2_kiyas"]
     dosyalar = sorted(mt.SONUC.glob("*.json"), key=lambda p: (oncelik.index(p.stem) if p.stem in oncelik else 99, p.name))
     for p in dosyalar:

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" width="840" height="300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" role="img" aria-label="Ulaşılabilir pazarın hesaplanması">
+  <rect x="0.5" y="0.5" width="839" height="299" rx="6" fill="#ffffff" stroke="#e1e4e8"/>
+  <text x="32.0" y="36.0" font-size="16" fill="#191919" font-weight="600" text-anchor="start">Ulaşılabilir pazarın hesaplanması</text>
+  <text x="32.0" y="57.0" font-size="12.5" fill="#666666" font-weight="400" text-anchor="start">Türkiye, kişi sayısı. Her adım bir öncekinin verilen oranıdır.</text>
+  <line x1="236.0" y1="78.0" x2="236.0" y2="254.0" stroke="#c2c2c2" stroke-width="1"/>
+  <text x="32.0" y="97.0" font-size="12.5" fill="#191919" font-weight="400" text-anchor="start">65 yaş üstü nüfus</text>
+  <text x="32.0" y="113.0" font-size="11" fill="#666666" font-weight="400" text-anchor="start">TAM</text>
+  <path d="M236.0,90.0 H712.0 q4.0,0 4.0,4.0 V106.0 q0,4.0 -4.0,4.0 H236.0 Z" fill="#257de0"/>
+  <text x="724.0" y="104.0" font-size="12" fill="#191919" font-weight="600" text-anchor="start">9,58 milyon</text>
+  <text x="32.0" y="141.0" font-size="12.5" fill="#191919" font-weight="400" text-anchor="start">65-74 yaş grubu</text>
+  <text x="32.0" y="157.0" font-size="11" fill="#666666" font-weight="400" text-anchor="start">× %62,9</text>
+  <path d="M236.0,134.0 H533.9 q4.0,0 4.0,4.0 V150.0 q0,4.0 -4.0,4.0 H236.0 Z" fill="#257de0"/>
+  <text x="545.9" y="148.0" font-size="12" fill="#191919" font-weight="600" text-anchor="start">6,03 milyon</text>
+  <text x="32.0" y="185.0" font-size="12.5" fill="#191919" font-weight="400" text-anchor="start">İnternet kullanan</text>
+  <text x="32.0" y="201.0" font-size="11" fill="#666666" font-weight="400" text-anchor="start">× %53,2</text>
+  <path d="M236.0,178.0 H392.6 q4.0,0 4.0,4.0 V194.0 q0,4.0 -4.0,4.0 H236.0 Z" fill="#257de0"/>
+  <text x="404.6" y="192.0" font-size="12" fill="#191919" font-weight="600" text-anchor="start">3,21 milyon</text>
+  <text x="32.0" y="229.0" font-size="12.5" fill="#191919" font-weight="400" text-anchor="start">Android kullanan</text>
+  <text x="32.0" y="245.0" font-size="11" fill="#666666" font-weight="400" text-anchor="start">× %76,8  (SAM)</text>
+  <path d="M236.0,222.0 H355.4 q4.0,0 4.0,4.0 V238.0 q0,4.0 -4.0,4.0 H236.0 Z" fill="#257de0"/>
+  <text x="367.4" y="236.0" font-size="12" fill="#191919" font-weight="600" text-anchor="start">2,46 milyon</text>
+  <text x="32.0" y="280.0" font-size="11.5" fill="#666666" font-weight="400" text-anchor="start">Android payı genel nüfus verisidir; yaş grubuna göre farklı olabilir. Kaynaklar: TÜİK, StatCounter.</text>
+</svg>

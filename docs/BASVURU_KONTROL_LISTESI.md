@@ -6,14 +6,14 @@
 
 | Bölüm | Karakter | Sınır | Kalan | [DOLDURULACAK] |
 |---|---:|---:|---:|---:|
-| Ekip Yapısı ve Yetkinlikler | 1157 | 1200 | 43 | 0 |
-| Projenin Kısa Özeti | 967 | 1000 | 33 | 0 |
-| Problem, İhtiyaç ve Hedef Kullanıcı | 1527 | 1800 | 273 | 0 |
-| Çözüm, Sağladığı Değer ve Özgünlük | 2132 | 2200 | 68 | 0 |
-| Ürün Yapısı, Teknik Altyapı ve Uygulanabilirlik | 2599 | 3000 | 401 | 0 |
-| Pazar Potansiyeli, Rekabet ve İş Modeli | 2310 | 2400 | 90 | 0 |
-| Mevcut Gelişim Durumu, Testler ve Başarı Kriterleri | 1941 | 2000 | 59 | 0 |
-| Yol Haritası ve Risk Yönetimi | 1427 | 1500 | 73 | 0 |
+| Ekip Yapısı ve Yetkinlikler | 1153 | 1200 | 47 | 0 |
+| Projenin Kısa Özeti | 980 | 1000 | 20 | 0 |
+| Problem, İhtiyaç ve Hedef Kullanıcı | 1630 | 1800 | 170 | 0 |
+| Çözüm, Sağladığı Değer ve Özgünlük | 2156 | 2200 | 44 | 0 |
+| Ürün Yapısı, Teknik Altyapı ve Uygulanabilirlik | 2730 | 3000 | 270 | 0 |
+| Pazar Potansiyeli, Rekabet ve İş Modeli | 2270 | 2400 | 130 | 0 |
+| Mevcut Gelişim Durumu, Testler ve Başarı Kriterleri | 1550 | 2000 | 450 | 0 |
+| Yol Haritası ve Risk Yönetimi | 1425 | 1500 | 75 | 0 |
 
 Sayım: paragraflar satır sonuyla birleştirilmiş metnin uzunluğu (boşluklar dahil). Başvuru sistemi farklı sayıyorsa kalan paya dikkat edin; jeton/yer tutucu dolunca uzunluk değişir.
 
@@ -30,6 +30,7 @@ Sayım: paragraflar satır sonuyla birleştirilmiş metnin uzunluğu (boşluklar
 
 - [x] Tüm yanıt alanları dolduruldu, `python scripts/basvuru_doldur.py` ile karakter sınırları doğrulandı.
 - [x] [PAZAR_VE_REKABET.md](PAZAR_VE_REKABET.md) kaynakları ve pazar hesapları güncellendi.
-- [x] İlk gerçek ses testi sonuçları `eval/sonuc/gercek_test.json`, fiziksel tablet ölçümleri `eval/cihaz_olcum/samsung_SM-X207.json` altına eklendi.
+- [x] Fiziksel tablet ölçümleri `eval/cihaz_olcum/samsung_SM-X207.json` altında.
+- [ ] 65+ gerçek ses testi ve kullanıcı görüşmeleri ([protokol](kullanici_dogrulama/ses_testi_protokolu.md)): yapıldığında sonuç `eval/sonuc/gercek_test.json` dosyasına yazılır ve metin güncellenir.
 - [x] Word (`basvuru-dokumani-dolu.docx`) ve resmi PDF (`basvuru-dokumani-dolu.pdf`) sayfa düzeni kontrol edildi.
 - [x] Repo bağlantısı açık (public) ve README güncel.

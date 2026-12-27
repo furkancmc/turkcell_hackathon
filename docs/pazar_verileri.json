@@ -1,0 +1,13 @@
+{
+  "aciklama": "README pazar grafiginin girdileri. Kaynak ayrintilari: docs/PAZAR_VE_REKABET.md",
+  "nufus_65_ustu": 9583059,
+  "pay_65_74": 0.629,
+  "pay_internet_65_74": 0.532,
+  "pay_android": 0.768,
+  "kaynaklar": {
+    "nufus_65_ustu": "TUIK, Istatistiklerle Yaslilar 2025",
+    "pay_65_74": "TUIK, Istatistiklerle Yaslilar 2025",
+    "pay_internet_65_74": "TUIK Hanehalki BT Kullanim verisi, basindan aktarim",
+    "pay_android": "StatCounter, Ekim 2026"
+  }
+}

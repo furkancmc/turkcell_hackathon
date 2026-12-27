@@ -276,6 +276,25 @@ def cihaz_bellek(cihaz: dict) -> Path:
                    f"Uçtan uca akışta ölçülen tepe RSS: {_tr(o['tepe_rss_mb'])} MB. RSS paylaşılan sayfaları da içerir.")
 
 
+def pazar_hunisi(v: dict) -> Path:
+    n0 = v["nufus_65_ustu"] / 1e6
+    n1 = n0 * v["pay_65_74"]
+    n2 = n1 * v["pay_internet_65_74"]
+    n3 = n2 * v["pay_android"]
+    adimlar = [("65 yaş üstü nüfus", "TAM", n0), ("65-74 yaş grubu", f"× {_yuzde(v['pay_65_74'])}", n1),
+               ("İnternet kullanan", f"× {_yuzde(v['pay_internet_65_74'])}", n2),
+               ("Android kullanan", f"× {_yuzde(v['pay_android'])}  (SAM)", n3)]
+    x0, gen = 236, 480
+    p = [_cizgi(x0, 78, x0, 78 + len(adimlar) * 44, AXIS)]
+    for i, (ad, alt, n) in enumerate(adimlar):
+        y = 90 + i * 44
+        p += [_t(SOL, y + 7, ad, 12.5), _t(SOL, y + 23, alt, 11, MUTED), _yatay(x0, y, n / n0 * gen, 20, BLUE),
+              _t(x0 + n / n0 * gen + 8, y + 14, f"{_tr(n, 2)} milyon", 12, INK, 600)]
+    return _kaydet("09_pazar_buyuklugu.svg", 300, "Ulaşılabilir pazarın hesaplanması",
+                   "Türkiye, kişi sayısı. Her adım bir öncekinin verilen oranıdır.", p,
+                   "Android payı genel nüfus verisidir; yaş grubuna göre farklı olabilir. Kaynaklar: TÜİK, StatCounter.")
+
+
 def _yukle(yol: Path) -> dict:
     return json.loads(yol.read_text(encoding="utf-8"))
 
@@ -297,6 +316,7 @@ def main() -> int:
         karisiklik_matrisi(fp32),
         sinyal_matrisi(fp32),
         cihaz_bellek(_yukle(CIHAZ_DIR / "samsung_SM-X207.json")),
+        pazar_hunisi(_yukle(Path("docs/pazar_verileri.json"))),
     ):
         print("olusturuldu:", yol.as_posix())
     return 0

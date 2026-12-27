@@ -56,4 +56,4 @@ Sentetik ses çeşitliliğini artırmak için `.env` dosyasında `ELEVENLABS_API
 ## 4. Lisans ve Yöntem Notları
 
 - **`seda-v0.2` (`atasoglu/seda-v0.2`):** CC-BY-SA-4.0 lisanslıdır (atıf ve aynı lisans koşulu). Ticari dağıtım fazında Apache-2.0 uyumlu modele geçiş planlanmıştır ([ROADMAP.md](ROADMAP.md)).
-- **Veri ayrımı:** Sentetik telefon kanalı WER değeri (%9,71) modelin ASR hatalarına dayanıklılığını ölçmek içindir; gerçek kullanıcı ses testi sonuçları ayrı olarak [eval/sonuc/gercek_test.json](eval/sonuc/gercek_test.json) dosyasında raporlanır.
+- **Veri ayrımı:** Sentetik telefon kanalı WER değeri (%9,71) modelin ASR hatalarına dayanıklılığını ölçmek içindir. Gerçek kullanıcı sesiyle test henüz yapılmamıştır; yapıldığında ayrı raporlanacaktır ([protokol](docs/kullanici_dogrulama/ses_testi_protokolu.md)).

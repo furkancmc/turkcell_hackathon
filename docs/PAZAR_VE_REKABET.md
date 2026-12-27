@@ -1,6 +1,6 @@
 # Pazar ve Rekabet Analizi
 
-> **Kapsam:** Türkiye'de 65+ yaş telefon dolandırıcılığı probleminin boyutu, Android işletim sistemi kısıtları, mevcut çözümlerle karşılaştırma, TAM/SAM/SOM hesabı ve gelir modeli. Tüm rakamlar resmî istatistiklere, hakemli çalışmalara veya ön kullanıcı görüşmelerine dayanır.
+> **Kapsam:** Türkiye'de 65+ yaş telefon dolandırıcılığı probleminin boyutu, Android işletim sistemi kısıtları, mevcut çözümlerle karşılaştırma, TAM/SAM/SOM hesabı ve gelir modeli. Rakamlar resmî istatistiklere, hakemli çalışmalara ve basın kaynaklarına dayanır; fiyat ve abone sayısı ekibin varsayımıdır. Kullanıcı görüşmeleri henüz yapılmamıştır.
 
 ---
 
@@ -28,7 +28,7 @@
 | 65+ yaş bildirilen mağdur (2020–2023) | **5.844** kişi (2023'te 52+ yaş: **4.664**) | Çalışkan (2025) |
 | Genel dolandırıcılık dosyaları (TCK 157–158, tüm türler) | **~119.900** (2023) → **~169.000** (2024, **+%41**) | [Adalet Bakanlığı Adalet İstatistikleri 2024](https://adlisicil.adalet.gov.tr/Resimler/SayfaDokuman/7042025092455Adalet_%C4%B0statistikleri_2024%20T%C3%BCrk%C3%A7e_Ingilizce.pdf) |
 
-- Çalışkan (2025), ileri yaşta birikim varlığının, yalnızlığın ve yakın çevreden anlık uyarı gelmemesinin mağduriyet riskini artırdığını; mağdurların önemli kısmının utanç nedeniyle olayı yakınlarına dahi anlatmadığını vurgular. Ön görüşmelerimizde para kaybı yaşayan katılımcımızın (*"Utandım, kimseye diyemedim"*, `G04`) ifadesi bu bulguyu doğrudan doğrulamıştır.
+- Çalışkan (2025), ileri yaşta birikim varlığının, yalnızlığın ve yakın çevreden anlık uyarı gelmemesinin mağduriyet riskini artırdığını; mağdurların önemli kısmının utanç nedeniyle olayı yakınlarına dahi anlatmadığını vurgular.
 - **Güncel saha vakaları:** EGM tüm abonelere sahte polis/savcı SMS ve sesli uyarısı göndermiş ([24 Saat](https://www.24saatgazetesi.com/egmden-dolandiricilik-uyarisi-kendilerini-polis-ve-savci-olarak-tanitanlara-dikkat)); Nisan 2026'da 20 ilde kendisini polis, hâkim, savcı ve bankacı olarak tanıtan şebekeye yönelik operasyonda 66 şüpheli tutuklanmıştır ([NTV](https://www.ntv.com.tr/turkiye/20-ilde-telefon-dolandiricilarina-operasyon-66-supheli-tutuklandi-1721629)).
 
 ---
@@ -66,7 +66,7 @@ Uyanık bu kısıtı iki aşamalı bir mimari avantaja dönüştürür:
 | **SAM** | 65–74 yaş, internet ve Android kullanan kitle (alt sınır) | `9,58M × %62,9 (65–74 payı) × %53,2 (internet) × %76,8 (Android payı, StatCounter Ekim 2026)` | **~2,5 milyon** kişi |
 | **SOM** | İlk yıl ulaşılabilir abone hedefi | SAM'in **%1**'i (operatör ek paketi + belediye yaşlı merkezleri kurulum günleri) | **25.000** ücretli abone |
 
-> Not: 75+ yaş grubunda akıllı telefon kullananlar internet oranı muhafazakâr tutularak SAM hesabına dahil edilmemiştir; bu nedenle ~2,5 milyon kişi savunulabilir bir alt sınırdır. Ön görüşmelerde tüm katılımcılar (8/8) uygulamayı yaşlının telefonuna **yetişkin yakınının** kuracağını doğrulamıştır.
+> Not: 75+ yaş grubunda akıllı telefon kullananlar internet oranı muhafazakâr tutularak SAM hesabına dahil edilmemiştir; bu nedenle ~2,5 milyon kişi savunulabilir bir alt sınırdır. Uygulamayı yaşlının telefonuna **yetişkin yakınının** kuracağı bir varsayımdır; görüşmelerde ve pilotta sınanacaktır.
 
 ---
 
@@ -75,7 +75,7 @@ Uyanık bu kısıtı iki aşamalı bir mimari avantaja dönüştürür:
 1. **Birincil Model — Operatör Faturasına Ek Aile Paketi (B2B2C, Freemium):**
    - **Ücretsiz katman:** Temel çağrı uyarıları ve cihaz içi tek tuş sesli danışman.
    - **Ücretli Aile Paketi (Çalışma fiyatı: 49 TL/ay):** Çoklu güvenilir yakın, uzaktan kurulum desteği, BiP/push üzerinden anlık yakın bilgilendirmesi (Faz 2) ve aylık güvenlik özeti.
-   - **Fiyat doğrulaması:** Turkcell *Dijital Güvenlik Plus* (55 TL/ay) referans alınmıştır; ön görüşmelerimizde yetişkin yakınların makul bulduğu aylık bedel **40–75 TL** aralığındadır.
+   - **Fiyat dayanağı:** Turkcell *Dijital Güvenlik Plus* (55 TL/ay) referans alınmıştır. Ödeme isteği henüz ölçülmemiştir; 20 ailelik pilotta ölçülecektir.
    - **Gelir projeksiyonu:** İlk yıl 25.000 abonede yıllık brüt gelir **~14,7 milyon TL** (operatör gelir paylaşımı düşülmeden önce). Yapay zekâ telefonda çalıştığı için kullanıcı başına bulut çıkarım maliyeti **0 TL**'dir.
 2. **İkincil Model — Banka ve Sigorta Lisanslaması (B2B):**
    - Müşterilerini özellikle yüksek tutarlı kredi/havale dolandırıcılığından korumak isteyen banka ve sigorta şirketlerine SDK / kurumsal lisans.

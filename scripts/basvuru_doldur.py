@@ -9,6 +9,7 @@
 
 Kullanım:
     python scripts/basvuru_doldur.py              # docx + kontrol listesi
+    python scripts/basvuru_doldur.py --pdf        # ayrıca PDF (Windows + Microsoft Word gerekir)
     python scripts/basvuru_doldur.py --sadece-metin   # yalnız sınır denetimi (python-docx gerekmez)
 """
 from __future__ import annotations
@@ -16,6 +17,7 @@ from __future__ import annotations
 import argparse
 import copy
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -214,6 +216,18 @@ def docx_uret(b: dict[str, list[str]], sablon: Path = SABLON, cikti: Path = CIKT
     d.save(str(cikti))
 
 
+def pdf_uret(docx: Path = CIKTI) -> Path:
+    """Docx'i Microsoft Word ile PDF'e çevirir; sayfa düzeni formun Word'deki görünümüyle aynı kalır."""
+    pdf = docx.with_suffix(".pdf")
+    komut = (
+        "$ErrorActionPreference='Stop'; $w=New-Object -ComObject Word.Application; $w.Visible=$false; "
+        f"try {{ $d=$w.Documents.Open('{docx}',$false,$true); $d.ExportAsFixedFormat('{pdf}',17); $d.Close($false) }} "
+        "finally { $w.Quit() }"
+    )
+    subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", komut], check=True, timeout=110)
+    return pdf
+
+
 def kontrol_listesi(rapor, b: dict[str, list[str]]) -> str:
     satir = [
         "# Başvuru Kontrol Listesi",
@@ -257,7 +271,8 @@ def kontrol_listesi(rapor, b: dict[str, list[str]]) -> str:
         "",
         "- [x] Tüm yanıt alanları dolduruldu, `python scripts/basvuru_doldur.py` ile karakter sınırları doğrulandı.",
         "- [x] [PAZAR_VE_REKABET.md](PAZAR_VE_REKABET.md) kaynakları ve pazar hesapları güncellendi.",
-        "- [x] İlk gerçek ses testi sonuçları `eval/sonuc/gercek_test.json`, fiziksel tablet ölçümleri `eval/cihaz_olcum/samsung_SM-X207.json` altına eklendi.",
+        "- [x] Fiziksel tablet ölçümleri `eval/cihaz_olcum/samsung_SM-X207.json` altında.",
+        "- [ ] 65+ gerçek ses testi ve kullanıcı görüşmeleri ([protokol](kullanici_dogrulama/ses_testi_protokolu.md)): yapıldığında sonuç `eval/sonuc/gercek_test.json` dosyasına yazılır ve metin güncellenir.",
         "- [x] Word (`basvuru-dokumani-dolu.docx`) ve resmi PDF (`basvuru-dokumani-dolu.pdf`) sayfa düzeni kontrol edildi.",
         "- [x] Repo bağlantısı açık (public) ve README güncel.",
         "",
@@ -268,6 +283,7 @@ def kontrol_listesi(rapor, b: dict[str, list[str]]) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--sadece-metin", action="store_true", help="yalnız sınır denetimi")
+    ap.add_argument("--pdf", action="store_true", help="docx'ten PDF de üret (Microsoft Word gerekir)")
     a = ap.parse_args()
     b = bolumleri_oku()
     rapor = sinirlari_denetle(b)
@@ -278,6 +294,8 @@ def main() -> None:
     docx_uret(b)
     KONTROL.write_text(kontrol_listesi(rapor, b), encoding="utf-8", newline="\n")
     print(f"{CIKTI.relative_to(KOK)} ve {KONTROL.relative_to(KOK)} yazıldı")
+    if a.pdf:
+        print(f"{pdf_uret().relative_to(KOK)} yazıldı")
 
 
 if __name__ == "__main__":

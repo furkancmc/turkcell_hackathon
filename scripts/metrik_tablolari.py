@@ -55,7 +55,7 @@ def yukle(ad: str) -> dict:
 def kaynaklar() -> dict:
     return {ad: yukle(ad) for ad in (
         "ses_ozet", "clf2_kiyas", "clf3_multiseed", "clf4_multiseed", "clf4_onnx_fp32_kiyas",
-        "clf4_onnx_int8_kiyas", "clf4_dilim", "clf4_onnx_olcum", "test_yeni_senaryo", "android_apk", "gercek_test")}
+        "clf4_onnx_int8_kiyas", "clf4_dilim", "clf4_onnx_olcum", "test_yeni_senaryo", "serbest_anlatim", "android_apk")}
 
 
 METRIKLER = ("recall_dolandirici", "kirmizi_recall", "yanlis_alarm_orani", "yanlis_alarm_kirmizi", "makro_f1")
@@ -141,6 +141,36 @@ def t_onnx(k: dict) -> str:
                  ["---", "---:", "---:", "---:", "---:", "---:", "---:"], s)
 
 
+def t_kaynak(k: dict) -> str:
+    """Hangi sonuc hangi veriden geliyor; gercek ve sentetik ayrimi."""
+    ses, fp, yeni, serbest, apk = (k[a] for a in ("ses_ozet", "clf4_onnx_fp32_kiyas", "test_yeni_senaryo",
+                                                  "serbest_anlatim", "android_apk"))
+
+    def yf(d: dict) -> str:
+        return f"Yakalama {yuzde(d['recall_dolandirici'])}, yanlış alarm {yuzde(d['yanlis_alarm_orani'])}"
+
+    hat = "Sentetik: LLM metni, TTS sesi, simüle telefon kanalı, gerçek ASR çıktısı"
+    s = [
+        ["Eğitim ve ana testler (tamamı)", f"{ses['n_toplam']} kayıt", hat, f"Ortalama WER {yuzde(ses['wer_genel']['ort'], 2)}",
+         "[ses_ozet.json](eval/sonuc/ses_ozet.json)"],
+        ["`test`: görülmemiş senaryo", f"{fp['test']['asr']['bert']['n']} kayıt", hat, yf(fp["test"]["asr"]["bert"]),
+         "[clf4_onnx_fp32_kiyas.json](eval/sonuc/clf4_onnx_fp32_kiyas.json)"],
+        ["`test_model`: görülmemiş üretici", f"{fp['test_model']['asr']['bert']['n']} kayıt", hat,
+         yf(fp["test_model"]["asr"]["bert"]), "[clf4_onnx_fp32_kiyas.json](eval/sonuc/clf4_onnx_fp32_kiyas.json)"],
+        ["`test_yeni`: telekom, e-Devlet, icra", f"{yeni['clf4']['n']} kayıt", "Sentetik: LLM metni (ses ve ASR yok)",
+         yf(yeni["clf4"]), "[test_yeni_senaryo.json](eval/sonuc/test_yeni_senaryo.json)"],
+        ["Serbest anlatım: farklı üslup", f"{serbest['clf4']['n']} kayıt", "Sentetik: LLM metni (ses ve ASR yok)",
+         yf(serbest["clf4"]), "[serbest_anlatim.json](eval/sonuc/serbest_anlatim.json)"],
+        ["Bellek ve yükleme süresi", "1 cihaz", "**Gerçek ölçüm**: Samsung Galaxy Tab A8",
+         f"Tepe RSS {ondalik(apk['tab_a8_tepe_rss_mb'], 1)} MB", "[samsung_SM-X207.json](eval/cihaz_olcum/samsung_SM-X207.json)"],
+        ["Paket boyutu ve birim testleri", f"{apk['birim_test_sayisi']} test", "**Gerçek ölçüm**: derleme ve CI çıktısı",
+         f"Release APK {ondalik(apk['release_r8_mb'], 1)} MB", "[android_apk.json](eval/sonuc/android_apk.json)"],
+        ["65 yaş üstü kullanıcıların sesi", "0 kayıt", "**Henüz toplanmadı**", "Yok", "[Protokol](docs/kullanici_dogrulama/ses_testi_protokolu.md)"],
+        ["SIM kartlı telefonda hücresel çağrı", "0 test", "**Henüz yapılmadı**", "Yok", "[Yol haritası](ROADMAP.md)"],
+    ]
+    return tablo(["Ne ölçüldü", "Büyüklük", "Verinin türü", "Sonuç", "Kaynak"], ["---", "---:", "---", "---", "---"], s)
+
+
 def al(k: dict, yol: str) -> float:
     """'dosya:a.b.c' yolundaki degeri dondurur."""
     dosya, anahtarlar = yol.split(":")
@@ -174,6 +204,7 @@ KILIT_YOLLAR = {
     "fp32_test_sifre_recall": "clf4_onnx_fp32_kiyas:test.asr.bert.sinyal.sifre_bilgi_talebi.recall",
     # regex, ASR
     "regex_val_fa": "clf4_onnx_fp32_kiyas:val.asr.keywords.yanlis_alarm_orani",
+    "regex_test_dolrec": "clf4_onnx_fp32_kiyas:test.asr.keywords.recall_dolandirici",
     "regex_test_fa": "clf4_onnx_fp32_kiyas:test.asr.keywords.yanlis_alarm_orani",
     "regex_test_kirm_fa": "clf4_onnx_fp32_kiyas:test.asr.keywords.yanlis_alarm_kirmizi",
     "regex_tm_fa": "clf4_onnx_fp32_kiyas:test_model.asr.keywords.yanlis_alarm_orani",
@@ -225,13 +256,13 @@ KILIT_YOLLAR = {
     "tab_a8_bosta_pss_mb": "android_apk:tab_a8_bosta_pss_mb",
     "tab_a8_asr_sn": "android_apk:tab_a8_asr_yukleme_sn",
     "tab_a8_clf4_sn": "android_apk:tab_a8_clf4_yukleme_sn",
-    # Ilk gercek ses testi ve on gorusmeler
-    "gercek_wer": "gercek_test:wer.genel",
-    "gercek_dolrec": "gercek_test:asr_girdi.recall_dolandirici",
-    "gercek_fa": "gercek_test:asr_girdi.yanlis_alarm_orani",
-    "gercek_kirmrec": "gercek_test:asr_girdi.kirmizi_recall",
-    "gercek_f1": "gercek_test:asr_girdi.makro_f1",
-    "gercek_ref_f1": "gercek_test:referans_metin.makro_f1",
+    # serbest anlatim kumesi (LLM uretimi, n=50, yazili metin)
+    "serbest_dolrec": "serbest_anlatim:clf4.recall_dolandirici",
+    "serbest_fa": "serbest_anlatim:clf4.yanlis_alarm_orani",
+    "serbest_f1": "serbest_anlatim:clf4.makro_f1",
+    "serbest_regex_dolrec": "serbest_anlatim:keywords.recall_dolandirici",
+    "serbest_regex_fa": "serbest_anlatim:keywords.yanlis_alarm_orani",
+    "serbest_regex_f1": "serbest_anlatim:keywords.makro_f1",
 }
 
 
@@ -254,7 +285,8 @@ def kilit_sayilar(k: dict) -> dict[str, str]:
     return {ad: f"{x:.4f}  ({kaynak})" for ad, x, kaynak in kilit_kaynaklari(k)}
 
 
-URETICILER = {"ses_ozeti": t_ses, "ana_kiyas": t_ana, "yarim_agiz": t_dilim, "onnx_kiyas": t_onnx}
+URETICILER = {"ses_ozeti": t_ses, "ana_kiyas": t_ana, "yarim_agiz": t_dilim, "onnx_kiyas": t_onnx,
+             "veri_kaynaklari": t_kaynak}
 
 
 def uret_belge(metin: str, k: dict) -> str:

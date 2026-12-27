@@ -1,4 +1,5 @@
 """Belgelerdeki metriklerin eval/sonuc/*.json ile tutarli kaldigini denetler."""
+import re
 import sys
 from pathlib import Path
 
@@ -43,6 +44,17 @@ def test_basvuru_metinleri_sinirlar_ve_jetonlar():
     for paragraflar in b.values():
         for p in paragraflar:
             assert "{{" not in p and "}}" not in p, p
+
+
+def test_gercek_ses_sonucu_olcum_dosyasi_olmadan_yazilamaz():
+    """Gercek ses testi yapilmadan (gercek_test.json yokken) belgelerde bu teste ait sonuc bulunamaz."""
+    if (mt.SONUC / "gercek_test.json").exists():
+        return
+    desen = re.compile(r"gerçek ses (?:testi|kaydı)[^.|;]*(?:%\d|WER)|katılımcıdan alınan|ön görüşme", re.I)
+    belgeler = [mt.KOK / "README.md", mt.KOK / "ROADMAP.md", *(mt.KOK / "docs").rglob("*.md")]
+    ihlal = [f"{b.name}:{no}: {s[:120]}" for b in belgeler
+             for no, s in enumerate(b.read_text(encoding="utf-8").splitlines(), 1) if desen.search(s)]
+    assert not ihlal, "\n".join(ihlal)
 
 
 def test_basvuru_docx_uretilir(tmp_path):
