@@ -24,7 +24,7 @@ Mevcut çözümlerin 3 yapısal boşluğu vardır:
 3. **Bulut tabanlı ses/LLM servisleri uygun değildir:** Yaşlıların ev içi/kişisel konuşmalarını buluta göndermek gizlilik sorunu doğurur, internet kesildiğinde çalışmaz ve ölçeklendikçe operatör/kullanıcı başına yüksek API maliyeti yaratır.
 
 **Uyanık'ın sosyal etkisi:**
-- Yaşlı bireyin **özerkliğini zedelemeden** (telefonunu kısıtlamadan veya gizlice dinlemeden) panik anında sakinleştirici, yüksek kontrastlı (WCAG AAA) ve sesli yönlendirme sunar.
+- Yaşlı bireyin **özerkliğini zedelemeden** (telefonunu kısıtlamadan veya gizlice dinlemeden) panik anında sakinleştirici, yüksek kontrastlı ve sesli yönlendirme sunar.
 - Yalnız yüksek riskli (**Kırmızı**) durumlarda yaşlıya yakınını tek dokunuşla arama ya da hazır mesajla haber verme imkânı sunarak aile içi gereksiz alarm yorgunluğunu önler (otomatik arka plan bildirimi Faz 2'de).
 
 ---
@@ -37,7 +37,7 @@ Uyanık, kullanıcıyı her aramada rahatsız etmeyen ve gerçek dolandırıcıl
 |---|---|---|---|
 | **Katman 1: Görüşme İçi "Hatta Tutma" Koruması** | Rehber dışı gelen arama **4 dk**'yı geçerse (sesi dinlemeden) | Ekranda sakin hatırlatma bildirimi (*"Polis/savcı para veya şifre istemez"*); **6 dk**'da *"Yakınına haber ver"* eylemli bildirim (hazır SMS'i kullanıcı gönderir) | Dolandırıcının telefonu kapatmadan yaşlıyı ATM/bankaya yürütmesi |
 | **Katman 2: Tek Tuş "Biri Aradı / Şüphelendim" Danışmanı** | Kullanıcı ana ekrandaki büyük tuşa istediği an basar | 10 sn sesli anlatım → cihaz üzerinde 6 dolandırıcılık sinyali analizi → Yeşil/Sarı/Kırmızı + tek tuşla yakını arama | Zorlama olmadan, şüphe anında güvenilir sesli yardımcı |
-| **Katman 3: Akıllı Çağrı Sonrası Kontrol** | Yalnızca **gelen + rehber dışı + güvenli listede olmayan + ≥45 sn** (30/45/60 sn ayarlanabilir) çağrı bitince | Sesli soru sorar; *"Tanıdığımdı, Bir Daha Sorma"* butonu numarayı tuzlu hash ile yerel beyaz listeye ekler | Kargo/yanlış numara gibi kısa aramalarda kullanıcıyı hiç yormadan nadir uzun yabancı aramaları yakalama |
+| **Katman 3: Akıllı Çağrı Sonrası Kontrol** | Yalnızca **gelen + rehber dışı + güvenli listede olmayan + ≥45 sn** (30/45/60 sn ayarlanabilir) çağrı bitince | Sesli soru sorar; *"Tanıdığımdı, Bir Daha Sorma"* butonu numarayı Keystore HMAC-SHA256 özetiyle yerel beyaz listeye ekler | Kargo/yanlış numara gibi kısa aramalarda kullanıcıyı hiç yormadan nadir uzun yabancı aramaları yakalama |
 
 ### İki Kademeli Karar Kuralı
 - **6 Sinyal:** `resmi_kimlik_iddiasi` *(güçlü)*, `para_altin_talebi` *(güçlü)*, `tehdit_aciliyet` *(güçlü)*, `sifre_bilgi_talebi` *(güçlü)*, `gizlilik_telkini` *(destekleyici)*, `kurye_teslim` *(destekleyici)*.
@@ -79,7 +79,7 @@ Test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38,4 MB yer
 ### 4.4. Gizlilik ve Güvenlik (Privacy-by-Design)
 - Android manifestinde `INTERNET`, `READ_CALL_LOG`, `ACCESSIBILITY_SERVICE` izinleri **bilerek yoktur**.
 - Mikrofon sesi yalnızca bellekte (`FloatArray` / RAM) akışlı işlenir, diske asla yazılmaz.
-- Bilinmeyen numaralar rastgele cihaz tuzu + SHA-256 ile tek yönlü 16 haneli özet olarak tutulur.
+- Numaralar, dışarı aktarılamayan Android Keystore anahtarıyla HMAC-SHA256 özeti olarak tutulur; ham numara saklanmaz.
 
 ---
 
@@ -129,6 +129,6 @@ Test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38,4 MB yer
 8. **"`seda-v0.2` CC-BY-SA-4.0 lisanslı; ticari ürün/yatırım modelinde sorun olmaz mı?"**
    - *Cevap:* Farkındayız. MVP'de atıf ve aynı lisans şartına uyuyoruz; ticari faza geçerken Apache-2.0 lisanslı `seda-v0.1` veya kendi izinli Türkçe veri setimizle eğiteceğimiz ticari lisanslı Zipformer modeline geçeceğiz.
 9. **"Yaşlı kullanıcı bu ekranları gerçekten kullanabilir mi?"**
-   - *Cevap:* Arayüz 65+ yaş erişilebilirliğiyle sıfırdan tasarlandı: parlama azaltan krem zemin, WCAG AAA kontrast, en az 20–38sp yazı, 68–78dp butonlar, her adımda sesli okuma (TTS), teknik jargonun aile kurulum ekranına gizlenmesi ve Kırmızı ekranda tek baskın eylem (**"HEMEN ARA"**).
+   - *Cevap:* Gerçek 65+ kullanıcıyla henüz denemedik; Ocak–Şubat testinde ölçeceğiz. Arayüzü bu yaş grubuna göre tasarladık: ana mesajlarda büyük yazı, yüksek kontrast, geniş düğmeler, TalkBack desteği, her adımda sesli okuma (TTS), teknik jargonun aile kurulum ekranına gizlenmesi ve Kırmızı ekranda tek baskın eylem (**"HEMEN ARA"**).
 10. **"Turkcell bu projeye neden yatırım yapsın?"**
-    - *Cevap:* Sıfır bulut çıkarım maliyetiyle milyonlarca aboneye ölçeklenebilir, Turkcell Ailem ve BiP'i rakiplerden ayıran yüksek duygusal/sosyal bağlılık sağlayan bir güvenlik ürünüdür; ayrıca bankalarla B2B2C dolandırıcılık önleme ortaklığına açıktır.
+    - *Cevap:* Sıfır bulut çıkarım maliyetiyle milyonlarca aboneye ölçeklenebilir, ağdaki sahte numara engelini ailenin gördüğü bir güven hizmetiyle tamamlar; ayrıca bankalarla B2B2C dolandırıcılık önleme ortaklığına açıktır.

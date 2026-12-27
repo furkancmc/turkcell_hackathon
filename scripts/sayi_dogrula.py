@@ -1,4 +1,4 @@
-"""Belgelerdeki ondalik sayilari ve yuzdeleri eval/sonuc/*.json ile karsilastirir.
+"""Belgelerdeki ondalik sayilari ve yuzdeleri eval/sonuc/*.json ve eval/cihaz_olcum/*.json ile karsilastirir.
 
   python scripts/sayi_dogrula.py            # docs/SAYI_DOGRULAMA.md dosyasini uretir
   python scripts/sayi_dogrula.py --check    # JSON kaynagi bulunamayan metrik varsa 1 ile cikar
@@ -25,7 +25,8 @@ import metrik_tablolari as mt  # noqa: E402
 
 KOK = mt.KOK
 BELGELER = [KOK / "README.md", KOK / "docs" / "BASVURU_TASLAGI.md", KOK / "docs" / "SUNUM_VE_VIDEO_SENARYOSU.md",
-            KOK / "android" / "README.md"]
+            KOK / "android" / "README.md", KOK / "docs" / "basvuru_metinleri.md", KOK / "docs" / "ANDROID_VE_CIHAZ_DOGRULAMA.md",
+            KOK / "ROADMAP.md", KOK / "README_pipeline.md", KOK / "eval" / "cihaz_olcum" / "README.md"]
 CIKTI = KOK / "docs" / "SAYI_DOGRULAMA.md"
 SAYI = re.compile(r"%[0-9]+(?:[,.][0-9]+)?|[0-9]+[,.][0-9]+")
 
@@ -81,6 +82,13 @@ ISTISNALAR = [
     ("en az %60", "pilot hedefi"),
     ("en az %80", "pilot hedefi"),
     ("en az %70", "pilot hedefi"),
+    ("ONNX Runtime 1.22", "surum"),
+    ("yakalama ≥%85", "pilot hedefi"),
+    ("yanlış alarm ≤%10", "pilot hedefi"),
+    ("yanıt ≥%60", "pilot hedefi"),
+    ("kullanım ≥%80", "pilot hedefi"),
+    ("devam ≥%70", "pilot hedefi"),
+    ("0.20", "komut satiri parametresi"),
     ("2,5 GB", "cihaz kullanilabilir RAM sinifi"),
     ("%100 / %150 / %200", "erisilebilirlik yazi tipi olcekleri"),
     ("100%` / `150%` / `200%", "erisilebilirlik yazi tipi olcekleri"),
@@ -107,6 +115,7 @@ def json_yapraklari() -> list[tuple[str, float]]:
     dosyalar = sorted(mt.SONUC.glob("*.json"), key=lambda p: (oncelik.index(p.stem) if p.stem in oncelik else 99, p.name))
     for p in dosyalar:
         gez(json.loads(p.read_text(encoding="utf-8")), p.name + ":")
+    gez(json.loads(mt.CIHAZ.read_text(encoding="utf-8")), mt.CIHAZ.name + ":")
     # guven araligi sinirlari ve tohum bazli ara degerler yalnizca son care olarak kullanilir
     return sorted(out, key=lambda yx: ("ci95" in yx[0] or ".tohumlar." in yx[0]))
 

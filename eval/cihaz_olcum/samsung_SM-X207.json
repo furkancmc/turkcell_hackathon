@@ -16,7 +16,13 @@
     "tepe_rss_mb": 371.7,
     "clf4_yeniden_yukleme_ve_cikarim_sn": 6.47,
     "clf4_aktif_pss_mb": 305.3,
-    "bellek_serbest_birakma_sonrasi_pss_mb": 172.1
+    "bellek_serbest_birakma_sonrasi_pss_mb": 172.1,
+    "soguk_acilis_pss_mb": 103.7,
+    "soguk_acilis_rss_mb": 181.5,
+    "asr_aktif_rss_mb": 361.7,
+    "tepe_rss_aninda_pss_mb": 298.3,
+    "clf4_aktif_rss_mb": 371.1,
+    "bellek_serbest_birakma_sonrasi_rss_mb": 237.9
   },
   "derleme_ciktilari": {
     "birim_test_gecen": 149,
@@ -24,5 +30,7 @@
     "release_apk_r8_mb": 255.2,
     "release_aab_r8_mb": 193.8
   },
-  "sinirlilik": "Cihaz Wi-Fi/tablet yapilandirmasinda calistirildigi icin (aktif SIM hatti yok) hucresel CALL_SCREENING ve gelen arama zamanlayicisi SIM kartli Android telefonda ayrica dogrulanacaktir."
+  "sinirlilik": "Cihaz Wi-Fi/tablet yapilandirmasinda calistirildigi icin (aktif SIM hatti yok) hucresel CALL_SCREENING ve gelen arama zamanlayicisi SIM kartli Android telefonda ayrica dogrulanacaktir.",
+  "olcum_tarihi": "2026-12-20",
+  "yontem": "adb shell dumpsys meminfo; sureler logcat ve arayuz gozlemi"
 }

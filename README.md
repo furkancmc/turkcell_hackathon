@@ -476,7 +476,7 @@ python -m eval.serbest_anlatim
 | **3. Telefon kanalı ve ASR hattı** | 1099 kaydın tamamı TTS (`edge-tts` + `evren-voxcpm2`) → telefon bant/gürültü kanalı → `seda-v0.2` ile **0 hatayla** işlendi | [scripts/](scripts/), [ses_ozet.json](eval/sonuc/ses_ozet.json) |
 | **4. Sınıflandırıcı evrimi (`clf1 → clf4`)** | İlk denemedeki `F1=0` çöküşü (sabit eşik, kısa `MAX_LEN`, az adım) giderilip `clf2` eğitildi; ASR-destekli 3-tohumlu `clf3`, ardından telekom / e-Devlet / icra ve hedefli şifre-kurye verisiyle **`clf4`** | [classifier/](classifier/), [eval/](eval/) |
 | **5. ONNX `fp32` ve `int8` kararı** | `int8` makro F1'i düşürdüğü için kayıpsız `fp32` seçildi | [export_onnx.py](classifier/export_onnx.py), [clf4_onnx_olcum.json](eval/sonuc/clf4_onnx_olcum.json) |
-| **6. Android Compose arayüzü ve 3 katman** | WCAG AAA renk sistemi, güvenilir yakın, görüşme içi 4 dk / 6 dk uyarı, hash beyaz liste | [android/](android/) |
+| **6. Android Compose arayüzü ve 3 katman** | Yüksek kontrastlı renk sistemi, güvenilir yakın, görüşme içi 4 dk / 6 dk uyarı, hash beyaz liste | [android/](android/) |
 | **7. Çevrimdışı demo ve yayın paketi** | PyTorch gerektirmeyen WordPiece + ONNX web demosu, tek komutlu kurulum, GitHub Release, SVG grafikler, başvuru ve sunum dosyaları | [demo/](demo/), [docs/](docs/) |
 
 </details>
@@ -486,6 +486,8 @@ python -m eval.serbest_anlatim
 - **Sentetik veri:** Model sonuçları sentetik kayıtlara dayanır; farklı üsluptaki serbest anlatımda yakalama şimdiden %67,9'a iniyor. Gerçek yaşlı sesinde, farklı ağızlarda ve gürültülü ortamda başarımın düşmesi beklenebilir. Onamlı 10 yaşlıdan 120 ses kaydıyla test Ocak–Şubat 2027'de planlanmıştır.
 - **Kullanıcı varsayımları:** Yaşlının çağrı sonrası soruya yanıt vereceği, kurulumu yakınının yapacağı ve önerilen fiyatın kabul göreceği henüz sahada ölçülmemiştir.
 - **SIM kartlı telefon testi yok:** Uygulama CI'da derlenir, **149/149** birim testini geçer ve **Samsung Galaxy Tab A8 (`SM-X207`, ARM64, Android 14)** fiziksel tablette uçtan uca çalışır (boşta **78,5 MB** PSS, `seda-v0.2` yükleme **9,0 sn**, `clf4` yeniden yükleme ve çıkarım **6,47 sn**, tepe RSS **371,7 MB**, **0** çökme). Tablette etkin SIM hattı olmadığından **hücresel `CALL_SCREENING` rolü, gerçek arama zamanlayıcısı ve OEM pil kısıtları SIM kartlı telefonda henüz denenmemiştir**; Ocak 2027'de Samsung, Xiaomi ve Pixel telefonlarda yapılacaktır.
+- **Bilinen model hataları:** Demodaki "Şüpheli Para Talebi" (IBAN'a para) senaryosunu model kaçırır ve Yeşil verir; kaçamak kurye senaryosunda Kırmızı yerine Sarı verir. *"wifi şifresini unuttum"* gibi kısa günlük cümlelerde yanlış Kırmızı görülebilir ([denetim](eval/sonuc/increment4_audit_results.json)).
+- **Yanıt süresi:** Galaxy Tab A8'de konuşma modelinin ilk yüklenmesi yaklaşık 9 saniye sürer. Pilot hedefi olan 5 saniyenin altına inmek için ön yükleme planlanmıştır.
 - **SMS ve bağlantı kalkanı:** Çevrimdışı kural ve alan adı analizi yapar; bilinen kalıp içermeyen yeni sosyal mühendislik metinlerini yakalayamayabilir. Düşük riskli sonuç her zaman *"Bilinen Bir Tehdit Bulunamadı"* olarak sunulur; güvenlik garantisi verilmez.
 - **Geliştirme araçları:** Kod ve dokümantasyonun yazımında yapay zekâ kodlama asistanından yararlanılmıştır. Problem tanımı, mimari kararlar, veri ve deney tasarımı, deneylerin yürütülmesi ve yorumlanması ekibe aittir. Raporlanan tüm sayılar `eval/sonuc/*.json` ölçümlerinden gelir.
 

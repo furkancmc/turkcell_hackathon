@@ -3,7 +3,7 @@
 Bu belge projenin tamamlanan doğrulama adımlarını ve Mayıs 2027 finaline uzanan açık iş paketlerini özetler. Ayrıntılı ölçüm tabloları için [README.md](README.md) ve [docs/ANDROID_VE_CIHAZ_DOGRULAMA.md](docs/ANDROID_VE_CIHAZ_DOGRULAMA.md) belgelerine bakın.
 
 ## Tamamlanan Temel Kilometre Taşları
-- [x] **Sentetik veri ve telefon kanalı ASR hattı:** 3 üretici LLM (`deepseek`, `gemma`, `qwen`) ile 1.099 kayıt, 4,58 saat telefon kanalı sesi, sızıntısız `test` (görülmemiş senaryo) ve `test_model` (görülmemiş LLM) bölmeleri.
+- [x] **Sentetik veri ve telefon kanalı ASR hattı:** 3 üretici LLM (`deepseek`, `gemma`, `qwen`) ile 1099 kayıt, 4,58 saat telefon kanalı sesi, sızıntısız `test` (görülmemiş senaryo) ve `test_model` (görülmemiş LLM) bölmeleri.
 - [x] **Cihaz içi sınıflandırıcı (`clf4 ONNX fp32`):** Çok tohumlu eğitim, `fp32` vs `int8` nicemleme analizi ve çevrimdışı masaüstü canlı demo.
 - [x] **Android V4.1 uygulaması ve modüller:** 3 katmanlı çağrı koruması, sıfır izinli SMS ve URL kalkanı, AES-256-GCM şifreli Aile modülü, Uyanık Akademi ve **149 / 149** birim testi.
 - [x] **Fiziksel ARM64 tablet doğrulaması:** Samsung Galaxy Tab A8 (`SM-X207`, Android 14) üzerinde `ModelSlot` (LRU=1) ile ~372 MB tepe RSS bellek ve sıfır çökme doğrulaması ([eval/cihaz_olcum/](eval/cihaz_olcum/)).

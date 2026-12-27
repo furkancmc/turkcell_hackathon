@@ -10,9 +10,9 @@
 | Projenin Kısa Özeti | 980 | 1000 | 20 | 0 |
 | Problem, İhtiyaç ve Hedef Kullanıcı | 1630 | 1800 | 170 | 0 |
 | Çözüm, Sağladığı Değer ve Özgünlük | 2156 | 2200 | 44 | 0 |
-| Ürün Yapısı, Teknik Altyapı ve Uygulanabilirlik | 2730 | 3000 | 270 | 0 |
+| Ürün Yapısı, Teknik Altyapı ve Uygulanabilirlik | 2729 | 3000 | 271 | 0 |
 | Pazar Potansiyeli, Rekabet ve İş Modeli | 2270 | 2400 | 130 | 0 |
-| Mevcut Gelişim Durumu, Testler ve Başarı Kriterleri | 1550 | 2000 | 450 | 0 |
+| Mevcut Gelişim Durumu, Testler ve Başarı Kriterleri | 1549 | 2000 | 451 | 0 |
 | Yol Haritası ve Risk Yönetimi | 1425 | 1500 | 75 | 0 |
 
 Sayım: paragraflar satır sonuyla birleştirilmiş metnin uzunluğu (boşluklar dahil). Başvuru sistemi farklı sayıyorsa kalan paya dikkat edin; jeton/yer tutucu dolunca uzunluk değişir.

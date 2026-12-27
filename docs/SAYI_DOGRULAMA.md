@@ -3,7 +3,7 @@
 > Bu dosya `python scripts/sayi_dogrula.py` ile **otomatik üretilir**; elle düzenlemeyin.
 > Belgelerdeki her ondalık sayı ve yüzde `eval/sonuc/*.json` değerleriyle (gösterilen hassasiyette, yarım yukarı yuvarlamayla) karşılaştırılır. *uretildi*: tablo betikle JSON'dan yazıldı; *dogru*: eşleşen JSON yolu verildi; *metrik degil*: sürüm, URL, parametre vb.
 
-**Özet:** dogru: 112, metrik degil: 68, uretildi: 173
+**Özet:** dogru: 145, metrik degil: 125, uretildi: 173
 
 | Sayı | Konum | Kaynak | Durum | Bağlam |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@
 | 2.0 | README.md:11 | URL/baglanti | metrik degil | ….io/badge/lisans-Apache--2.0-555555.svg)](LICENSE)… |
 | %94,2 | README.md:21 | fp32_test_dolrec = clf4_onnx_fp32_kiyas.json: test.asr.bert.recall_dolandirici | dogru | …\| **%94,2** \| **%6,3** \| **371,7 M… |
 | %6,3 | README.md:21 | fp32_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.bert.yanlis_alarm_orani | dogru | …\| **%94,2** \| **%6,3** \| **371,7 MB** \| **Yok… |
-| 371,7 | README.md:21 | tab_a8_rss_mb = android_apk.json: tab_a8_tepe_rss_mb | dogru | …**%94,2** \| **%6,3** \| **371,7 MB** \| **Yok** \|… |
+| 371,7 | README.md:21 | tab_a8_rss_mb = cihaz.json: olcumler.tepe_rss_mb | dogru | …**%94,2** \| **%6,3** \| **371,7 MB** \| **Yok** \|… |
 | %67,9 | README.md:23 | int8_test_temiz_kirmrec = clf4_onnx_int8_kiyas.json: test.temiz.bert.kirmizi_recall<br>serbest_dolrec = serbest_anlatim.json: clf4.recall_dolandirici | dogru | …ış 50 anlatımda yakalama %67,9'a düşer, yanlış alarm %2… |
 | %22,7 | README.md:23 | serbest_fa = serbest_anlatim.json: clf4.yanlis_alarm_orani | dogru | …,9'a düşer, yanlış alarm %22,7'ye çıkar ([ayrıntı](#zor… |
 | 63.021 | README.md:37 | EGM verisi, Çalışkan 2025 | metrik degil | …ı mağduru, 2020–2023 \| **63.021** \| EGM verisi, [Çalışka… |
@@ -221,19 +221,19 @@
 | 0.2 | README.md:474 | model adi | metrik degil | …-onnx ile akışlı seda-v0.2, Türkçe normalizasyon v… |
 | 0.2 | README.md:476 | model adi | metrik degil | …/gürültü kanalı → seda-v0.2 ile **0 hatayla** işlen… |
 | %67,9 | README.md:486 | int8_test_temiz_kirmrec = clf4_onnx_int8_kiyas.json: test.temiz.bert.kirmizi_recall<br>serbest_dolrec = serbest_anlatim.json: clf4.recall_dolandirici | dogru | …atımda yakalama şimdiden %67,9'a iniyor. Gerçek yaşlı s… |
-| 78,5 | README.md:488 | tab_a8_bosta_pss_mb = android_apk.json: tab_a8_bosta_pss_mb | dogru | …tan uca çalışır (boşta **78,5 MB** PSS, seda-v0.2 yü… |
+| 78,5 | README.md:488 | tab_a8_bosta_pss_mb = cihaz.json: olcumler.bosta_pss_mb | dogru | …tan uca çalışır (boşta **78,5 MB** PSS, seda-v0.2 yü… |
 | 0.2 | README.md:488 | model adi | metrik degil | … **78,5 MB** PSS, seda-v0.2 yükleme **9,0 sn**, cl… |
-| 9,0 | README.md:488 | tab_a8_asr_sn = android_apk.json: tab_a8_asr_yukleme_sn | dogru | …S, seda-v0.2 yükleme **9,0 sn**, clf4 yeniden yük… |
-| 6,47 | README.md:488 | tab_a8_clf4_sn = android_apk.json: tab_a8_clf4_yukleme_sn | dogru | …den yükleme ve çıkarım **6,47 sn**, tepe RSS **371,7 M… |
-| 371,7 | README.md:488 | tab_a8_rss_mb = android_apk.json: tab_a8_tepe_rss_mb | dogru | … **6,47 sn**, tepe RSS **371,7 MB**, **0** çökme). Tabl… |
-| 2.0 | README.md:520 | lisans adi | metrik degil | …d ve belgeler:** [Apache-2.0](LICENSE).… |
-| 0.2 | README.md:522 | model adi | metrik degil | …  - seda-v0.2 (atasoglu/seda-v0.2, … |
-| 0.2 | README.md:522 | model adi | metrik degil | …a-v0.2 (atasoglu/seda-v0.2, Türkçe ASR): **CC-BY-S… |
-| 4.0 | README.md:522 | lisans adi | metrik degil | … Türkçe ASR): **CC-BY-SA-4.0**. setup_demo.py ve a… |
-| 2.0 | README.md:522 | lisans adi | metrik degil | …. Ticari faz için Apache-2.0 uyumlu bir ASR modeline … |
-| 1.0 | README.md:523 | surum etiketi | metrik degil | …kları: GitHub Release [v1.0-clf4](https://github.co… |
-| 1.0 | README.md:523 | URL/baglanti | metrik degil | …_hackathon/releases/tag/v1.0-clf4) üzerinden ayrı dağ… |
-| 2.0 | README.md:524 | lisans adi | metrik degil | … - sherpa-onnx: Apache-2.0.… |
+| 9,0 | README.md:488 | tab_a8_asr_sn = cihaz.json: olcumler.asr_yukleme_sn | dogru | …S, seda-v0.2 yükleme **9,0 sn**, clf4 yeniden yük… |
+| 6,47 | README.md:488 | tab_a8_clf4_sn = cihaz.json: olcumler.clf4_yeniden_yukleme_ve_cikarim_sn | dogru | …den yükleme ve çıkarım **6,47 sn**, tepe RSS **371,7 M… |
+| 371,7 | README.md:488 | tab_a8_rss_mb = cihaz.json: olcumler.tepe_rss_mb | dogru | … **6,47 sn**, tepe RSS **371,7 MB**, **0** çökme). Tabl… |
+| 2.0 | README.md:522 | lisans adi | metrik degil | …d ve belgeler:** [Apache-2.0](LICENSE).… |
+| 0.2 | README.md:524 | model adi | metrik degil | …  - seda-v0.2 (atasoglu/seda-v0.2, … |
+| 0.2 | README.md:524 | model adi | metrik degil | …a-v0.2 (atasoglu/seda-v0.2, Türkçe ASR): **CC-BY-S… |
+| 4.0 | README.md:524 | lisans adi | metrik degil | … Türkçe ASR): **CC-BY-SA-4.0**. setup_demo.py ve a… |
+| 2.0 | README.md:524 | lisans adi | metrik degil | …. Ticari faz için Apache-2.0 uyumlu bir ASR modeline … |
+| 1.0 | README.md:525 | surum etiketi | metrik degil | …kları: GitHub Release [v1.0-clf4](https://github.co… |
+| 1.0 | README.md:525 | URL/baglanti | metrik degil | …_hackathon/releases/tag/v1.0-clf4) üzerinden ayrı dağ… |
+| 2.0 | README.md:526 | lisans adi | metrik degil | … - sherpa-onnx: Apache-2.0.… |
 | 0.2 | docs/BASVURU_TASLAGI.md:13 | model adi | metrik degil | …kışlı Türkçe ASR (seda-v0.2, sherpa-onnx CPU) + çok… |
 | 4.1 | docs/BASVURU_TASLAGI.md:52 | bolum basligi numarasi | metrik degil | …### 4.1. Veri Seti ve Sızıntısız… |
 | 0.2 | docs/BASVURU_TASLAGI.md:58 | model adi | metrik degil | …tü kanalı → yerel seda-v0.2 ASR'dan geçirildi (**4,… |
@@ -295,7 +295,7 @@
 | 0,0000 | docs/BASVURU_TASLAGI.md:70 | fp32_tm_fa = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.yanlis_alarm_orani<br>yeni_fa = test_yeni_senaryo.json: clf4.yanlis_alarm_orani<br>yarim_tm_fa = clf4_dilim.json: yarim_agiz.test_model.asr.yarim_agiz.bert.yanlis_alarm_orani<br>fp32_logit_farki = clf4_onnx_olcum.json: bicimler.fp32.maks_logit_farki_torch | dogru | …2 MB)** PyTorch'a göre **0,0000 logit farkıyla** çalıştı… |
 | 8,9 | docs/BASVURU_TASLAGI.md:70 | fp32_ms_batch = clf4_onnx_olcum.json: bicimler.fp32.ms_batch | dogru | … makinesi CPU'sunda süre 8,9 ms / batch(3) (~3,0 ms/ö… |
 | 3,0 | docs/BASVURU_TASLAGI.md:70 | fp32_ms_ornek = clf4_onnx_olcum.json: bicimler.fp32.ms_ornek | dogru | …süre 8,9 ms / batch(3) (~3,0 ms/örnek) ölçüldü ([clf4… |
-| 371,7 | docs/BASVURU_TASLAGI.md:70 | tab_a8_rss_mb = android_apk.json: tab_a8_tepe_rss_mb | dogru | …LRU=1) ile tepe bellek **371,7 MB** RSS düzeyinde doğru… |
+| 371,7 | docs/BASVURU_TASLAGI.md:70 | tab_a8_rss_mb = cihaz.json: olcumler.tepe_rss_mb | dogru | …LRU=1) ile tepe bellek **371,7 MB** RSS düzeyinde doğru… |
 | 118,2 | docs/BASVURU_TASLAGI.md:75 | scripts/metrik_tablolari.py | uretildi | … fp32 (model.onnx) \| 118,2 MB \| 8,9 ms (3,0 ms/örne… |
 | 8,9 | docs/BASVURU_TASLAGI.md:75 | scripts/metrik_tablolari.py | uretildi | …odel.onnx) \| 118,2 MB \| 8,9 ms (3,0 ms/örnek) \| 0,00… |
 | 3,0 | docs/BASVURU_TASLAGI.md:75 | scripts/metrik_tablolari.py | uretildi | …x) \| 118,2 MB \| 8,9 ms (3,0 ms/örnek) \| 0,0000 \| 0,8… |
@@ -317,7 +317,7 @@
 | 5.2 | docs/BASVURU_TASLAGI.md:91 | bolum basligi numarasi | metrik degil | …### 5.2. Turkcell Ekosistem Ente… |
 | 4,58 | docs/BASVURU_TASLAGI.md:106 | ses_toplam_saat = ses_ozet.json: sure.toplam_saat | dogru | …2026** \| Sentetik veri & 4,58 saat telefon-kanalı ASR … |
 | 4.1 | docs/BASVURU_TASLAGI.md:106 | uygulama surum etiketi | metrik degil | …el, canlı demo, Android V4.1 (çağrı + SMS + URL + Aka… |
-| 371,7 | docs/BASVURU_TASLAGI.md:106 | tab_a8_rss_mb = android_apk.json: tab_a8_tepe_rss_mb | dogru | …Samsung Galaxy Tab A8 (**371,7 MB** tepe RSS) cihaz ölç… |
+| 371,7 | docs/BASVURU_TASLAGI.md:106 | tab_a8_rss_mb = cihaz.json: olcumler.tepe_rss_mb | dogru | …Samsung Galaxy Tab A8 (**371,7 MB** tepe RSS) cihaz ölç… |
 | 255,2 | docs/BASVURU_TASLAGI.md:108 | apk_release_mb = android_apk.json: release_r8_mb | dogru | …boyut küçültme (R8 APK **255,2 MB**, AAB **193,8 MB**),… |
 | 193,8 | docs/BASVURU_TASLAGI.md:108 | aab_release_mb = android_apk.json: aab_r8_mb | dogru | … APK **255,2 MB**, AAB **193,8 MB**), 20 aileyle 4 haft… |
 | 2.0 | docs/BASVURU_TASLAGI.md:109 | lisans adi | metrik degil | …i teknik dosyası, Apache-2.0 konuşma modeline geçiş v… |
@@ -339,6 +339,7 @@
 | 4.0 | docs/BASVURU_TASLAGI.md:129 | lisans adi | metrik degil | … **"seda-v0.2 CC-BY-SA-4.0 lisanslı; ticari ürün/ya… |
 | 2.0 | docs/BASVURU_TASLAGI.md:130 | lisans adi | metrik degil | …ari faza geçerken Apache-2.0 lisanslı seda-v0.1 vey… |
 | 0.1 | docs/BASVURU_TASLAGI.md:130 | model adi | metrik degil | …ache-2.0 lisanslı seda-v0.1 veya kendi izinli Türkç… |
+| %82,5 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:12 | EGM verisi, Çalışkan 2025 | metrik degil | …ı mağdur sayısı üç yılda %82,5 arttı; yalnız yaşayan 65… |
 | 0.2 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:14 | model adi | metrik degil | …lityService yok. seda-v0.2 (sherpa-onnx) + turkis… |
 | %66,7 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:15 | regex_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.keywords.yanlis_alarm_orani<br>yarim_test_kirmrec = clf4_dilim.json: yarim_agiz.test.asr.yarim_agiz.bert.kirmizi_recall | dogru | …regex meşru aramaların **%66,7**'sinde yanlış alarm (%3… |
 | %36,5 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:15 | regex_test_kirm_fa = clf4_onnx_fp32_kiyas.json: test.asr.keywords.yanlis_alarm_kirmizi | dogru | …,7**'sinde yanlış alarm (%36,5 Kırmızı) üretir; Uyanık … |
@@ -348,7 +349,7 @@
 | %9,71 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:16 | wer_ort = ses_ozet.json: wer_genel.ort | dogru | …kanalı ASR (ortalama WER %9,71). Görülmemiş senaryo ve … |
 | %67,9 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:16 | int8_test_temiz_kirmrec = clf4_onnx_int8_kiyas.json: test.temiz.bert.kirmizi_recall<br>serbest_dolrec = serbest_anlatim.json: clf4.recall_dolandirici | dogru | …üşen başarım (yakalama **%67,9**, yanlış alarm **%22,7*… |
 | %22,7 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:16 | serbest_fa = serbest_anlatim.json: clf4.yanlis_alarm_orani | dogru | …*%67,9**, yanlış alarm **%22,7**) + kaçamak (*yarım ağı… |
-| 371,7 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:18 | tab_a8_rss_mb = android_apk.json: tab_a8_tepe_rss_mb | dogru | …Samsung Galaxy Tab A8 (**371,7 MB** tepe RSS) ölçümü. H… |
+| 371,7 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:18 | tab_a8_rss_mb = cihaz.json: olcumler.tepe_rss_mb | dogru | …Samsung Galaxy Tab A8 (**371,7 MB** tepe RSS) ölçümü. H… |
 | 0.2 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:24 | model adi | metrik degil | … **"Gerçek Model • seda-v0.2 + ONNX fp32"** etiketiyl… |
 | 0.2 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:32 | model adi | metrik degil | … *(Gerçek Model — seda-v0.2 + ONNX fp32)*… |
 | 0.2 | docs/SUNUM_VE_VIDEO_SENARYOSU.md:34 | model adi | metrik degil | …- Gerçek seda-v0.2 yazıya döker → gerçek … |
@@ -360,3 +361,92 @@
 | 0.2 | android/README.md:30 | model adi | metrik degil | …- Lisans: seda-v0.2 CC-BY-SA-4.0 (atıf + ayn… |
 | 4.0 | android/README.md:30 | lisans adi | metrik degil | …sans: seda-v0.2 CC-BY-SA-4.0 (atıf + aynı lisans şart… |
 | 2.0 | android/README.md:30 | lisans adi | metrik degil | …rtı), sherpa-onnx Apache-2.0.… |
+| 0.0635 | docs/basvuru_metinleri.md:7 | fp32_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.bert.yanlis_alarm_orani | dogru | …> yüzde, 1 basamak      (0.0635 -> %6,3)… |
+| %6,3 | docs/basvuru_metinleri.md:7 | fp32_test_fa = clf4_onnx_fp32_kiyas.json: test.asr.bert.yanlis_alarm_orani | dogru | … basamak      (0.0635 -> %6,3)… |
+| 0.8182 | docs/basvuru_metinleri.md:9 | fp32_test_f1 = clf4_onnx_fp32_kiyas.json: test.asr.bert.makro_f1<br>fp32_tm_kurye_recall = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.sinyal.kurye_teslim.recall | dogru | …> ondalık, 3 basamak    (0.8182 -> 0,818)… |
+| 0,818 | docs/basvuru_metinleri.md:9 | fp32_test_f1 = clf4_onnx_fp32_kiyas.json: test.asr.bert.makro_f1<br>fp32_tm_kurye_recall = clf4_onnx_fp32_kiyas.json: test_model.asr.bert.sinyal.kurye_teslim.recall | dogru | … 3 basamak    (0.8182 -> 0,818)… |
+| 118.2 | docs/basvuru_metinleri.md:11 | fp32_mb = clf4_onnx_olcum.json: bicimler.fp32.boyut_mb | dogru | …> ondalık, 1 basamak    (118.2 -> 118,2)… |
+| 118,2 | docs/basvuru_metinleri.md:11 | fp32_mb = clf4_onnx_olcum.json: bicimler.fp32.boyut_mb | dogru | …, 1 basamak    (118.2 -> 118,2)… |
+| %94,9 | docs/basvuru_metinleri.md:12 | ms_test_dolrec_ort = clf4_multiseed.json: ozet.test.asr.recall_dolandirici.ort | dogru | …td (ad_ort / ad_std)  -> %94,9 ± 0,5… |
+| 0,5 | docs/basvuru_metinleri.md:12 | ms_test_dolrec_std = clf4_multiseed.json: ozet.test.asr.recall_dolandirici.std<br>serbest_f1 = serbest_anlatim.json: clf4.makro_f1 | dogru | …rt / ad_std)  -> %94,9 ± 0,5… |
+| 4.1 | docs/basvuru_metinleri.md:27 | uygulama surum etiketi | metrik degil | …- Cemal Yasa: Android V4.1 uygulaması, çağrı/SMS/ba… |
+| 63.021 | docs/basvuru_metinleri.md:46 | EGM verisi, Çalışkan 2025 | metrik degil | … göre 2020-2023 arasında 63.021 kişi telefonla dolandırı… |
+| 11.048 | docs/basvuru_metinleri.md:46 | EGM verisi, Çalışkan 2025 | metrik degil | …dı; yıllık mağdur sayısı 11.048'den 20.166'ya çıkarak %8… |
+| 20.166 | docs/basvuru_metinleri.md:46 | EGM verisi, Çalışkan 2025 | metrik degil | …mağdur sayısı 11.048'den 20.166'ya çıkarak %82,5 arttı. … |
+| %82,5 | docs/basvuru_metinleri.md:46 | EGM verisi, Çalışkan 2025 | metrik degil | …48'den 20.166'ya çıkarak %82,5 arttı. Mağdurların 5.844… |
+| 5.844 | docs/basvuru_metinleri.md:46 | EGM verisi, Çalışkan 2025 | metrik degil | …%82,5 arttı. Mağdurların 5.844'ü 65+ yaştaydı (Çalışkan… |
+| %20,5 | docs/basvuru_metinleri.md:46 | TÜİK 2025 | metrik degil | …e'de 65+ nüfus beş yılda %20,5 artışla 9,58 milyona ula… |
+| 9,58 | docs/basvuru_metinleri.md:46 | TÜİK 2025 | metrik degil | … beş yılda %20,5 artışla 9,58 milyona ulaştı ve %62,1'… |
+| %62,1 | docs/basvuru_metinleri.md:46 | TÜİK 2025 (100 - 37,9) | metrik degil | …a 9,58 milyona ulaştı ve %62,1'i çocuklarıyla aynı evde… |
+| 0.2 | docs/basvuru_metinleri.md:79 | model adi | metrik degil | …çe konuşma tanıma (seda-v0.2 Zipformer, sherpa-onnx, … |
+| 1.22 | docs/basvuru_metinleri.md:82 | surum | metrik degil | …ck Compose, ONNX Runtime 1.22 (16 KB sayfa uyumlu); ve… |
+| 2,5 | docs/basvuru_metinleri.md:82 | cihaz kullanilabilir RAM sinifi | metrik degil | …alaxy Tab A8'de (ARM64, ~2,5 GB kullanılabilir RAM) t… |
+| 0.2 | docs/basvuru_metinleri.md:91 | model adi | metrik degil | …ı çağrı testi; (5) seda-v0.2 CC-BY-SA lisansı → ticar… |
+| 2.0 | docs/basvuru_metinleri.md:91 | lisans adi | metrik degil | … → ticari sürümde Apache-2.0 modele geçiş.… |
+| 9,58 | docs/basvuru_metinleri.md:99 | TÜİK 2025 | metrik degil | …- TAM: Türkiye'deki 9,58 milyon 65+ birey (TÜİK, … |
+| %62,9 | docs/basvuru_metinleri.md:100 | TÜİK 2025 | metrik degil | …- SAM: 65-74 yaşta (%62,9), internet (%53,2) ve An… |
+| %53,2 | docs/basvuru_metinleri.md:100 | TÜİK BT Kullanım | metrik degil | …yaşta (%62,9), internet (%53,2) ve Android (~%76,8, Sta… |
+| %76,8 | docs/basvuru_metinleri.md:100 | StatCounter Ekim 2026 | metrik degil | …net (%53,2) ve Android (~%76,8, StatCounter Ekim 2026) … |
+| 2,5 | docs/basvuru_metinleri.md:100 | türetilmiş: docs/pazar_verileri.json | metrik degil | … 2026) kullanan yaklaşık 2,5 milyon kişi (75+ dahil e… |
+| %1 | docs/basvuru_metinleri.md:101 | ilk yıl hedefi, varsayım | metrik degil | …- SOM: İlk yıl SAM'in %1'i, yani 25.000 ücretli a… |
+| 25.000 | docs/basvuru_metinleri.md:101 | ilk yıl abone hedefi, varsayım | metrik degil | …lk yıl SAM'in %1'i, yani 25.000 ücretli aile abonesi.… |
+| 25.000 | docs/basvuru_metinleri.md:110 | ilk yıl abone hedefi, varsayım | metrik degil | …ği pilotta ölçülecektir. 25.000 abonede yıllık brüt geli… |
+| 14,7 | docs/basvuru_metinleri.md:110 | türetilmiş: 25.000 × 49 × 12 | metrik degil | …llık brüt gelir yaklaşık 14,7 milyon TL'dir (operatör … |
+| 4.1 | docs/basvuru_metinleri.md:115 | uygulama surum etiketi | metrik degil | …prototip (MVP — Android V4.1 ve çevrimdışı masaüstü d… |
+| 4.1 | docs/basvuru_metinleri.md:119 | uygulama surum etiketi | metrik degil | …- Android V4.1 uygulaması: 3 katmanlı ç… |
+| %85 | docs/basvuru_metinleri.md:128 | pilot hedefi | metrik degil | …: Gerçek seste yakalama ≥%85, yanlış alarm ≤%10, çağr… |
+| %10 | docs/basvuru_metinleri.md:128 | pilot hedefi | metrik degil | …lama ≥%85, yanlış alarm ≤%10, çağrı sonrası soruya ya… |
+| %60 | docs/basvuru_metinleri.md:128 | pilot hedefi | metrik degil | …rı sonrası soruya yanıt ≥%60, sonuç süresi ≤5 sn, yar… |
+| %80 | docs/basvuru_metinleri.md:128 | pilot hedefi | metrik degil | … sn, yardımsız kullanım ≥%80, 4. hafta devam ≥%70.… |
+| %70 | docs/basvuru_metinleri.md:128 | pilot hedefi | metrik degil | …ım ≥%80, 4. hafta devam ≥%70.… |
+| 2.0 | docs/basvuru_metinleri.md:133 | lisans adi | metrik degil | …paket küçültme ve Apache-2.0 konuşma modeline geçiş (… |
+| 4.1 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:1 | uygulama surum etiketi | metrik degil | …# Uyanık Android V4.1 — Mimari, Otomatik Testl… |
+| 0.2 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:11 | model adi | metrik degil | … RAM'de işleyerek seda-v0.2 (sherpa-onnx) ile yazıy… |
+| %100 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:18 | erisilebilirlik yazi tipi olcekleri | metrik degil | …okuyucu semantikleri ve %100 / %150 / %200 yazı tipi… |
+| %150 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:18 | erisilebilirlik yazi tipi olcekleri | metrik degil | … semantikleri ve %100 / %150 / %200 yazı tipi ölçeği… |
+| %200 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:18 | erisilebilirlik yazi tipi olcekleri | metrik degil | …ikleri ve %100 / %150 / %200 yazı tipi ölçeği uyumu.… |
+| 4.1 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:24 | uygulama surum etiketi | metrik degil | …i ve Derleme Çıktıları (V4.1)… |
+| 255,2 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:32 | apk_release_mb = android_apk.json: release_r8_mb | dogru | …K (R8 küçültülmüş)** \| **255,2 MB** \| minifyReleaseWit… |
+| 0.2 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:32 | model adi | metrik degil | … + clf4 fp32 + seda-v0.2) \|… |
+| 193,8 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:33 | aab_release_mb = android_apk.json: aab_r8_mb | dogru | …e App Bundle (AAB)** \| **193,8 MB** \| Cihaz mimarisine … |
+| 287,8 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:34 | apk_debug_mb = android_apk.json: boyut_mb | dogru | …\| **CI Debug APK** \| **287,8 MB** \| GitHub Actions çı… |
+| 2,5 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:40 | cihaz kullanilabilir RAM sinifi | metrik degil | …, Android 14 / SDK 34, ~2,5 GB kullanılabilir RAM).… |
+| 0.2 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:42 | model adi | metrik degil | …şaltma) sayesinde seda-v0.2 ASR ve clf4 ONNX fp32… |
+| 371,7 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:42 | tab_a8_rss_mb = cihaz.json: olcumler.tepe_rss_mb | dogru | …e RSS bellek kullanımı **371,7 MB (~372 MB)** düzeyinde… |
+| 78,5 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:43 | tab_a8_bosta_pss_mb = cihaz.json: olcumler.bosta_pss_mb | dogru | …s, boşta Koruma ekranı 78,5 MB PSS, seda-v0.2 ilk… |
+| 0.2 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:43 | model adi | metrik degil | …nı 78,5 MB PSS, seda-v0.2 ilk yükleme ~9,0 sn, … |
+| 9,0 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:43 | tab_a8_asr_sn = cihaz.json: olcumler.asr_yukleme_sn | dogru | …seda-v0.2 ilk yükleme ~9,0 sn, clf4 yeniden yükl… |
+| 6,47 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:43 | tab_a8_clf4_sn = cihaz.json: olcumler.clf4_yeniden_yukleme_ve_cikarim_sn | dogru | …niden yükleme + çıkarım 6,47 sn.… |
+| 4,58 | ROADMAP.md:6 | ses_toplam_saat = ses_ozet.json: sure.toplam_saat | dogru | … qwen) ile 1099 kayıt, 4,58 saat telefon kanalı sesi… |
+| 4.1 | ROADMAP.md:8 | uygulama surum etiketi | metrik degil | …- [x] **Android V4.1 uygulaması ve modüller:*… |
+| 255,2 | ROADMAP.md:21 | apk_release_mb = android_apk.json: release_r8_mb | dogru | …ulama boyutunun (R8 APK: 255,2 MB, AAB: 193,8 MB) daha … |
+| 193,8 | ROADMAP.md:21 | aab_release_mb = android_apk.json: aab_r8_mb | dogru | … (R8 APK: 255,2 MB, AAB: 193,8 MB) daha da küçültülmesi… |
+| 0.2 | ROADMAP.md:29 | model adi | metrik degil | … lisans geçişi:** seda-v0.2 (CC-BY-SA-4.0) yerine t… |
+| 4.0 | ROADMAP.md:29 | lisans adi | metrik degil | …** seda-v0.2 (CC-BY-SA-4.0) yerine ticari dağıtıma … |
+| 2.0 | ROADMAP.md:29 | lisans adi | metrik degil | …ri dağıtıma uygun Apache-2.0 lisanslı Türkçe konuşma … |
+| 0.2 | README_pipeline.md:3 | model adi | metrik degil | …/gürültü kanalı → seda-v0.2 konuşma tanıma adımları… |
+| 0.2 | README_pipeline.md:47 | model adi | metrik degil | …r, asr_model \| seda-v0.2 çıktısı ve Türkçe norma… |
+| 0.20 | README_pipeline.md:51 | komut satiri parametresi | metrik degil | …labs-ratio, varsayılan 0.20) tabakalı örnekleme ile… |
+| 0.2 | README_pipeline.md:58 | model adi | metrik degil | …- **seda-v0.2 (atasoglu/seda-v0.2):… |
+| 0.2 | README_pipeline.md:58 | model adi | metrik degil | …a-v0.2 (atasoglu/seda-v0.2):** CC-BY-SA-4.0 lisans… |
+| 4.0 | README_pipeline.md:58 | lisans adi | metrik degil | …/seda-v0.2):** CC-BY-SA-4.0 lisanslıdır (atıf ve ayn… |
+| 2.0 | README_pipeline.md:58 | lisans adi | metrik degil | …i dağıtım fazında Apache-2.0 uyumlu modele geçiş plan… |
+| %9,71 | README_pipeline.md:59 | wer_ort = ses_ozet.json: wer_genel.ort | dogru | …lefon kanalı WER değeri (%9,71) modelin ASR hatalarına … |
+| 2,5 | eval/cihaz_olcum/README.md:7 | cihaz kullanilabilir RAM sinifi | metrik degil | …, Android 14 / SDK 34, ~2,5 GB kullanılabilir RAM — … |
+| 103,7 | eval/cihaz_olcum/README.md:11 | tab_a8_acilis_pss_mb = cihaz.json: olcumler.soguk_acilis_pss_mb | dogru | …çılış (MainActivity) \| 103,7 MB \| 181,5 MB \| İlk açıl… |
+| 181,5 | eval/cihaz_olcum/README.md:11 | tab_a8_acilis_rss_mb = cihaz.json: olcumler.soguk_acilis_rss_mb | dogru | …nActivity) \| 103,7 MB \| 181,5 MB \| İlk açılış: 2869 m… |
+| 78,5 | eval/cihaz_olcum/README.md:12 | tab_a8_bosta_pss_mb = cihaz.json: olcumler.bosta_pss_mb | dogru | …ta Koruma Ana Ekranı \| **78,5 MB** \| 147,1 MB \| Yapay … |
+| 147,1 | eval/cihaz_olcum/README.md:12 | tab_a8_bosta_rss_mb = cihaz.json: olcumler.bosta_rss_mb | dogru | …a Ekranı \| **78,5 MB** \| 147,1 MB \| Yapay zekâ modeller… |
+| 0.2 | eval/cihaz_olcum/README.md:13 | model adi | metrik degil | …\| seda-v0.2 (sherpa-onnx) ASR aktif… |
+| 290,5 | eval/cihaz_olcum/README.md:13 | tab_a8_asr_pss_mb = cihaz.json: olcumler.asr_aktif_pss_mb | dogru | …sherpa-onnx) ASR aktif \| 290,5 MB \| 361,7 MB \| İlk mode… |
+| 361,7 | eval/cihaz_olcum/README.md:13 | tab_a8_asr_rss_mb = cihaz.json: olcumler.asr_aktif_rss_mb | dogru | …) ASR aktif \| 290,5 MB \| 361,7 MB \| İlk model yükleme: … |
+| 9,0 | eval/cihaz_olcum/README.md:13 | tab_a8_asr_sn = cihaz.json: olcumler.asr_yukleme_sn | dogru | …B \| İlk model yükleme: ~9,0 sn \|… |
+| 298,3 | eval/cihaz_olcum/README.md:14 | tab_a8_tepe_pss_mb = cihaz.json: olcumler.tepe_rss_aninda_pss_mb | dogru | …nı (ModelSlot LRU=1) \| 298,3 MB \| **371,7 MB** \| Mode… |
+| 371,7 | eval/cihaz_olcum/README.md:14 | tab_a8_rss_mb = cihaz.json: olcumler.tepe_rss_mb | dogru | …t LRU=1) \| 298,3 MB \| **371,7 MB** \| Modeller aynı and… |
+| 305,3 | eval/cihaz_olcum/README.md:15 | tab_a8_clf4_pss_mb = cihaz.json: olcumler.clf4_aktif_pss_mb | dogru | …iden yükleme + çıkarım \| 305,3 MB \| 371,1 MB \| ASR bell… |
+| 371,1 | eval/cihaz_olcum/README.md:15 | tab_a8_clf4_rss_mb = cihaz.json: olcumler.clf4_aktif_rss_mb | dogru | …e + çıkarım \| 305,3 MB \| 371,1 MB \| ASR bellekten boşal… |
+| 6,47 | eval/cihaz_olcum/README.md:15 | tab_a8_clf4_sn = cihaz.json: olcumler.clf4_yeniden_yukleme_ve_cikarim_sn | dogru | …en boşaltıldıktan sonra 6,47 sn \|… |
+| 172,1 | eval/cihaz_olcum/README.md:16 | tab_a8_bosaltma_pss_mb = cihaz.json: olcumler.bellek_serbest_birakma_sonrasi_pss_mb | dogru | …est bırakma) sonrası \| **172,1 MB** \| 237,9 MB \| 60 sn … |
+| 237,9 | eval/cihaz_olcum/README.md:16 | tab_a8_bosaltma_rss_mb = cihaz.json: olcumler.bellek_serbest_birakma_sonrasi_rss_mb | dogru | …sonrası \| **172,1 MB** \| 237,9 MB \| 60 sn hareketsizlik… |
+| 0.2 | eval/cihaz_olcum/README.md:18 | model adi | metrik degil | …M64 donanımda hem seda-v0.2 hem clf4 ONNX fp32 mo… |
+| 0.2 | eval/cihaz_olcum/README.md:30 | model adi | metrik degil | …ms / asr.rtf \| seda-v0.2 yüklenme süresi ve gerç… |

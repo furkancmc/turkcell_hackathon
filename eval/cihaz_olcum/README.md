@@ -8,10 +8,10 @@ Kaynak: [samsung_SM-X207.json](samsung_SM-X207.json) (`arm64-v8a`, Android 14 / 
 
 | Senaryo / Durum | Toplam PSS | Toplam RSS | Not / Süre |
 |---|---:|---:|---|
-| Soğuk açılış (`MainActivity`) | 103,7 MB | 181,5 MB | İlk açılış: `2.869 ms` (`0` çökme) |
+| Soğuk açılış (`MainActivity`) | 103,7 MB | 181,5 MB | İlk açılış: `2869 ms` (`0` çökme) |
 | Boşta Koruma Ana Ekranı | **78,5 MB** | 147,1 MB | Yapay zekâ modelleri henüz bellekte değil |
 | `seda-v0.2` (sherpa-onnx) ASR aktif | 290,5 MB | 361,7 MB | İlk model yükleme: `~9,0 sn` |
-| Tepe bellek kullanımı (`ModelSlot` LRU=1) | 298,3 MB | **371,7 MB** | Modeller aynı anda bellekte tutulmaz (~372 MB tavan) |
+| En yüksek RSS anı (`ModelSlot` LRU=1) | 298,3 MB | **371,7 MB** | Modeller aynı anda bellekte tutulmaz (ölçülen en yüksek RSS ~372 MB; en yüksek PSS alttaki satırda) |
 | `clf4` ONNX `fp32` yeniden yükleme + çıkarım | 305,3 MB | 371,1 MB | ASR bellekten boşaltıldıktan sonra `6,47 sn` |
 | `releaseIdle()` (bellek serbest bırakma) sonrası | **172,1 MB** | 237,9 MB | 60 sn hareketsizlikte veya tek tuşla otomatik boşaltma |
 

@@ -15,7 +15,7 @@ Bu belge, Uyanık Android uygulamasının güncel mimarisini, otomatik birim tes
 - **Aile, Akademi ve Erişilebilirlik (`com.uyanik.app.ui.prototype`, `com.uyanik.app.notify`, `com.uyanik.app.safety`):**
   - **Güvenilir Yakın (`TrustedContactStore` + `SecurePrefsCipher`):** Yakın bilgileri Android Keystore tabanlı **AES-256-GCM** ile şifrelenir; `LocalDataCleaner` ile tüm yerel veriler ve anahtarlar tek dokunuşla silinebilir.
   - **Uyanık Akademi:** Tespit edilen sinyallere göre ilgili mini güvenlik dersini önerir (`AcademyRecommendationEngine`).
-  - **65+ Yaş Erişilebilirliği (`UyanikTheme`):** Güven Laciverti ve Kehribar renk sistemi (WCAG AAA kontrast), ≥48 dp dokunma hedefleri, TalkBack ekran okuyucu semantikleri ve `%100 / %150 / %200` yazı tipi ölçeği uyumu.
+  - **65+ Yaş Erişilebilirliği (`UyanikTheme`):** Güven Laciverti ve Kehribar renk sistemi (yüksek kontrastlı gövde metni), ≥48 dp dokunma hedefleri, TalkBack ekran okuyucu semantikleri ve `%100 / %150 / %200` yazı tipi ölçeği uyumu.
 - **İzin Sınırları (`ManifestSecurityTest` ile otomatik denetlenir):**
   - `AndroidManifest.xml` içinde `INTERNET`, `READ_CALL_LOG`, `READ_SMS`, `RECEIVE_SMS`, `SEND_SMS` ve `ACCESSIBILITY_SERVICE` izinleri **bulunmaz**.
 
@@ -40,8 +40,8 @@ Komut: `cd android && ./gradlew testDebugUnitTest assembleDebug assembleRelease 
 Kaynak: [eval/cihaz_olcum/samsung_SM-X207.json](../eval/cihaz_olcum/samsung_SM-X207.json) (`arm64-v8a`, Android 14 / SDK 34, ~2,5 GB kullanılabilir RAM).
 
 - **Belirlenen bellek tavanı:** `ModelSlot` (`LRU = 1`) ve `ModelIdleCoordinator` (60 sn hareketsizlikte otomatik boşaltma) sayesinde `seda-v0.2` ASR ve `clf4 ONNX fp32` modelleri aynı anda bellekte tutulmaz; tepe RSS bellek kullanımı **371,7 MB (~372 MB)** düzeyinde kalır (`0` çökme).
-- **Yükleme ve çalışma süreleri:** Soğuk açılış `2,87 sn`, boşta Koruma ekranı `78,5 MB PSS`, `seda-v0.2` ilk yükleme `~9,0 sn`, `clf4` yeniden yükleme + çıkarım `6,47 sn`.
-- **Kalan donanım adımı:** `SM-X207` Wi-Fi tablet olduğu için (`TELEPHONY=false`), hücresel `CALL_SCREENING` ve gerçek telefon araması zamanlayıcısı Ocak 2027 iş paketinde SIM kartlı Android telefonlarda (Samsung, Xiaomi, Pixel) ayrıca doğrulanacaktır.
+- **Yükleme ve çalışma süreleri:** Soğuk açılış `2869 ms`, boşta Koruma ekranı `78,5 MB PSS`, `seda-v0.2` ilk yükleme `~9,0 sn`, `clf4` yeniden yükleme + çıkarım `6,47 sn`.
+- **Kalan donanım adımı:** Tablette etkin SIM hattı olmadığı için, hücresel `CALL_SCREENING` ve gerçek telefon araması zamanlayıcısı Ocak 2027 iş paketinde SIM kartlı Android telefonlarda (Samsung, Xiaomi, Pixel) ayrıca doğrulanacaktır.
 
 ### Fiziksel Tablet (`SM-X207`) ve Android 15 Emülatör Ekran Görüntüleri
 

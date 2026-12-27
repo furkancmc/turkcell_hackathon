@@ -172,7 +172,7 @@
       }
       .layout {
         display: grid;
-        grid-template-columns: 390px 1fr;
+        grid-template-columns: 390px minmax(0, 1fr);
         gap: 42px;
         padding: 32px 0 54px;
         align-items: start;
@@ -180,6 +180,13 @@
       aside,
       main {
         min-width: 0;
+      }
+      main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      main .wave {
+        min-width: 0;
+        overflow: hidden;
       }
       .phone-nav {
         display: grid;
@@ -753,7 +760,7 @@
       @media (max-width: 1060px) {
         .layout {
           gap: 20px;
-          grid-template-columns: 365px 1fr;
+          grid-template-columns: 365px minmax(0, 1fr);
         }
         .card {
           padding: 16px;
@@ -780,7 +787,7 @@
       @media (max-width: 880px) {
         .scenario-grid,
         .cmp-grid {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
         }
         .controls {
           flex-wrap: wrap;
@@ -794,7 +801,7 @@
       }
       @media (max-width: 760px) {
         .layout {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
           padding-top: 16px;
         }
         aside {
@@ -1189,7 +1196,7 @@
               "numarası yabancıydı sesi de tam çıkmadı ama teyze telefonum kırıldı şu ibana biraz para atabilir misin dedi ben de tanıyamadım dur dedim kapattım",
           },
           {
-            baslik: "Gerçek Banka (Zor Negatif)",
+            baslik: "Meşru Banka Araması (Zor Negatif)",
             etiket_ipucu: "yesil",
             arama_bilgi: "0212 ••• 33 00 • 1 dk 12 sn",
             profil: "İstanbul • 72 yaş • sakin",
@@ -1197,7 +1204,7 @@
               "bankadan aradılar yenilenen maaş kartım şubeye gelmiş ne zaman müsait olursanız gelip alabilirsiniz dediler şifre falan sormadılar şubeden alacağım",
           },
           {
-            baslik: "Gerçek Hastane Randevusu",
+            baslik: "Meşru Hastane Randevusu",
             etiket_ipucu: "yesil",
             arama_bilgi: "0312 ••• 41 18 • 0 dk 52 sn",
             profil: "Sivas • 80 yaş • sakin",
@@ -1331,7 +1338,7 @@
           $("transcript-text").textContent = text;
           $("decision-pill").textContent = kararMeta(LAST_RESULT.karar).label;
           $("decision-box").textContent =
-            "Simülasyon • Örnek senaryo sonucu. Canlı model çalıştırılmadı.";
+            "Önizleme • Modelin bu senaryo için kaydedilmiş sonucu. Şu anda canlı model çalışmıyor.";
           setPhoneScreen("result");
           speakTr(spokenText(LAST_RESULT.karar));
           return;
@@ -1356,8 +1363,9 @@
         const keys = Object.keys(sample.sinyal_bilgi);
         return {
           preview: true,
-          karar: sample.senaryolar[i].etiket_ipucu,
-          sinyaller: [[0, 1, 2], [2, 5], [0, 4], [1], [], []][i].map((n) => keys[n]),
+          // clf4 ONNX fp32 modelinin bu senaryolar için kaydedilmiş çıktısı (demo/test_demo.py doğrular)
+          karar: ["kirmizi", "sari", "kirmizi", "yesil", "yesil", "yesil"][i],
+          sinyaller: [[0, 1, 2, 3, 5], [1, 5], [0, 3, 4], [], [], []][i].map((n) => keys[n]),
         };
       }
       function renderScenarios() {
@@ -1366,7 +1374,7 @@
           "Kurye ve Altın Talebi",
           "Sahte Banka ve SMS Kodu",
           "Şüpheli Para Talebi",
-          "Gerçek Banka Araması",
+          "Meşru Banka Araması",
           "Hastane Randevusu",
         ];
         $("scenario-grid").innerHTML = APP_INFO.senaryolar

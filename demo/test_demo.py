@@ -1,6 +1,7 @@
 """Canli masaustu demo testleri (engine + yerel HTTP sunucusu)."""
 import io
 import json
+import re
 import threading
 import urllib.request
 from http.server import ThreadingHTTPServer
@@ -16,7 +17,7 @@ from demo.engine import UyanikEngine
 
 @pytest.fixture(scope="module")
 def engine():
-    if not (Path("outputs/clf2/final").exists() or Path("outputs/clf/final").exists()):
+    if not Path("outputs/clf4/onnx/model.onnx").exists():
         pytest.skip("Egitilmis siniflandirici modeli yok")
     return UyanikEngine()
 
@@ -36,6 +37,19 @@ def test_info_and_text_analysis(engine):
 
     nor = engine.analyze_text("hastaneden randevu hatırlatma için aradılar yarın sabah gel dediler")
     assert nor["karar"] == "yesil"
+
+
+def test_onizleme_sonuclari_modelin_gercek_ciktisi(engine):
+    """index.html'deki sunucusuz onizleme, modelin gercek kararindan farkli bir sonuc gosteremez."""
+    html = Path("demo/index.html").read_text(encoding="utf-8")
+    kararlar = json.loads(re.search(r"karar: (\[[^\]]+\])\[i\]", html).group(1))
+    sinyaller = json.loads(re.search(r"sinyaller: (\[\[.*?\]\])\[i\]", html).group(1))
+    anahtarlar = list(engine.info()["sinyal_bilgi"])
+    for i, sc in enumerate(engine.info()["senaryolar"]):
+        assert sc["metin"] in html, sc["baslik"]
+        sonuc = engine.analyze_text(sc["metin"])
+        assert sonuc["karar"] == kararlar[i], sc["baslik"]
+        assert set(sonuc["sinyaller"]) == {anahtarlar[n] for n in sinyaller[i]}, sc["baslik"]
 
 
 def test_http_endpoints(engine):

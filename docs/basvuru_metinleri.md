@@ -79,7 +79,7 @@ Girdi–İşlem–Çıktı:
 - İşlem: (1) Akışlı Türkçe konuşma tanıma (seda-v0.2 Zipformer, sherpa-onnx, CPU) anlatımı bellekte yazıya döker. (2) Çok etiketli Türkçe BERT sınıflandırıcımız (turkish-small-bert-uncased ince ayarı, ONNX fp32, {{o1:fp32_mb}} MB) 6 dolandırıcılık işaretini puanlar. (3) Açıklanabilir iki kademeli kural motoru Yeşil/Sarı/Kırmızı kararı üretir.
 - Çıktı: Yüksek kontrastlı, renkli ve sesli uyarı, tespit edilen işaretler, tek dokunuşla yakını arama/hazır SMS ve ilgili mini güvenlik dersi önerisi.
 
-Mühendislik kararları ve teknoloji: Android 10+, Kotlin, Jetpack Compose, ONNX Runtime 1.22 (16 KB sayfa uyumlu); veri ve eğitimde Python/PyTorch; dış API yoktur. Veri sentetiktir: 3 LLM ile 1.099 anlatım üretilmiş, TTS ile seslendirilip ({{o2:ses_toplam_saat}} saat) simüle telefon kanalından geçirilmiş ve gerçek konuşma tanımayla yazıya dökülmüştür. Model, görülmemiş senaryo (test) ve görülmemiş üretici (test_model) kümelerinde sınanmıştır. Dinamik int8 nicemleme yalnız {{o1:int8_kazanc_mb}} MB yer kazandırırken F1 skorunu {{o1:int8_f1_kaybi_puan}} puan düşürdüğü için fp32 (masaüstü CPU'da ~{{o1:fp32_ms_ornek}} ms/örnek) seçilmiştir. ModelSlot (LRU=1) ve 60 sn hareketsizlik boşaltması sayesinde konuşma ve sınıflandırma modelleri aynı anda RAM'de tutulmaz; Samsung Galaxy Tab A8'de (ARM64, ~2,5 GB kullanılabilir RAM) tepe bellek {{o1:tab_a8_rss_mb}} MB RSS ölçülmüştür.
+Mühendislik kararları ve teknoloji: Android 10+, Kotlin, Jetpack Compose, ONNX Runtime 1.22 (16 KB sayfa uyumlu); veri ve eğitimde Python/PyTorch; dış API yoktur. Veri sentetiktir: 3 LLM ile 1099 anlatım üretilmiş, TTS ile seslendirilip ({{o2:ses_toplam_saat}} saat) simüle telefon kanalından geçirilmiş ve gerçek konuşma tanımayla yazıya dökülmüştür. Model, görülmemiş senaryo (test) ve görülmemiş üretici (test_model) kümelerinde sınanmıştır. Dinamik int8 nicemleme yalnız {{o1:int8_kazanc_mb}} MB yer kazandırırken F1 skorunu {{o1:int8_f1_kaybi_puan}} puan düşürdüğü için fp32 (masaüstü CPU'da ~{{o1:fp32_ms_ornek}} ms/örnek) seçilmiştir. ModelSlot (LRU=1) ve 60 sn hareketsizlik boşaltması sayesinde konuşma ve sınıflandırma modelleri aynı anda RAM'de tutulmaz; Samsung Galaxy Tab A8'de (ARM64, ~2,5 GB kullanılabilir RAM) tepe bellek {{o1:tab_a8_rss_mb}} MB RSS ölçülmüştür.
 
 İnsan kontrolü: Model karar vermez, uyarır; aramayı ve SMS'i kullanıcı başlatır. Boş veya anlaşılmayan ses "güvenli" sayılmaz, tekrar sorulur (VoiceInputGuard). Yanlış alarm "Tanıdığımdı" ile kapatılır.
 
@@ -115,7 +115,7 @@ Maliyet ve pazara giriş: Yapay zekâ telefonda çalıştığı için kullanıc�
 Aşama: Doğrulanmış çalışan prototip (MVP — Android V4.1 ve çevrimdışı masaüstü demo).
 
 Tamamlananlar:
-- Türkçe sentetik veri hattı (1.099 kayıt, {{o2:ses_toplam_saat}} saat TTS sesi), eğitilmiş clf4 modeli ve çevrimdışı masaüstü demo.
+- Türkçe sentetik veri hattı (1099 kayıt, {{o2:ses_toplam_saat}} saat TTS sesi), eğitilmiş clf4 modeli ve çevrimdışı masaüstü demo.
 - Android V4.1 uygulaması: 3 katmanlı çağrı koruması, sıfır izinli SMS ve bağlantı kalkanı, AES-256-GCM şifreli Aile modülü ve Uyanık Akademi.
 
 Gerçekleştirilen testler ve ölçülebilir sonuçlar:

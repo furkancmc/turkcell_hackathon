@@ -102,7 +102,7 @@ HAZIR_SENARYOLAR = [
         ),
     },
     {
-        "baslik": "Gerçek Banka (Zor Negatif)",
+        "baslik": "Meşru Banka Araması (Zor Negatif)",
         "etiket_ipucu": "yesil",
         "arama_bilgi": "0212 ••• 33 00 • 1 dk 12 sn",
         "profil": "İstanbul • 72 yaş • sakin",
@@ -112,7 +112,7 @@ HAZIR_SENARYOLAR = [
         ),
     },
     {
-        "baslik": "Gerçek Hastane Randevusu",
+        "baslik": "Meşru Hastane Randevusu",
         "etiket_ipucu": "yesil",
         "arama_bilgi": "0312 ••• 41 18 • 0 dk 52 sn",
         "profil": "Sivas • 80 yaş • sakin",

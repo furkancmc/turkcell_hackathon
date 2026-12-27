@@ -31,7 +31,7 @@
 ### B. Ürün tanıtımı (2 dk)
 > Görüşmeci şunu okur: *"Uyanık, tanımadığınız biri sizi uzun süre aradıktan sonra telefonda size sesli bir soru soran bir uygulama. 'Arayan kendini polis, savcı ya da banka görevlisi olarak tanıttı mı? Sizden para ya da bilgi istedi mi?' diye sorar. Siz konuşarak anlatırsınız. Uygulama dinlediğini telefonun içinde değerlendirir; ses kaydedilmez, internete gitmez. Tehlikeli görürse ekran kırmızı olur ve yakınınızı tek dokunuşla aramanızı ya da ona mesaj atmanızı önerir."*
 >
-> Mümkünse ekran görüntülerini ([../gorseller/mobil_ekranlar.svg](../gorseller/mobil_ekranlar.svg)) basılı olarak gösterin.
+> Mümkünse ekran görüntülerini ([../gorseller/cihaz_ve_arayuz/](../gorseller/cihaz_ve_arayuz/)) basılı olarak gösterin.
 
 ### C. Temel varsayım: telefonu kapattıktan sonra anlatır mı? (5 dk)
 7. Telefonu kapattıktan hemen sonra telefonunuz size bu soruyu sorsa, cevap verir miydiniz? Neden?

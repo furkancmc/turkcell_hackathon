@@ -43,4 +43,4 @@ jobs:
           python scripts/sayi_dogrula.py --check
 
       - name: Testler
-        run: python -m pytest -q demo/test_demo.py scripts/test_scripts.py scripts/test_belgeler.py scripts/test_gercek_test.py data classifier/test_classifier.py
+        run: python -m pytest -q demo/test_demo.py scripts/test_scripts.py scripts/test_belgeler.py scripts/test_gercek_test.py data classifier/test_classifier.py eval/test_increment4_audit.py

@@ -5,11 +5,7 @@
   "release_r8_mb": 255.2,
   "aab_r8_mb": 193.8,
   "birim_test_sayisi": 149,
-  "tab_a8_tepe_rss_mb": 371.7,
-  "tab_a8_bosta_pss_mb": 78.5,
-  "tab_a8_asr_yukleme_sn": 9.0,
-  "tab_a8_clf4_yukleme_sn": 6.47,
-  "kaynak": "GitHub Actions Android CI + Samsung Galaxy Tab A8 (SM-X207, ARM64, Android 14) V4.1 derleme ve bellek olcumu",
+  "kaynak": "GitHub Actions Android CI (debug APK, birim testleri) ve yerel V4.1 release derlemesi. Cihaz olcumleri: eval/cihaz_olcum/samsung_SM-X207.json",
   "commit": "5b11444909a6704f208879247de33e83e38f90eb",
   "not": "Debug APK (287,8 MB CI), R8 ile kucultulmus imzasiz Release APK (255,2 MB) ve Android App Bundle (193,8 MB); clf4 fp32 + seda-v0.2 + arm64-v8a/armeabi-v7a icerir."
 }

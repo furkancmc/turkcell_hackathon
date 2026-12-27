@@ -3,7 +3,7 @@
 Kotlin + Jetpack Compose. Tüm işlem cihazda; internet izni YOK, ses kaydedilmez.
 
 ## Akış (3 Katmanlı Koruma)
-1. `UyanikScreeningService` (CallScreeningService): gelen aramayı engellemeden, rehberde (`READ_CONTACTS`) ve yerel güvenli listede (`CallTracker.isSafeHash`) olup olmadığına bakar. Rehber dışıysa yerelde işaretler (numara yalnızca tuzlu hash olarak).
+1. `UyanikScreeningService` (CallScreeningService): gelen aramayı engellemeden, rehberde (`READ_CONTACTS`) ve yerel güvenli listede (`CallTracker.isSafeHash`) olup olmadığına bakar. Rehber dışıysa yerelde işaretler (numara yalnızca Keystore HMAC-SHA256 özeti olarak).
 2. `CallStateReceiver` + `OngoingCallGuardReceiver` (`PHONE_STATE`):
    - **Görüşme içi ("hatta tutma" koruması):** `OFFHOOK` anında zamanlayıcı kurar; yabancı görüşme **4 dk**'yı geçerse sakin hatırlatma, **6 dk**'yı geçerse *"Yakınına haber ver"* eylemli bildirim gösterir (sesi dinlemeden; SMS'i kullanıcı gönderir).
    - **Çağrı sonrası akıllı kontrol:** `IDLE` anında zamanlayıcıyı iptal eder; yalnızca rehber dışı + güvenli listede olmayan + süre ≥ eşik (varsayılan **45 sn**, 30/45/60 sn seçilebilir) ise tam ekran bildirimle `QuestionActivity`'yi açar.

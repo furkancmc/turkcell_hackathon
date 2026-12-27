@@ -52,8 +52,11 @@ def yukle(ad: str) -> dict:
 
 
 # ---------------------------------------------------------------- veri
+CIHAZ = KOK / "eval" / "cihaz_olcum" / "samsung_SM-X207.json"
+
+
 def kaynaklar() -> dict:
-    return {ad: yukle(ad) for ad in (
+    return {"cihaz": json.loads(CIHAZ.read_text(encoding="utf-8"))} | {ad: yukle(ad) for ad in (
         "ses_ozet", "clf2_kiyas", "clf3_multiseed", "clf4_multiseed", "clf4_onnx_fp32_kiyas",
         "clf4_onnx_int8_kiyas", "clf4_dilim", "clf4_onnx_olcum", "test_yeni_senaryo", "serbest_anlatim", "android_apk")}
 
@@ -162,7 +165,7 @@ def t_kaynak(k: dict) -> str:
         ["Serbest anlatım: farklı üslup", f"{serbest['clf4']['n']} kayıt", "Sentetik: LLM metni (ses ve ASR yok)",
          yf(serbest["clf4"]), "[serbest_anlatim.json](eval/sonuc/serbest_anlatim.json)"],
         ["Bellek ve yükleme süresi", "1 cihaz", "**Gerçek ölçüm**: Samsung Galaxy Tab A8",
-         f"Tepe RSS {ondalik(apk['tab_a8_tepe_rss_mb'], 1)} MB", "[samsung_SM-X207.json](eval/cihaz_olcum/samsung_SM-X207.json)"],
+         f"Tepe RSS {ondalik(k['cihaz']['olcumler']['tepe_rss_mb'], 1)} MB", "[samsung_SM-X207.json](eval/cihaz_olcum/samsung_SM-X207.json)"],
         ["Paket boyutu ve birim testleri", f"{apk['birim_test_sayisi']} test", "**Gerçek ölçüm**: derleme ve CI çıktısı",
          f"Release APK {ondalik(apk['release_r8_mb'], 1)} MB", "[android_apk.json](eval/sonuc/android_apk.json)"],
         ["65 yaş üstü kullanıcıların sesi", "0 kayıt", "**Henüz toplanmadı**", "Yok", "[Protokol](docs/kullanici_dogrulama/ses_testi_protokolu.md)"],
@@ -248,14 +251,25 @@ KILIT_YOLLAR = {
     "fp32_ms_batch": "clf4_onnx_olcum:bicimler.fp32.ms_batch",
     "fp32_ms_ornek": "clf4_onnx_olcum:bicimler.fp32.ms_ornek",
     "fp32_logit_farki": "clf4_onnx_olcum:bicimler.fp32.maks_logit_farki_torch",
-    # Android (CI ve Tab A8 olcumu)
+    # Android (CI derlemesi ve eval/cihaz_olcum/samsung_SM-X207.json)
     "apk_debug_mb": "android_apk:boyut_mb",
     "apk_release_mb": "android_apk:release_r8_mb",
     "aab_release_mb": "android_apk:aab_r8_mb",
-    "tab_a8_rss_mb": "android_apk:tab_a8_tepe_rss_mb",
-    "tab_a8_bosta_pss_mb": "android_apk:tab_a8_bosta_pss_mb",
-    "tab_a8_asr_sn": "android_apk:tab_a8_asr_yukleme_sn",
-    "tab_a8_clf4_sn": "android_apk:tab_a8_clf4_yukleme_sn",
+    "tab_a8_soguk_acilis_ms": "cihaz:olcumler.soguk_acilis_ms",
+    "tab_a8_rss_mb": "cihaz:olcumler.tepe_rss_mb",
+    "tab_a8_tepe_pss_mb": "cihaz:olcumler.tepe_rss_aninda_pss_mb",
+    "tab_a8_bosta_pss_mb": "cihaz:olcumler.bosta_pss_mb",
+    "tab_a8_bosta_rss_mb": "cihaz:olcumler.bosta_rss_mb",
+    "tab_a8_acilis_pss_mb": "cihaz:olcumler.soguk_acilis_pss_mb",
+    "tab_a8_acilis_rss_mb": "cihaz:olcumler.soguk_acilis_rss_mb",
+    "tab_a8_asr_pss_mb": "cihaz:olcumler.asr_aktif_pss_mb",
+    "tab_a8_asr_rss_mb": "cihaz:olcumler.asr_aktif_rss_mb",
+    "tab_a8_clf4_pss_mb": "cihaz:olcumler.clf4_aktif_pss_mb",
+    "tab_a8_clf4_rss_mb": "cihaz:olcumler.clf4_aktif_rss_mb",
+    "tab_a8_bosaltma_pss_mb": "cihaz:olcumler.bellek_serbest_birakma_sonrasi_pss_mb",
+    "tab_a8_bosaltma_rss_mb": "cihaz:olcumler.bellek_serbest_birakma_sonrasi_rss_mb",
+    "tab_a8_asr_sn": "cihaz:olcumler.asr_yukleme_sn",
+    "tab_a8_clf4_sn": "cihaz:olcumler.clf4_yeniden_yukleme_ve_cikarim_sn",
     # serbest anlatim kumesi (LLM uretimi, n=50, yazili metin)
     "serbest_dolrec": "serbest_anlatim:clf4.recall_dolandirici",
     "serbest_fa": "serbest_anlatim:clf4.yanlis_alarm_orani",
