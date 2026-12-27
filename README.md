@@ -40,7 +40,7 @@ Bu cümleyi duyan kişi panikler, telefonu kapatamaz ve kimseye danışamaz. Zar
 | Türkiye'de 65 yaş üstü nüfus | **9,58 milyon** (beş yılda %20,5 artış) | TÜİK, 2025 |
 | Çocuğuyla aynı evde yaşamayan yaşlılar | **%62,1** | TÜİK, 2025 |
 
-Yaşlılar mağdurların çoğunluğu değildir. Onları ayrı ele almamızın nedeni riskin niteliğidir: aynı çalışma ileri yaşta birikimin, yalnızlığın ve çevreden anlık uyarı gelmemesinin riski artırdığını, mağdurların utandıkları için olayı gizleyebildiğini belirtir. Sayılar yalnızca bildirilen olayları kapsar.
+Yaşlılar mağdurların çoğunluğu değildir. Onları ayrı ele almamızın nedeni riskin niteliğidir: aynı çalışma ileri yaşta birikimin, yalnızlığın ve çevreden anlık uyarı gelmemesinin riski artırdığını, mağdurların olayı ilk anda çevrelerine anlatmadığını belirtir. Sayılar yalnızca bildirilen olayları kapsar.
 
 **Bugünkü çözümler bu anı kaçırıyor:**
 

@@ -84,6 +84,8 @@ python scripts/gercek_test_degerlendir.py --klasor data/test_real
 
 Bu iki dosya commit'lenebilir (kişisel veri içermez; yine de commit'ten önce `kayitlar` alanında isim, adres vb. geçmediğini kontrol edin). Metrikler `classifier/evaluate.py` ile **sentetik değerlendirmeyle aynı tanımlarla** hesaplanır.
 
+**Kalibrasyon kuralı:** Eşikler bu kayıtlarla ayarlanacaksa katılımcılar önceden iki gruba ayrılır. Bir grubun kayıtları yalnız kalibrasyonda, diğerininkiler yalnız başarı ölçümünde kullanılır; aynı kişi iki grupta yer almaz.
+
 **Raporlama kuralı:** Sonuç ne çıkarsa çıksın olduğu gibi raporlanır. Kötü çıkarsa bu da bir bulgudur: hangi kartta, hangi yaş grubunda, A mı B mi modunda düştüğü yazılır.
 
 ---

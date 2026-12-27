@@ -93,7 +93,7 @@ Test verisinde dinamik `int8` MatMul nicemlemesi (79,8 MB) yalnızca 38,4 MB yer
 2. **Faz 2 — Turkcell Ailem & BiP Entegrasyonu (B2C + Abonelik Katma Değeri):**
    - Kırmızı uyarılar ve 6 dk uzun yabancı çağrı bildirimleri **BiP** üzerinden ailenin belirlediği 1–3 yakına anında iletilir.
    - Turkcell operatör düzeyindeki **spam / ilk kez arayan numara risk skoru**, Katman 3 tetikleyicisini besleyerek yalnız gerçekten riskli aramalarda devreye girer.
-   - Gelir modeli: *Turkcell Ailem / Güvenli Hat* paketine dahil katma değerli servis (aylık küçük ek paket veya sadakat/churn azaltıcı fark yaratan özellik) + bankalar/sigorta şirketleriyle B2B2C ortaklık (*dolandırıcılık tazmin/itibar kaybı önleme*).
+   - Gelir modeli: *[Turkcell Ailem](https://www.turkcell.com.tr/turkcellailem/)* gruplarına önerilecek katma değerli servis (entegrasyon önerisidir, görüşme yapılmamıştır) (aylık küçük ek paket veya sadakat/churn azaltıcı fark yaratan özellik) + bankalar/sigorta şirketleriyle B2B2C ortaklık (*dolandırıcılık tazmin/itibar kaybı önleme*).
 3. **Faz 3 — Açık Rızalı Operatör-Kenarı (VoLTE / IMS Edge) Gerçek Zamanlı Koruma:**
    - Android 3. parti uygulamalarının teknik sınırını aşan stratejik sıçrama: kullanıcının ve vasisinin açık rızasıyla aynı Türkçe `seda + Small-BERT` motoru Turkcell ağ kenarında (edge) çalışarak dolandırıcı hattı kapatmadan canlı uyarı üretebilir.
 

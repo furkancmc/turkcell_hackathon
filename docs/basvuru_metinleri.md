@@ -36,14 +36,14 @@ Telefon dolandırıcıları kendini polis, savcı veya bankacı olarak tanıtıp
 
 Uyanık, 65+ bireyleri bu anda koruyan internetsiz bir Android uygulamasıdır. Çağrıyı dinlemez: yabancı görüşme uzayınca uyarır, bitince "Sizden para ya da bilgi istedi mi?" diye sesli sorar. Yaşlı olanı kendi sesiyle anlatır; telefondaki Türkçe yapay zekâ 6 dolandırıcılık işaretini arar ve Yeşil, Sarı ya da Kırmızı sonuç verir. Kırmızıda yakın tek dokunuşla aranır veya hazır SMS gönderilir. Ses kaydedilmez, internet izni yoktur.
 
-Aşama: Masaüstü demo ve Android uygulaması (Samsung Galaxy Tab A8'de denendi) çalışıyor. Yapay zekâyla üretilmiş, eğitimde görülmemiş senaryolarda dolandırıcılıkların {{y1:fp32_test_dolrec}}'si yakalandı, yanlış alarm {{y1:fp32_test_fa}} oldu. Gerçek yaşlı sesiyle test Ocak 2027'de başlıyor.
+Aşama: Masaüstü demo ve Android uygulaması (Samsung Galaxy Tab A8'de denendi) çalışıyor. Yapay zekâyla üretilmiş, eğitimde görülmemiş senaryolarda dolandırıcılıkların {{y1:fp32_test_dolrec}}'si yakalandı, yanlış alarm {{y1:fp32_test_fa}} oldu. Gerçek yaşlı sesiyle test henüz yapılmadı, Ocak 2027'de planlı.
 
 Temel fayda: Yaşlı, parasını vermeden önce durur ve güvendiği yakınına ulaşır.
 
 ## problem
 Problem: Arayan kişi "Adınız terör soruşturmasına karıştı, altınları görevliye verin, kimseye söylemeyin" der. Yaşlı paniğe kapılır, telefonu kapatamaz ve kimseye danışamadan birikimini kaybeder.
 
-Kanıt: Emniyet Genel Müdürlüğü verisine göre 2020-2023 arasında 63.021 kişi telefonla dolandırıldı; yıllık mağdur sayısı 11.048'den 20.166'ya çıkarak %82,5 arttı. Mağdurların 5.844'ü 65+ yaştaydı (Çalışkan, 2025, Adli Bilimler ve Suç Araştırmaları Dergisi). Türkiye'de 65+ nüfus beş yılda %20,5 artışla 9,58 milyona ulaştı ve %62,1'i çocuklarıyla aynı evde yaşamıyor (TÜİK, 2025). Yaşlılar mağdurların çoğunluğu değildir; onlara odaklanmamızın nedeni riskin niteliğidir: Çalışkan (2025) ileri yaşta birikim, yalnızlık ve anlık uyarı eksikliğinin riski büyüttüğünü, mağdurların utançtan olayı gizlediğini belirtir.
+Kanıt: Emniyet Genel Müdürlüğü verisine göre 2020-2023 arasında 63.021 kişi telefonla dolandırıldı; yıllık mağdur sayısı 11.048'den 20.166'ya çıkarak %82,5 arttı. Mağdurların 5.844'ü 65+ yaştaydı (Çalışkan, 2025, Adli Bilimler ve Suç Araştırmaları Dergisi). Türkiye'de 65+ nüfus beş yılda %20,5 artışla 9,58 milyona ulaştı ve %62,1'i çocuklarıyla aynı evde yaşamıyor (TÜİK, 2025). Yaşlılar mağdurların çoğunluğu değildir; onlara odaklanmamızın nedeni riskin niteliğidir: Çalışkan (2025) ileri yaşta birikim, yalnızlık ve anlık uyarı eksikliğinin riski büyüttüğünü, mağdurların olayı çevresine anlatmadığını belirtir.
 
 Doğrulama durumu: Problem yayımlanmış verilerle doğrulandı; kendi kullanıcı görüşmelerimizi henüz yapmadık. Görüşme rehberi, onam formu ve 12 kartlık ses testi protokolü hazır; Ocak-Şubat 2027'de 10 yaşlı ve yakınlarıyla uygulanacak.
 
@@ -88,7 +88,7 @@ Güvenlik ve KVKK:
 - Ses yalnız RAM'de işlenir, diske yazılmaz.
 - Yakın bilgisi Android Keystore AES-256-GCM ile şifrelenir; numaralar HMAC-SHA256 özetiyle tutulur ve tek dokunuşla silinebilir.
 
-Ölçeklenebilirlik ve riskler: Çıkarım telefonda yapıldığı için abone arttıkça bulut sunucu maliyeti sıfırdır; Faz 3'te aynı model açık rızayla operatör VoLTE/IMS ağ kenarına uyarlanabilir. Risk önlemlerimiz: (1) Gerçek yaşlı sesinde başarım düşebilir → 120 kayıtlık ses testiyle yeniden kalibrasyon; (2) Tablette konuşma modeli ~{{o0:tab_a8_asr_sn}} sn'de, sınıflandırıcı sonuçla birlikte {{o1:tab_a8_clf4_sn}} sn'de hazır oluyor → soru okunurken ön yükleme, hedef ≤5 sn; (3) Paket boyutu (Release APK {{o1:apk_release_mb}} MB, Play AAB {{o1:aab_release_mb}} MB) → ABI bölme ve statik nicemleme; (4) Üretici kısıtları → SIM kartlı Samsung/Xiaomi/Pixel'de canlı çağrı testi; (5) seda-v0.2 CC-BY-SA lisansı → ticari sürümde Apache-2.0 modele geçiş.
+Ölçeklenebilirlik ve riskler: Çıkarım telefonda yapıldığı için abone arttıkça bulut sunucu maliyeti sıfırdır; modelin açık rızayla operatör ağ kenarında çalışması Faz 3 araştırma konusudur. Risk önlemlerimiz: (1) Gerçek yaşlı sesinde başarım düşebilir → 120 kayıtlık ses testiyle yeniden kalibrasyon; (2) Tablette konuşma modeli ~{{o0:tab_a8_asr_sn}} sn'de, sınıflandırıcı sonuçla birlikte {{o1:tab_a8_clf4_sn}} sn'de hazır oluyor → soru okunurken ön yükleme, hedef ≤5 sn; (3) Paket boyutu (Release APK {{o1:apk_release_mb}} MB, Play AAB {{o1:aab_release_mb}} MB) → ABI bölme ve statik nicemleme; (4) Üretici kısıtları → SIM kartlı Samsung/Xiaomi/Pixel'de canlı çağrı testi; (5) seda-v0.2 CC-BY-SA lisansı → ticari sürümde Apache-2.0 modele geçiş.
 
 Açık kaynak depo: https://github.com/furkancmc/turkcell_hackathon
 
@@ -97,8 +97,8 @@ Hedef sektör telekomünikasyon ve bireysel dijital güvenlik, ilk pazar Türkiy
 
 Pazar büyüklüğü:
 - TAM: Türkiye'deki 9,58 milyon 65+ birey (TÜİK, 2025).
-- SAM: 65-74 yaşta (%62,9), internet (%53,2) ve Android (~%76,8, StatCounter Ekim 2026) kullanan yaklaşık 2,5 milyon kişi (75+ dahil edilmediği için muhafazakâr alt sınır).
-- SOM: İlk yıl SAM'in %1'i, yani 25.000 ücretli aile abonesi.
+- SAM: 65-74 yaşta (%62,9), internet (%53,2) ve Android (~%76,8, StatCounter Ekim 2026) kullanan yaklaşık 2,5 milyon kişi (75+ dahil değildir; Android payı genel nüfus verisidir).
+- SOM: İlk yıl hedefimiz SAM'in %1'i, yani 25.000 ücretli aile abonesi (varsayım, pilotta sınanacak).
 
 Rakipler ve konumlanma:
 - Operatör ağ engelleri (Turkcell CLI sahte numara engelleme) numara taklidini ağda keser; Uyanık yerli hattan geçen konuşmanın içeriğindeki tuzağı yakalar. İkisi doğrudan birbirini tamamlar.
@@ -109,10 +109,10 @@ Araştırmamızda Türkiye'de yaşlıya özel, Türkçe ve cihaz içinde çalı�
 
 İş ve gelir modeli: Temel koruma ücretsizdir. Aile Paketi (çoklu yakın, uzaktan kurulum desteği, Faz 2 BiP/anlık yakın bildirimi ve aylık özet) operatör faturasına eklenen aylık abonelik olarak sunulur. Çalışma fiyatımız 49 TL/ay'dır; Turkcell Dijital Güvenlik Plus (55 TL/ay) referans alınmıştır ve ödeme isteği pilotta ölçülecektir. 25.000 abonede yıllık brüt gelir yaklaşık 14,7 milyon TL'dir (operatör payı düşülmeden). İkinci gelir kanalı, müşterisini yüksek tutarlı havale/kredi dolandırıcılığından korumak isteyen banka ve sigorta şirketlerine kurumsal lisanstır.
 
-Maliyet ve pazara giriş: Yapay zekâ telefonda çalıştığı için kullanıcı başına bulut çıkarım maliyeti 0 TL'dir; ana maliyetler geliştirme, cihaz testi, hukuk ve tanıtımdır. İlk müşterilere 20 ailelik pilot, belediye yaşlı merkezlerinde yüz yüze kurulum günleri ve operatör kanallarında yetişkin çocuklara yönelik "Annenin telefonuna kur" iletişimiyle ulaşılacaktır. Turkcell için stratejik değer: şebekedeki sahte numara korumasını ailelerin doğrudan dokunduğu görünür bir güven hizmetiyle tamamlamaktır.
+Maliyet ve pazara giriş: Yapay zekâ telefonda çalıştığı için kullanıcı başına bulut çıkarım maliyeti 0 TL'dir; ana maliyetler geliştirme, cihaz testi, hukuk ve tanıtımdır. İlk müşterilere 20 ailelik pilot, belediye yaşlı merkezlerinde yüz yüze kurulum günleri ve operatör kanallarında yetişkin çocuklara yönelik "Annenin telefonuna kur" iletişimiyle ulaşılacaktır. Turkcell Ailem grupları doğal bir tanıtım kanalıdır. Turkcell için stratejik değer: şebekedeki sahte numara korumasını ailelerin doğrudan dokunduğu görünür bir güven hizmetiyle tamamlamaktır.
 
 ## gelisim
-Aşama: Doğrulanmış çalışan prototip (MVP — Android V4.1 ve çevrimdışı masaüstü demo).
+Aşama: Laboratuvarda sınanmış, çalışan prototip (MVP: Android V4.1 ve çevrimdışı masaüstü demo). Saha doğrulaması sıradaki adımdır.
 
 Tamamlananlar:
 - Türkçe sentetik veri hattı (1099 kayıt, {{o2:ses_toplam_saat}} saat TTS sesi), eğitilmiş clf4 modeli ve çevrimdışı masaüstü demo.
@@ -125,7 +125,7 @@ Gerçekleştirilen testler ve ölçülebilir sonuçlar:
 
 Tamamlanmayanlar: 65+ kullanıcılarla ses testi ve görüşmeler, SIM kartlı telefonda canlı çağrı testi (tablette SIM hattı yoktu), saha pilotu ve Faz 2 otomatik yakın bildirimi. Sentetik sonuçları saha başarısı saymıyoruz.
 
-Pilot hedefleri (KPI — 10 yaşlı/120 ses kaydı ve 20 aile/4 hafta pilot): Gerçek seste yakalama ≥%85, yanlış alarm ≤%10, çağrı sonrası soruya yanıt ≥%60, sonuç süresi ≤5 sn, yardımsız kullanım ≥%80, 4. hafta devam ≥%70.
+Pilot hedefleri (KPI — 10 yaşlı/120 ses kaydı ve 20 aile/4 hafta pilot): Gerçek seste yakalama ≥%85, yanlış alarm ≤%10, çağrı sonrası soruya yanıt ≥%60, sonuç süresi ≤5 sn, yardımsız kullanım ≥%80, 4. hafta devam ≥%70. Eşik kalibrasyonunda ve başarı ölçümünde farklı katılımcıların kayıtları kullanılır; böylece sonuç, modelin hiç duymadığı kişilerde ölçülür.
 
 ## yol_haritasi
 İş paketleri ve kilometre taşları:

@@ -28,7 +28,7 @@
 | 65+ yaş bildirilen mağdur (2020–2023) | **5.844** kişi (2023'te 52+ yaş: **4.664**) | Çalışkan (2025) |
 | Genel dolandırıcılık dosyaları (TCK 157–158, tüm türler) | **~119.900** (2023) → **~169.000** (2024, **+%41**) | [Adalet Bakanlığı Adalet İstatistikleri 2024](https://adlisicil.adalet.gov.tr/Resimler/SayfaDokuman/7042025092455Adalet_%C4%B0statistikleri_2024%20T%C3%BCrk%C3%A7e_Ingilizce.pdf) |
 
-- Çalışkan (2025), ileri yaşta birikim varlığının, yalnızlığın ve yakın çevreden anlık uyarı gelmemesinin mağduriyet riskini artırdığını; mağdurların önemli kısmının utanç nedeniyle olayı yakınlarına dahi anlatmadığını vurgular.
+- Çalışkan (2025), ileri yaşta birikim varlığının, yalnızlığın ve yakın çevreden anlık uyarı gelmemesinin mağduriyet riskini artırdığını; mağdurların olayı ilk anda çevrelerine aktarmadığını belirtir.
 - **Güncel saha vakaları:** EGM tüm abonelere sahte polis/savcı SMS ve sesli uyarısı göndermiş ([24 Saat](https://www.24saatgazetesi.com/egmden-dolandiricilik-uyarisi-kendilerini-polis-ve-savci-olarak-tanitanlara-dikkat)); Nisan 2026'da 20 ilde kendisini polis, hâkim, savcı ve bankacı olarak tanıtan şebekeye yönelik operasyonda 66 şüpheli tutuklanmıştır ([NTV](https://www.ntv.com.tr/turkiye/20-ilde-telefon-dolandiricilarina-operasyon-66-supheli-tutuklandi-1721629)).
 
 ---
@@ -66,7 +66,7 @@ Uyanık bu kısıtı iki aşamalı bir mimari avantaja dönüştürür:
 | **SAM** | 65–74 yaş, internet ve Android kullanan kitle (alt sınır) | `9,58M × %62,9 (65–74 payı) × %53,2 (internet) × %76,8 (Android payı, StatCounter Ekim 2026)` | **~2,5 milyon** kişi |
 | **SOM** | İlk yıl ulaşılabilir abone hedefi | SAM'in **%1**'i (operatör ek paketi + belediye yaşlı merkezleri kurulum günleri) | **25.000** ücretli abone |
 
-> Not: 75+ yaş grubunda akıllı telefon kullananlar internet oranı muhafazakâr tutularak SAM hesabına dahil edilmemiştir; bu nedenle ~2,5 milyon kişi savunulabilir bir alt sınırdır. Uygulamayı yaşlının telefonuna **yetişkin yakınının** kuracağı bir varsayımdır; görüşmelerde ve pilotta sınanacaktır.
+> Not: 75+ yaş grubu SAM hesabına dahil edilmemiştir. Android payı ise genel nüfus verisidir, 65–74 yaşta farklı olabilir; ~2,5 milyon kişi bu yüzden yaklaşık bir tahmindir. Uygulamayı yaşlının telefonuna **yetişkin yakınının** kuracağı bir varsayımdır; görüşmelerde ve pilotta sınanacaktır.
 
 ---
 

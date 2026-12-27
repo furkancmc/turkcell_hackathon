@@ -387,18 +387,18 @@
 | %62,9 | docs/basvuru_metinleri.md:100 | TÜİK 2025 | metrik degil | …- SAM: 65-74 yaşta (%62,9), internet (%53,2) ve An… |
 | %53,2 | docs/basvuru_metinleri.md:100 | TÜİK BT Kullanım | metrik degil | …yaşta (%62,9), internet (%53,2) ve Android (~%76,8, Sta… |
 | %76,8 | docs/basvuru_metinleri.md:100 | StatCounter Ekim 2026 | metrik degil | …net (%53,2) ve Android (~%76,8, StatCounter Ekim 2026) … |
-| 2,5 | docs/basvuru_metinleri.md:100 | türetilmiş: docs/pazar_verileri.json | metrik degil | … 2026) kullanan yaklaşık 2,5 milyon kişi (75+ dahil e… |
-| %1 | docs/basvuru_metinleri.md:101 | ilk yıl hedefi, varsayım | metrik degil | …- SOM: İlk yıl SAM'in %1'i, yani 25.000 ücretli a… |
-| 25.000 | docs/basvuru_metinleri.md:101 | ilk yıl abone hedefi, varsayım | metrik degil | …lk yıl SAM'in %1'i, yani 25.000 ücretli aile abonesi.… |
+| 2,5 | docs/basvuru_metinleri.md:100 | türetilmiş: docs/pazar_verileri.json | metrik degil | … 2026) kullanan yaklaşık 2,5 milyon kişi (75+ dahil d… |
+| %1 | docs/basvuru_metinleri.md:101 | ilk yıl hedefi, varsayım | metrik degil | …İlk yıl hedefimiz SAM'in %1'i, yani 25.000 ücretli a… |
+| 25.000 | docs/basvuru_metinleri.md:101 | ilk yıl abone hedefi, varsayım | metrik degil | …efimiz SAM'in %1'i, yani 25.000 ücretli aile abonesi (va… |
 | 25.000 | docs/basvuru_metinleri.md:110 | ilk yıl abone hedefi, varsayım | metrik degil | …ği pilotta ölçülecektir. 25.000 abonede yıllık brüt geli… |
 | 14,7 | docs/basvuru_metinleri.md:110 | türetilmiş: 25.000 × 49 × 12 | metrik degil | …llık brüt gelir yaklaşık 14,7 milyon TL'dir (operatör … |
-| 4.1 | docs/basvuru_metinleri.md:115 | uygulama surum etiketi | metrik degil | …prototip (MVP — Android V4.1 ve çevrimdışı masaüstü d… |
+| 4.1 | docs/basvuru_metinleri.md:115 | uygulama surum etiketi | metrik degil | … prototip (MVP: Android V4.1 ve çevrimdışı masaüstü d… |
 | 4.1 | docs/basvuru_metinleri.md:119 | uygulama surum etiketi | metrik degil | …- Android V4.1 uygulaması: 3 katmanlı ç… |
 | %85 | docs/basvuru_metinleri.md:128 | pilot hedefi | metrik degil | …: Gerçek seste yakalama ≥%85, yanlış alarm ≤%10, çağr… |
 | %10 | docs/basvuru_metinleri.md:128 | pilot hedefi | metrik degil | …lama ≥%85, yanlış alarm ≤%10, çağrı sonrası soruya ya… |
 | %60 | docs/basvuru_metinleri.md:128 | pilot hedefi | metrik degil | …rı sonrası soruya yanıt ≥%60, sonuç süresi ≤5 sn, yar… |
-| %80 | docs/basvuru_metinleri.md:128 | pilot hedefi | metrik degil | … sn, yardımsız kullanım ≥%80, 4. hafta devam ≥%70.… |
-| %70 | docs/basvuru_metinleri.md:128 | pilot hedefi | metrik degil | …ım ≥%80, 4. hafta devam ≥%70.… |
+| %80 | docs/basvuru_metinleri.md:128 | pilot hedefi | metrik degil | … sn, yardımsız kullanım ≥%80, 4. hafta devam ≥%70. Eş… |
+| %70 | docs/basvuru_metinleri.md:128 | pilot hedefi | metrik degil | …ım ≥%80, 4. hafta devam ≥%70. Eşik kalibrasyonunda ve… |
 | 2.0 | docs/basvuru_metinleri.md:133 | lisans adi | metrik degil | …paket küçültme ve Apache-2.0 konuşma modeline geçiş (… |
 | 4.1 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:1 | uygulama surum etiketi | metrik degil | …# Uyanık Android V4.1 — Mimari, Otomatik Testl… |
 | 0.2 | docs/ANDROID_VE_CIHAZ_DOGRULAMA.md:11 | model adi | metrik degil | … RAM'de işleyerek seda-v0.2 (sherpa-onnx) ile yazıy… |
